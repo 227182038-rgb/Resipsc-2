@@ -1,0 +1,321 @@
+{
+  "model_version": "resipsc-v3.0.0",
+  "generated_at_utc": "2026-11-28 11:58:53 UTC",
+  "lineage_lolo": {
+    "scheme": "Real-corpus cross-lineage Leave-One-Lineage-Out (V3.0: train on 2 germ layers + other PSCs, test on held-out germ layer + unseen PSC study)",
+    "model_version": "resipsc-v3.0.0",
+    "per_lineage": [
+      {
+        "held_out_lineage": "ectoderm",
+        "held_out_psc_studies": [
+          "GSE226228_hESC",
+          "GSE75748_celltype"
+        ],
+        "n_test": 6444,
+        "n_test_psc": 874,
+        "classical": {
+          "roc_auc": 0.8952,
+          "pr_auc": 0.4541,
+          "sensitivity": 0.8432,
+          "specificity": 0.7607,
+          "precision": 0.356
+        },
+        "mlp": {
+          "roc_auc": 0.8246,
+          "pr_auc": 0.2812,
+          "sensitivity": 0.9336,
+          "specificity": 0.732,
+          "precision": 0.3534
+        },
+        "ensemble": {
+          "roc_auc": 0.9149,
+          "pr_auc": 0.4824,
+          "sensitivity": 0.9245,
+          "specificity": 0.8117,
+          "precision": 0.4351
+        },
+        "ensemble_evt_065": {
+          "roc_auc": 0.9149,
+          "pr_auc": 0.4824,
+          "sensitivity": 0.8375,
+          "specificity": 0.8305,
+          "precision": 0.4368
+        },
+        "biogate_suppressed": 475,
+        "mean_epistemic": 0.12
+      },
+      {
+        "held_out_lineage": "mesoderm",
+        "held_out_psc_studies": [
+          "E_MTAB_6268"
+        ],
+        "n_test": 4168,
+        "n_test_psc": 700,
+        "classical": {
+          "roc_auc": 0.9981,
+          "pr_auc": 0.9915,
+          "sensitivity": 0.9971,
+          "specificity": 0.9253,
+          "precision": 0.7294
+        },
+        "mlp": {
+          "roc_auc": 0.9966,
+          "pr_auc": 0.9781,
+          "sensitivity": 0.9986,
+          "specificity": 0.9149,
+          "precision": 0.7032
+        },
+        "ensemble": {
+          "roc_auc": 0.9986,
+          "pr_auc": 0.9935,
+          "sensitivity": 0.9986,
+          "specificity": 0.9513,
+          "precision": 0.8053
+        },
+        "ensemble_evt_065": {
+          "roc_auc": 0.9986,
+          "pr_auc": 0.9935,
+          "sensitivity": 0.9971,
+          "specificity": 0.9567,
+          "precision": 0.8231
+        },
+        "biogate_suppressed": 128,
+        "mean_epistemic": 0.1214
+      },
+      {
+        "held_out_lineage": "endoderm",
+        "held_out_psc_studies": [
+          "GSE75748_timecourse",
+          "H9_D0_10x"
+        ],
+        "n_test": 2525,
+        "n_test_psc": 694,
+        "classical": {
+          "roc_auc": 0.9993,
+          "pr_auc": 0.9985,
+          "sensitivity": 0.987,
+          "specificity": 0.9956,
+          "precision": 0.9885
+        },
+        "mlp": {
+          "roc_auc": 0.9997,
+          "pr_auc": 0.9993,
+          "sensitivity": 0.9942,
+          "specificity": 0.9951,
+          "precision": 0.9871
+        },
+        "ensemble": {
+          "roc_auc": 0.9996,
+          "pr_auc": 0.999,
+          "sensitivity": 0.9942,
+          "specificity": 0.9995,
+          "precision": 0.9986
+        },
+        "ensemble_evt_065": {
+          "roc_auc": 0.9996,
+          "pr_auc": 0.999,
+          "sensitivity": 0.9885,
+          "specificity": 1.0,
+          "precision": 1.0
+        },
+        "biogate_suppressed": 0,
+        "mean_epistemic": 0.1321
+      }
+    ]
+  },
+  "ablation_and_ood": {
+    "ablation": [
+      {
+        "name": "Classical (XGB+RF+LinearSVC)",
+        "roc_auc": 0.8451,
+        "pr_auc": 0.7597,
+        "sensitivity": 0.4493,
+        "specificity": 0.9699
+      },
+      {
+        "name": "Deep (VAE + Evidential MLP)",
+        "roc_auc": 0.8635,
+        "pr_auc": 0.7766,
+        "sensitivity": 0.6271,
+        "specificity": 0.9622
+      },
+      {
+        "name": "Classical + Deep (no BioGate)",
+        "roc_auc": 0.8454,
+        "pr_auc": 0.763,
+        "sensitivity": 0.6156,
+        "specificity": 0.9638
+      },
+      {
+        "name": "Full V3.0 (+ BioPriorGate)",
+        "roc_auc": 0.8454,
+        "pr_auc": 0.763,
+        "sensitivity": 0.6156,
+        "specificity": 0.9638
+      }
+    ],
+    "ood_uncertainty": {
+      "ood_vs_id_roc_auc": 0.5966,
+      "id_somatic": {
+        "n": 2890,
+        "mean_epistemic": 0.1176,
+        "p95_epistemic": 0.1176
+      },
+      "id_psc": {
+        "n": 1912,
+        "mean_epistemic": 0.1262,
+        "p95_epistemic": 0.1478
+      },
+      "ambiguous_d11_d24": {
+        "n": 1500,
+        "mean_epistemic": 0.1199,
+        "p95_epistemic": 0.1361
+      },
+      "ood_perturbed": {
+        "n": 600,
+        "mean_epistemic": 0.1229,
+        "p95_epistemic": 0.1493
+      },
+      "id_aleatoric_mean": 0.0035
+    }
+  },
+  "spikein_100k_lod": {
+    "pct_0.0": {
+      "ratio": 0.0,
+      "true_pct": 0.0,
+      "n_base_cells": 20000,
+      "n_psc_spiked": 0,
+      "recall_mean": 1.0,
+      "recall_std": 0.0,
+      "recall_ci95": [
+        1.0,
+        1.0
+      ],
+      "precision_mean": 1.0,
+      "estimated_pct_mean": 0.0,
+      "raw_pct_mean": 0.0,
+      "n_replicates": 5,
+      "typical_decision": "RELEASE"
+    },
+    "pct_0.001": {
+      "ratio": 1e-05,
+      "true_pct": 0.001,
+      "n_base_cells": 100000,
+      "n_psc_spiked": 1,
+      "recall_mean": 1.0,
+      "recall_std": 0.0,
+      "recall_ci95": [
+        1.0,
+        1.0
+      ],
+      "precision_mean": 1.0,
+      "estimated_pct_mean": 0.0,
+      "raw_pct_mean": 0.001,
+      "n_replicates": 5,
+      "typical_decision": "HOLD"
+    },
+    "pct_0.005": {
+      "ratio": 5e-05,
+      "true_pct": 0.005,
+      "n_base_cells": 100000,
+      "n_psc_spiked": 5,
+      "recall_mean": 0.96,
+      "recall_std": 0.08,
+      "recall_ci95": [
+        0.88,
+        1.0
+      ],
+      "precision_mean": 1.0,
+      "estimated_pct_mean": 0.0,
+      "raw_pct_mean": 0.0048,
+      "n_replicates": 5,
+      "typical_decision": "HOLD"
+    },
+    "pct_0.01": {
+      "ratio": 0.0001,
+      "true_pct": 0.01,
+      "n_base_cells": 20000,
+      "n_psc_spiked": 2,
+      "recall_mean": 1.0,
+      "recall_std": 0.0,
+      "recall_ci95": [
+        1.0,
+        1.0
+      ],
+      "precision_mean": 1.0,
+      "estimated_pct_mean": 0.0,
+      "raw_pct_mean": 0.01,
+      "n_replicates": 5,
+      "typical_decision": "HOLD"
+    },
+    "pct_0.05": {
+      "ratio": 0.0005,
+      "true_pct": 0.04998,
+      "n_base_cells": 20000,
+      "n_psc_spiked": 10,
+      "recall_mean": 1.0,
+      "recall_std": 0.0,
+      "recall_ci95": [
+        1.0,
+        1.0
+      ],
+      "precision_mean": 1.0,
+      "estimated_pct_mean": 0.0,
+      "raw_pct_mean": 0.04998,
+      "n_replicates": 5,
+      "typical_decision": "HOLD"
+    },
+    "pct_0.1": {
+      "ratio": 0.001,
+      "true_pct": 0.0999,
+      "n_base_cells": 5000,
+      "n_psc_spiked": 5,
+      "recall_mean": 0.96,
+      "recall_std": 0.08,
+      "recall_ci95": [
+        0.88,
+        1.0
+      ],
+      "precision_mean": 1.0,
+      "estimated_pct_mean": 0.0,
+      "raw_pct_mean": 0.0959,
+      "n_replicates": 5,
+      "typical_decision": "HOLD"
+    },
+    "pct_0.5": {
+      "ratio": 0.005,
+      "true_pct": 0.49751,
+      "n_base_cells": 5000,
+      "n_psc_spiked": 25,
+      "recall_mean": 0.968,
+      "recall_std": 0.0299,
+      "recall_ci95": [
+        0.944,
+        0.992
+      ],
+      "precision_mean": 1.0,
+      "estimated_pct_mean": 0.0,
+      "raw_pct_mean": 0.48159,
+      "n_replicates": 5,
+      "typical_decision": "HOLD"
+    },
+    "pct_1.0": {
+      "ratio": 0.01,
+      "true_pct": 0.9901,
+      "n_base_cells": 5000,
+      "n_psc_spiked": 50,
+      "recall_mean": 0.968,
+      "recall_std": 0.0098,
+      "recall_ci95": [
+        0.96,
+        0.976
+      ],
+      "precision_mean": 1.0,
+      "estimated_pct_mean": 0.0,
+      "raw_pct_mean": 0.95842,
+      "n_replicates": 5,
+      "typical_decision": "HOLD"
+    }
+  },
+  "runtime_seconds": 608.87
+}

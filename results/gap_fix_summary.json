@@ -43,35 +43,35 @@
     },
     {
       "gap": 3,
-      "title": "Ablation study (6 configurations)",
-      "method": "Each component combination evaluated on a held-out publication.",
+      "title": "Ablation study (V3.0 components on LSO Fold 1)",
+      "method": "Evaluated Classical, VAE+Evidential MLP, Classical+EDL, and Full V3.0 (+BioPriorGate) on held-out GSE248497.",
       "configurations": [
         {
-          "name": "classical_only",
-          "auc": 0.894
+          "name": "Classical (XGB+RF+LinearSVC)",
+          "auc": 0.8451,
+          "pr_auc": 0.7597,
+          "sensitivity": 0.4493
         },
         {
-          "name": "mlp_only",
-          "auc": 0.8691
+          "name": "Deep (VAE + Evidential MLP)",
+          "auc": 0.8635,
+          "pr_auc": 0.7766,
+          "sensitivity": 0.6271
         },
         {
-          "name": "classical+mlp",
-          "auc": 0.8933
+          "name": "Classical + Deep (no BioGate)",
+          "auc": 0.8454,
+          "pr_auc": 0.763,
+          "sensitivity": 0.6156
         },
         {
-          "name": "classical+transformer",
-          "auc": 0.894
-        },
-        {
-          "name": "mlp+transformer",
-          "auc": 0.8691
-        },
-        {
-          "name": "full_ensemble",
-          "auc": 0.8934
+          "name": "Full V3.0 (+ BioPriorGate)",
+          "auc": 0.8454,
+          "pr_auc": 0.763,
+          "sensitivity": 0.6156
         }
       ],
-      "full_ensemble_auc": 0.8934,
+      "full_ensemble_auc": 0.8454,
       "status": "closed"
     },
     {
