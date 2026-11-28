@@ -19,14 +19,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from resipsc.utils.memory import enforce_cpu_limits
+from resipsc.jobs.queue import JobQueue  # noqa: E402
+from resipsc.utils.memory import enforce_cpu_limits  # noqa: E402
 
 enforce_cpu_limits(4)
 
-from resipsc.compliance.audit import AuditTrail  # noqa: E402
-from resipsc.jobs.queue import JobQueue  # noqa: E402
-from resipsc.utils.io import load_pickle, save_json  # noqa: E402
-from scripts.qc_fast import DEFAULT_CHUNK_SIZE, DEFAULT_MAX_CELLS, run_qc  # noqa: E402
+DEFAULT_MAX_CELLS = int(os.environ.get("RESIPSC_MAX_CELLS", "100000"))
+DEFAULT_CHUNK_SIZE = int(os.environ.get("RESIPSC_CHUNK_SIZE", "2000"))
 
 
 def _execute_job(
@@ -37,6 +36,10 @@ def _execute_job(
     max_cells: int = DEFAULT_MAX_CELLS,
     chunk_size: int = DEFAULT_CHUNK_SIZE,
 ) -> dict:
+    from resipsc.compliance.audit import AuditTrail
+    from resipsc.utils.io import load_pickle, save_json
+    from scripts.qc_fast import run_qc
+
     job = jq.get(job_id)
     if not job:
         return {"status": "error", "message": f"job not found: {job_id}"}
