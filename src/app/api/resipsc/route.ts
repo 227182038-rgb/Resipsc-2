@@ -1,39 +1,59 @@
 import { NextRequest, NextResponse } from "next/server";
 import { spawn } from "child_process";
-import { existsSync, mkdirSync, writeFileSync, statSync } from "fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync } from "fs";
 import path from "path";
 import { freemem } from "os";
 
 import { PROJECT_ROOT, parseLastJsonLine, pythonBin } from "@/lib/resipsc-server";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
-function readJsonSafe(p: string): unknown | null {
+function readJsonSafe(filePath: string): unknown {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const fs = require("fs") as typeof import("fs");
-    return JSON.parse(fs.readFileSync(p, "utf-8"));
+    if (!existsSync(filePath)) return null;
+    return JSON.parse(readFileSync(filePath, "utf-8"));
   } catch {
     return null;
   }
 }
 
-function modelStatus() {
-  try {
-    const p = path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, "results", "final_model.pkl");
-    if (!existsSync(p)) return { ready: false, reason: "results/final_model.pkl not found" };
-    const st = statSync(p);
-    return {
-      ready: true,
-      path: "results/final_model.pkl",
-      size_mb: Math.round(st.size / 1e5) / 10,
-      modified: st.mtime.toISOString(),
-      version: "resipsc-ensemble-2.0.0",
-    };
-  } catch {
-    return { ready: false, reason: "stat failed" };
+function modelStatus(): { ready: boolean; path: string; size_mb: number } {
+  const rel = path.join("results", "final_model.pkl");
+  const abs = path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, rel);
+  if (!existsSync(abs)) {
+    return { ready: false, path: rel, size_mb: 0 };
   }
+  try {
+    const sizeMb = Math.round((statSync(abs).size / (1024 * 1024)) * 100) / 100;
+    return { ready: sizeMb > 0, path: rel, size_mb: sizeMb };
+  } catch {
+    return { ready: false, path: rel, size_mb: 0 };
+  }
+}
+
+// -- Security: sanitize user-supplied paths to prevent path traversal --
+/**
+ * Sanitize a file path by:
+ * 1. Rejecting paths containing '..' sequences
+ * 2. Resolving against PROJECT_ROOT
+ * 3. Verifying the resolved path is under PROJECT_ROOT
+ * Returns the safe absolute path, or null if validation fails.
+ */
+function sanitizeFilePath(filePath: string): string | null {
+  // 1. Reject paths containing directory traversal sequences
+  if (filePath.includes("..")) {
+    return null;
+  }
+  // 2. Resolve against PROJECT_ROOT
+  const abs = path.isAbsolute(filePath)
+    ? filePath
+    : path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, filePath);
+  // 3. Verify the resolved path starts with PROJECT_ROOT
+  //    (path.normalize handles platform-specific separators)
+  const normalizedProjRoot = path.normalize(PROJECT_ROOT);
+  const normalizedAbs = path.normalize(abs);
+  if (!normalizedAbs.startsWith(normalizedProjRoot + path.sep) && normalizedAbs !== normalizedProjRoot) {
+    return null;
+  }
+  return abs;
 }
 
 /** GET: benchmark results + model status for the dashboard. */
@@ -101,12 +121,21 @@ async function runQc(
     path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, "results", "final_model.pkl"),
   ];
   return await new Promise((resolve) => {
-    const env: Record<string, string> = { PYTHONWARNINGS: "ignore", PYTHONUNBUFFERED: "1" };
+    const env: Record<string, string> = {
+      PYTHONWARNINGS: "ignore",
+      PYTHONUNBUFFERED: "1",
+      OMP_NUM_THREADS: "4",
+      MKL_NUM_THREADS: "4",
+      OPENBLAS_NUM_THREADS: "4",
+    };
     for (const [k, v] of Object.entries(process.env)) {
       if (k === "DATABASE_URL" || k === "DATABASE_URL_FILE") continue;
       if (typeof v === "string") env[k] = v;
     }
-    const proc = spawn(pythonBin(), args, { cwd: PROJECT_ROOT, env });
+    const proc = spawn(pythonBin(), args, {
+      cwd: PROJECT_ROOT,
+      env: env as unknown as NodeJS.ProcessEnv,
+    });
     let out = "";
     let errOut = "";
     proc.stdout.on("data", (d: Buffer) => {
@@ -164,15 +193,24 @@ export async function POST(req: NextRequest) {
       };
       const filePath = (body.filePath ?? "").trim();
       const batchId = (body.batchId ?? "").trim() || "BATCH-000";
+
+      // --- Path sanitization (was previously just existsSync check) ---
+      const safePath = sanitizeFilePath(filePath);
+      if (!safePath) {
+        return NextResponse.json(
+          { status: "error", message: "Invalid file path: path traversal or outside allowed directory detected" },
+          { status: 400 },
+        );
+      }
+
       if (!filePath) {
         return NextResponse.json(
           { status: "error", message: "filePath is required" },
           { status: 400 },
         );
       }
-      const abs = path.isAbsolute(filePath)
-        ? filePath
-        : path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, filePath);
+      // Use the sanitized path for the existence check and QC execution
+      const abs = safePath;
       if (!existsSync(abs)) {
         return NextResponse.json(
           { status: "error", message: `file not found: ${filePath}` },

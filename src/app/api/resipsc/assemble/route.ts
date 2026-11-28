@@ -144,12 +144,21 @@ export async function POST(req: NextRequest) {
     ];
 
     const result = await new Promise<{ status: number; body: unknown }>((resolve) => {
-      const env: Record<string, string> = { PYTHONWARNINGS: "ignore", PYTHONUNBUFFERED: "1" };
+      const env: Record<string, string> = {
+        PYTHONWARNINGS: "ignore",
+        PYTHONUNBUFFERED: "1",
+        OMP_NUM_THREADS: "4",
+        MKL_NUM_THREADS: "4",
+        OPENBLAS_NUM_THREADS: "4",
+      };
       for (const [k, v] of Object.entries(process.env)) {
         if (k === "DATABASE_URL" || k === "DATABASE_URL_FILE") continue;
         if (typeof v === "string") env[k] = v;
       }
-      const proc = spawn(pythonBin(), args, { cwd: PROJECT_ROOT, env });
+      const proc = spawn(pythonBin(), args, {
+        cwd: PROJECT_ROOT,
+        env: env as unknown as NodeJS.ProcessEnv,
+      });
       let out = "";
       let errOut = "";
       proc.stdout.on("data", (d: Buffer) => {

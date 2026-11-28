@@ -35,18 +35,25 @@ export const PROJECT_ROOT = projectRoot();
 
 /** Locate the Python interpreter that has the ML stack installed. */
 export function pythonBin(): string {
-  if (process.env.RESIPSC_PYTHON && existsSync(process.env.RESIPSC_PYTHON)) {
-    return process.env.RESIPSC_PYTHON;
+  const envPy = process.env.RESIPSC_PYTHON?.trim();
+  if (envPy) {
+    const resolved = path.isAbsolute(envPy)
+      ? envPy
+      : path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, envPy);
+    if (existsSync(resolved)) return resolved;
+    if (existsSync(envPy)) return envPy;
   }
   const candidates = [
+    path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, "venv", "Scripts", "python.exe"),
+    path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, "venv", "bin", "python3"),
     "/home/z/.venv/bin/python3",
     "/usr/bin/python3",
-    "python3",
+    process.platform === "win32" ? "python" : "python3",
   ];
   for (const c of candidates) {
-    if (c.includes("/") && existsSync(c)) return c;
+    if ((c.includes("/") || c.includes("\\")) && existsSync(c)) return c;
   }
-  return "python3";
+  return process.platform === "win32" ? "python" : "python3";
 }
 
 export interface SpawnResult {
@@ -71,8 +78,15 @@ export function runPython(
     }
     env.PYTHONWARNINGS = "ignore";
     env.PYTHONUNBUFFERED = "1";
+    env.OMP_NUM_THREADS = env.OMP_NUM_THREADS || "4";
+    env.MKL_NUM_THREADS = env.MKL_NUM_THREADS || "4";
+    env.OPENBLAS_NUM_THREADS = env.OPENBLAS_NUM_THREADS || "4";
+    env.HDF5_USE_FILE_LOCKING = "FALSE";
 
-    const proc = spawn(bin, args, { cwd: PROJECT_ROOT, env });
+    const proc = spawn(bin, args, {
+      cwd: PROJECT_ROOT,
+      env: env as unknown as NodeJS.ProcessEnv,
+    });
 
     let stdout = "";
     let stderr = "";

@@ -80,9 +80,22 @@ def main() -> int:
         new_path = "results/candidates/candidate_seed123.pkl"
         save_pickle(new_model, new_path)
 
-    Xg, yg = featurize_all(old_model, ads)
-    p_old = old_model.predict_proba(Xg)[:, 1]
-    p_new = new_model.predict_proba(Xg)[:, 1]
+    X_old, yg = featurize_all(old_model, ads)
+    p_old = old_model.predict_proba(X_old)[:, 1]
+
+    if hasattr(new_model, "score_chunk"):
+        p_new = np.concatenate(
+            [np.asarray(new_model.score_chunk(a)["p"], dtype=np.float32) for a in ads]
+        )
+    else:
+        X_new, _ = featurize_all(new_model, ads)
+        p_new = new_model.predict_proba(X_new)[:, 1]
+
+    if len(p_new) != len(p_old):
+        n_cmp = min(len(p_old), len(p_new), len(yg))
+        p_old = p_old[:n_cmp]
+        p_new = p_new[:n_cmp]
+        yg = yg[:n_cmp]
 
     from resipsc.validation.comparability import ComparabilityEngine
 

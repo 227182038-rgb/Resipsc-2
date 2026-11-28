@@ -19,7 +19,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import StratifiedKFold
 from sklearn.neural_network import MLPClassifier
 from sklearn.preprocessing import StandardScaler
-from sklearn.svm import SVC
+from sklearn.svm import LinearSVC, SVC
 
 from resipsc.utils.logging import get_logger
 
@@ -70,7 +70,14 @@ class ClassicalEnsemble:
         self._fitted = False
 
     # ------------------------------------------------------------------
-    def _make_svm(self) -> SVC:
+    def _make_svm(self):
+        if str(self.params.get("svm_kernel", "linear")).lower() == "linear":
+            return LinearSVC(
+                C=0.25,
+                dual="auto",
+                max_iter=2000,
+                random_state=self.random_state,
+            )
         return SVC(kernel=self.params["svm_kernel"], C=1.0, gamma="scale",
                    random_state=self.random_state)
 

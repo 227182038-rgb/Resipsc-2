@@ -16,7 +16,7 @@
  * safely and never throws on undefined.
  */
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   AlertTriangle,
   BadgeCheck,
@@ -43,6 +43,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -169,6 +170,68 @@ export function ElevatedQcReport({
   const creds = rec(r.model_credentials);
   const disc = rec(r.disclaimer);
   const cite = rec(r.citation_block);
+  const adap = rec(r.adaptive_threshold);
+  const adapNom = rec(adap.nominal_thresholds);
+  const adapEff = rec(adap.adaptive_thresholds);
+  const adapMult = rec(adap.multipliers);
+  const adapStats = rec(adap.statistics);
+  const unc = rec(r.uncertainty_summary);
+  const biogate = rec(r.biological_gate_summary);
+  const evtCal = rec(r.evt_calibration);
+
+  const reportId = str(rm.report_id, 64);
+  const [signedEntries, setSignedEntries] = useState<Array<{ reportId: string; sig: AnyRec }>>([]);
+  const allSigs = useMemo(
+    () => [
+      ...arr(rm.electronic_signatures),
+      ...signedEntries.filter((x) => !reportId || x.reportId === reportId).map((x) => x.sig),
+    ],
+    [rm.electronic_signatures, signedEntries, reportId],
+  );
+  const [signOpen, setSignOpen] = useState(false);
+  const [signer, setSigner] = useState("");
+  const [signerRole, setSignerRole] = useState("QA Reviewer");
+  const [signMeaning, setSignMeaning] = useState("QA Disposition Review & Approval");
+  const [signReason, setSignReason] = useState("");
+  const [signBusy, setSignBusy] = useState(false);
+  const [signErr, setSignErr] = useState<string | null>(null);
+
+  const handleApplySignature = async () => {
+    if (!signer.trim()) {
+      setSignErr("Signer name is required.");
+      return;
+    }
+    setSignBusy(true);
+    setSignErr(null);
+    try {
+      const resp = await fetch("/api/audit/sign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          batch_id: str(rm.batch_id, 64) || "BATCH",
+          signer: signer.trim(),
+          role: signerRole.trim() || "QA Reviewer",
+          meaning: signMeaning.trim() || "QA Disposition Review & Approval",
+          reason: signReason.trim() || signMeaning.trim(),
+          report_path: str(r.saved_report_path, 300),
+        }),
+      });
+      const json = (await resp.json()) as AnyRec;
+      if (!resp.ok || json.status !== "ok") {
+        throw new Error(str(json.message, 300) || `Sign failed (${resp.status})`);
+      }
+      if (json.signature && typeof json.signature === "object") {
+        setSignedEntries((prev) => [...prev, { reportId, sig: json.signature as AnyRec }]);
+      }
+      setSignOpen(false);
+      setSigner("");
+      setSignReason("");
+    } catch (e) {
+      setSignErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSignBusy(false);
+    }
+  };
 
   const decision = str(r.decision, 20) || "UNKNOWN";
   const dstyle = DECISION_STYLE[decision] ?? DECISION_STYLE.HOLD;
@@ -281,6 +344,100 @@ export function ElevatedQcReport({
           </Card>
         ))}
       </div>
+
+      {/* ============ 3b. V3.0 Adaptive Threshold + Evidential + BioGate ============ */}
+      {(Object.keys(adap).length > 0 || Object.keys(unc).length > 0 || Object.keys(biogate).length > 0) && (
+        <div className="grid gap-3 md:grid-cols-3 print:break-inside-avoid">
+          <Card className="border-teal-200 bg-teal-50/40">
+            <CardHeader className="pb-1.5">
+              <CardTitle className="flex items-center justify-between text-xs font-bold uppercase tracking-wide text-teal-900">
+                <span>Adaptive Threshold Engine</span>
+                <Badge variant="outline" className="border-teal-300 font-mono text-[10px] text-teal-800">
+                  {str(adap.rule_triggered, 36) || decision}
+                </Badge>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-1.5 text-xs text-slate-700">
+              <div className="flex justify-between">
+                <span>Effective RELEASE limit:</span>
+                <span className="font-mono font-semibold">{num(adapEff.release_eff_pct, 5)}% (nom {num(adapNom.release_max_pct, 3)}%)</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Effective QUARANTINE limit:</span>
+                <span className="font-mono font-semibold">{num(adapEff.quarantine_eff_pct, 3)}% (nom {num(adapNom.quarantine_min_pct, 2)}%)</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Clopper-Pearson 95% UCL:</span>
+                <span className="font-mono font-semibold">{num(adapStats.pct_ucl95, 4)}% (pt {num(adapStats.pct_point, 4)}%)</span>
+              </div>
+              <div className="flex flex-wrap gap-1 pt-1 font-mono text-[10px]">
+                <Badge variant="outline" className="border-slate-300">γ_power={num(adapMult.gamma_power, 2)}x</Badge>
+                <Badge variant="outline" className="border-slate-300">γ_OOD={num(adapMult.gamma_ood, 2)}x</Badge>
+                <Badge variant="outline" className="border-slate-300">γ_site={num(adapMult.gamma_site, 2)}x</Badge>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-slate-200">
+            <CardHeader className="pb-1.5">
+              <CardTitle className="flex items-center justify-between text-xs font-bold uppercase tracking-wide text-slate-800">
+                <span>Evidential Uncertainty & EVT</span>
+                <Badge variant="outline" className="border-slate-300 font-mono text-[10px]">
+                  {unc.evidential_active ? "Dirichlet EDL" : "Classical Cal."}
+                </Badge>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-1.5 text-xs text-slate-700">
+              <div className="flex justify-between">
+                <span>Mean / P95 Epistemic:</span>
+                <span className="font-mono font-semibold">{num(unc.mean_epistemic, 3)} / {num(unc.p95_epistemic, 3)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>OOD / Uncertain cells:</span>
+                <span className="font-mono font-semibold">{intg(unc.uncertain_cells_count)} ({num(unc.uncertain_cells_pct, 2)}%)</span>
+              </div>
+              <div className="flex justify-between">
+                <span>EVT GPD tail cutoff (ξ={num(evtCal.gpd_shape_xi, 3)}):</span>
+                <span className="font-mono font-semibold">{evtCal.fitted ? num(evtCal.evt_cutoff_prob, 4) : "nominal 0.50"}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>KL Drift ({str(adapStats.calibration_status, 12) || "STABLE"}):</span>
+                <span className="font-mono font-semibold">{num(adapStats.kl_divergence, 5)}</span>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-slate-200">
+            <CardHeader className="pb-1.5">
+              <CardTitle className="flex items-center justify-between text-xs font-bold uppercase tracking-wide text-slate-800">
+                <span>Biological Prior Gate</span>
+                <Badge variant="outline" className="border-slate-300 font-mono text-[10px]">
+                  {biogate.active ? "Active (60-gene)" : "Bypassed"}
+                </Badge>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-1.5 text-xs text-slate-700">
+              <div className="flex justify-between">
+                <span>Damped terminally diff. cells:</span>
+                <span className="font-mono font-semibold">{intg(biogate.n_cells_inhibited)} ({num(biogate.pct_cells_inhibited, 1)}%)</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Mean blocker damping:</span>
+                <span className="font-mono font-semibold">{num(biogate.mean_inhibition_score, 3)}</span>
+              </div>
+              <div className="pt-1 text-[11px] text-slate-600">
+                Top lineage blockers:{" "}
+                <span className="font-mono">
+                  {Object.entries(rec(biogate.top_blockers))
+                    .slice(0, 5)
+                    .map(([g, c]) => `${g}(${intg(c)})`)
+                    .join(", ") || "none triggered"}
+                </span>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       {/* ============ 4. probability distribution ============ */}
       <Card className="print:break-inside-avoid">
@@ -894,8 +1051,76 @@ export function ElevatedQcReport({
             <div>Software Heritage: {str(cite.software_heritage_id, 80)}</div>
             <div>Input: {str(r.input_file, 120)}</div>
             <div>Format: {str(rm.input_file_format, 20)} · {intg(rm.input_cells)} cells × {intg(rm.input_genes)} genes</div>
-            <div>Signature: {str(rm.signature_line, 120)}</div>
+            <div className="md:col-span-2">
+              Signature status:{" "}
+              {allSigs.length > 0
+                ? str(allSigs[allSigs.length - 1].signer, 60) +
+                  " (" +
+                  str(allSigs[allSigs.length - 1].role, 40) +
+                  ") — " +
+                  str(allSigs[allSigs.length - 1].signed_at_utc, 40)
+                : str(rm.signature_line, 120)}
+            </div>
           </div>
+
+          {allSigs.length > 0 && (
+            <div className="space-y-1.5 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
+              <div className="font-semibold">21 CFR Part 11 Electronic Signatures Applied ({allSigs.length})</div>
+              {allSigs.map((s, idx) => (
+                <div key={idx} className="font-mono text-[11px]">
+                  • {str(s.signer, 60)} [{str(s.role, 40)}] — {str(s.meaning, 80)} @ {str(s.signed_at_utc, 40)}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {signOpen && (
+            <div className="space-y-3 rounded-lg border border-teal-300 bg-teal-50/70 p-4 print:hidden">
+              <div className="text-xs font-bold uppercase tracking-wide text-teal-900">
+                21 CFR Part 11 Electronic Signature (SHA-256 Audit Chained)
+              </div>
+              <div className="grid gap-2 md:grid-cols-3">
+                <Input
+                  placeholder="Full name (e.g. Dr. A. Sharma)"
+                  value={signer}
+                  onChange={(e) => setSigner(e.target.value)}
+                  className="bg-white text-xs"
+                />
+                <Input
+                  placeholder="Role (QA Reviewer / QP)"
+                  value={signerRole}
+                  onChange={(e) => setSignerRole(e.target.value)}
+                  className="bg-white text-xs"
+                />
+                <Input
+                  placeholder="Signature meaning"
+                  value={signMeaning}
+                  onChange={(e) => setSignMeaning(e.target.value)}
+                  className="bg-white text-xs"
+                />
+              </div>
+              <Input
+                placeholder="Disposition rationale / Part 11 attestation reason"
+                value={signReason}
+                onChange={(e) => setSignReason(e.target.value)}
+                className="bg-white text-xs"
+              />
+              {signErr && <div className="text-xs text-rose-700">{signErr}</div>}
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  onClick={() => void handleApplySignature()}
+                  disabled={signBusy}
+                  className="bg-teal-700 text-white hover:bg-teal-800"
+                >
+                  {signBusy ? "Signing…" : "Apply Electronic Signature"}
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => setSignOpen(false)}>
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -907,7 +1132,14 @@ export function ElevatedQcReport({
           className="bg-teal-700 text-white hover:bg-teal-800"
         >
           <FileDown className="mr-2 h-4 w-4" />
-          {pdfBusy ? "Rendering PDF…" : "Download QC Report PDF (14 pages)"}
+          {pdfBusy ? "Rendering PDF…" : "Download QC Report PDF"}
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => setSignOpen((v) => !v)}
+          className="border-emerald-300 text-emerald-800 hover:bg-emerald-50"
+        >
+          <ShieldCheck className="mr-2 h-4 w-4" /> Sign Report (21 CFR Part 11)
         </Button>
         <Button variant="outline" onClick={() => window.print()} className="border-teal-300 text-teal-800 hover:bg-teal-50">
           <Printer className="mr-2 h-4 w-4" /> Print / Save PDF

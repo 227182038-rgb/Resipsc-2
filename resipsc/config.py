@@ -1,29 +1,28 @@
-"""Configuration for the resipsc pipeline."""
+"""Configuration for the resipsc pipeline (v3.0)."""
 
 from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field, asdict
-from typing import Any, Dict
+from typing import Any, Dict, List
+
+from resipsc.utils.memory import total_ram_gb
 
 
 @dataclass
 class Config:
     """Training / inference configuration.
 
-    Two presets matter (PART 7 of the spec):
-
-    * low-RAM (< 8 GB):   n_hvg=300, max_cells_per_dataset=800, ae_epochs=10,
-                           xgb/rf estimators 80, skip_transformer=True
-    * full-RAM (>= 8 GB): n_hvg=500, max_cells_per_dataset=2000, ae_epochs=15,
-                           xgb/rf estimators 100
-
-    Decision thresholds follow FDA 21 CFR 1271 guidance used by the QC report:
-    release <= 0.001% residual PSC, quarantine > 1%.
+    Profiles are auto-sized via Win32 GlobalMemoryStatusEx / /proc/meminfo
+    while strictly bounding CPU threads and memory footprint.
+    Decision thresholds anchor to FDA 21 CFR 1271 guidance:
+    nominal release <= 0.001% residual PSC, nominal quarantine > 1.0%,
+    plus AdaptiveDispositionClassifier sample-power / OOD / site bounds.
     """
 
     # --- feature engineering -------------------------------------------------
-    n_hvg: int = 300
+    n_hvg: int = 1500
+    master_gene_panel: List[str] = field(default_factory=list)
     max_cells_per_dataset: int = 800
     random_state: int = 42
 
@@ -41,6 +40,30 @@ class Config:
     transformer_dim: int = 32
     skip_transformer: bool = True
 
+    # --- v3.0 architecture & safety controls ----------------------------------
+    use_vae: bool = True
+    use_bio_gate: bool = True
+    use_evidential: bool = True
+    use_evt: bool = True
+    use_adaptive_threshold: bool = True
+    evt_tail_quantile: float = 0.95
+    evt_target_fpr: float = 0.008
+    evt_max_threshold: float = 0.65
+
+    # adaptive percentage classifier boundaries (PCCP-bounded)
+    decision_threshold: float = 0.5
+    release_max_pct: float = 0.001         # nominal anchor (%)
+    hold_min_pct: float = 1.0              # nominal anchor (%)
+    adaptive_min_cells: int = 1500         # min N for full statistical power
+    adaptive_release_floor_pct: float = 0.0002
+    adaptive_quarantine_floor_pct: float = 0.35
+    adaptive_epistemic_crit: float = 0.45
+    adaptive_unc_max_pct: float = 2.0
+
+    # streaming QC defaults
+    stream_chunk_size: int = 2000
+    stream_max_cells: int = 100000
+
     # --- ensemble -------------------------------------------------------------
     classical_weight: float = 0.6
     deep_weight: float = 0.4
@@ -49,17 +72,12 @@ class Config:
     rf_weight: float = 0.25
     svm_weight: float = 0.25
 
-    # --- decision thresholds (FDA-aligned) --------------------------------------
-    decision_threshold: float = 0.5
-    release_max_pct: float = 0.001   # percent of total cells
-    hold_min_pct: float = 1.0         # percent of total cells
-
     # --- spike-in evaluation ----------------------------------------------------
     spikein_ratios: tuple = (0.001, 0.01, 0.1)  # PSC cell fractions
     spikein_replicates: int = 2
 
     # --- misc -------------------------------------------------------------------
-    n_jobs: int = max(1, (os.cpu_count() or 2) - 1)
+    n_jobs: int = min(4, max(1, (os.cpu_count() or 2) - 1))
     results_dir: str = "results"
     db_dir: str = "db"
     seed: int = 42
@@ -74,21 +92,11 @@ class Config:
 
 
 def default_config() -> Config:
-    """Return a Config sized for the current machine.
-
-    Machines with < 8 GB RAM get the aggressive-subsampling profile from
-    PART 7 of the specification; larger machines get the fuller profile.
-    """
-    try:
-        with open("/proc/meminfo", "r", encoding="utf-8") as fh:
-            mem_kb = int(fh.readline().split()[1])
-        total_gb = mem_kb / (1024 * 1024)
-    except Exception:  # noqa: BLE001 - non-Linux / unexpected format
-        total_gb = 8.0
-
+    """Return a Config sized for the current machine."""
+    total_gb = total_ram_gb()
     if total_gb < 8.0:
         return Config(
-            n_hvg=300,
+            n_hvg=1500,
             max_cells_per_dataset=800,
             ae_epochs=10,
             transformer_epochs=2,
@@ -97,10 +105,11 @@ def default_config() -> Config:
             svm_kernel="linear",
             skip_transformer=True,
             spikein_replicates=2,
+            n_jobs=min(4, max(1, (os.cpu_count() or 2) - 1)),
         )
     return Config(
-        n_hvg=300,
-        max_cells_per_dataset=2000,
+        n_hvg=1500,
+        max_cells_per_dataset=1200,
         ae_epochs=15,
         transformer_epochs=3,
         xgb_n_estimators=100,
@@ -108,4 +117,5 @@ def default_config() -> Config:
         svm_kernel="linear",
         skip_transformer=True,
         spikein_replicates=3,
+        n_jobs=min(4, max(1, (os.cpu_count() or 2) - 1)),
     )

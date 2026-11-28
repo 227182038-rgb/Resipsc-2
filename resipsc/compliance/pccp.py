@@ -12,7 +12,7 @@ from typing import Any, Dict, Optional
 
 
 def build_pccp_template(
-    model_version: str = "resipsc-ensemble-2.0.0",
+    model_version: str = "resipsc-v3.0.0",
     retrain_trigger: str = "Calibration drift (KL > 0.10 or KS > 0.15) on two consecutive batches, or annual review",
     changes: Optional[list] = None,
 ) -> Dict[str, Any]:
@@ -21,21 +21,21 @@ def build_pccp_template(
         {
             "change_id": "PC-01",
             "component": "Model weights",
-            "planned_modification": "Periodic retraining on the accumulated QC corpus (new synthetic + real batches)",
+            "planned_modification": "Periodic retraining on accumulated real multi-study QC cohorts",
             "frequency": "Annual or drift-triggered",
             "risk": "Performance regression on previously released product types",
         },
         {
             "change_id": "PC-02",
             "component": "Feature space",
-            "planned_modification": "Expansion of the highly-variable gene set (300 -> 500) with re-validated benchmarks",
+            "planned_modification": "Expanded HVG panel (300 -> 1,500 HVGs + 60-gene master pluripotency & lineage blocker panel)",
             "frequency": "Rare, versioned",
             "risk": "Distribution shift in score calibration",
         },
         {
             "change_id": "PC-03",
-            "component": "Decision thresholds",
-            "planned_modification": "Recalibration of the 0.5 decision threshold against new spike-in data",
+            "component": "Decision & Adaptive thresholds",
+            "planned_modification": "EVT GPD Peak-Over-Threshold calibration + PCCP-clamped adaptive Clopper-Pearson/OOD/site percentage bounds",
             "frequency": "With each retrain",
             "risk": "Altered release/quarantine boundaries",
         },

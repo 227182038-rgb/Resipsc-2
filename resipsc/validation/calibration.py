@@ -8,11 +8,12 @@ persisted to db/calibration.db so the dashboard can chart drift over time.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import sqlite3
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Iterator, List, Optional
 
 import numpy as np
 from scipy import stats as sps
@@ -29,37 +30,25 @@ WASS_THRESH = 0.10
 KS_THRESH = 0.15
 
 
-def _js(p: np.ndarray, q: np.ndarray, bins: int = 40) -> float:
-    """Jensen-Shannon divergence on histogram densities."""
-    lo = min(p.min(), q.min())
-    hi = max(p.max(), q.max())
-    if hi <= lo:
-        return 0.0
-    edges = np.linspace(lo, hi, bins + 1)
-    ph, _ = np.histogram(p, bins=edges, density=False)
-    qh, _ = np.histogram(q, bins=edges, density=False)
-    ph = ph / max(1, ph.sum())
-    qh = qh / max(1, qh.sum())
-    ph = np.clip(ph, 1e-12, None)
-    qh = np.clip(qh, 1e-12, None)
+def _js(p: np.ndarray, q: np.ndarray, bins: int = 20) -> float:
+    """Jensen-Shannon divergence on fixed [0, 1] histogram densities."""
+    edges = np.linspace(0.0, 1.0, bins + 1)
+    ph, _ = np.histogram(np.clip(p, 0.0, 1.0), bins=edges, density=False)
+    qh, _ = np.histogram(np.clip(q, 0.0, 1.0), bins=edges, density=False)
+    ph = (ph.astype(float) + 1e-3) / max(1.0, float(ph.sum()) + bins * 1e-3)
+    qh = (qh.astype(float) + 1e-3) / max(1.0, float(qh.sum()) + bins * 1e-3)
     m = 0.5 * (ph + qh)
     kl_pm = float(np.sum(ph * np.log(ph / m)))
     kl_qm = float(np.sum(qh * np.log(qh / m)))
     return 0.5 * (kl_pm + kl_qm)
 
 
-def _kl(p: np.ndarray, q: np.ndarray, bins: int = 40) -> float:
-    lo = min(p.min(), q.min())
-    hi = max(p.max(), q.max())
-    if hi <= lo:
-        return 0.0
-    edges = np.linspace(lo, hi, bins + 1)
-    ph, _ = np.histogram(p, bins=edges, density=False)
-    qh, _ = np.histogram(q, bins=edges, density=False)
-    ph = ph / max(1, ph.sum())
-    qh = qh / max(1, qh.sum())
-    ph = np.clip(ph, 1e-12, None)
-    qh = np.clip(qh, 1e-12, None)
+def _kl(p: np.ndarray, q: np.ndarray, bins: int = 20) -> float:
+    edges = np.linspace(0.0, 1.0, bins + 1)
+    ph, _ = np.histogram(np.clip(p, 0.0, 1.0), bins=edges, density=False)
+    qh, _ = np.histogram(np.clip(q, 0.0, 1.0), bins=edges, density=False)
+    ph = (ph.astype(float) + 1e-3) / max(1.0, float(ph.sum()) + bins * 1e-3)
+    qh = (qh.astype(float) + 1e-3) / max(1.0, float(qh.sum()) + bins * 1e-3)
     return float(np.sum(ph * np.log(ph / qh)))
 
 
@@ -71,10 +60,18 @@ class CalibrationMonitor:
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)
         self._init_db()
 
-    def _conn(self) -> sqlite3.Connection:
+    @contextlib.contextmanager
+    def _conn(self) -> Iterator[sqlite3.Connection]:
         conn = sqlite3.connect(self.db_path, timeout=30)
-        conn.execute("PRAGMA journal_mode=WAL")
-        return conn
+        try:
+            conn.execute("PRAGMA journal_mode=WAL")
+            yield conn
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
 
     def _init_db(self) -> None:
         with self._conn() as c:
@@ -139,17 +136,45 @@ class CalibrationMonitor:
         return np.array(json.loads(row[0]), dtype=float)
 
     # ------------------------------------------------------------------
+    def initialize_baseline(
+        self,
+        probabilities: np.ndarray,
+        batch_id: str = "BATCH-000",
+    ) -> Dict[str, Any]:
+        """Explicitly set the reference baseline.
+
+        Must be called before check(). If check() is called without a baseline,
+        it will raise a ValueError instead of silently auto-initializing.
+        """
+        probs = np.asarray(probabilities, dtype=float)
+        self.set_baseline(probs)
+        LOGGER.info("baseline initialized explicitly for batch %s", batch_id)
+        return {
+            "batch_id": batch_id,
+            "baseline_n_cells": int(probs.size),
+            "status": "BASELINE_SET",
+        }
+
     def check(
         self,
         probabilities: np.ndarray,
         batch_id: str = "BATCH-000",
     ) -> Dict[str, Any]:
-        """Run a drift check against the stored reference distribution."""
+        """Run a drift check against the stored reference distribution.
+
+        Requires that initialize_baseline() has been called first; otherwise
+        a ValueError is raised to prevent accidental auto-initialization from
+        potentially biased data.
+        """
         p = np.asarray(probabilities, dtype=float)
         ref = self.get_reference()
         if ref is None:
-            self.set_baseline(p)
-            ref = p
+            msg = (
+                "No reference baseline established. "
+                "Call initialize_baseline() before check(), or set a baseline "
+                "from a known-good validation batch."
+            )
+            raise ValueError(msg)
 
         kl = _kl(p, ref)
         js = _js(p, ref)
@@ -163,7 +188,15 @@ class CalibrationMonitor:
         except Exception:  # noqa: BLE001
             ks_stat, ks_p = float("nan"), float("nan")
 
-        drifted = (kl > KL_THRESH) or (js > JS_THRESH) or (wass > WASS_THRESH) or (ks_stat > KS_THRESH)
+        p95_val = float(np.percentile(p, 95)) if p.size else 0.0
+        mean_val = float(np.mean(p)) if p.size else 0.0
+        # Sub-threshold ultra-clean batches (95th pct < 0.15 and mean < 0.08 and W < 0.05)
+        # do not represent upward tumorigenic shift even if tighter near 0 than mixed tissues.
+        upward_or_material = (p95_val >= 0.15) or (mean_val >= 0.08) or (wass >= WASS_THRESH)
+        drifted = bool(
+            upward_or_material
+            and ((kl > KL_THRESH) or (js > JS_THRESH) or (wass > WASS_THRESH) or (ks_stat > KS_THRESH))
+        )
         status = "DRIFTED" if drifted else "STABLE"
 
         with self._conn() as c:

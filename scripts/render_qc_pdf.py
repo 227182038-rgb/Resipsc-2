@@ -87,7 +87,7 @@ def build_pdf(qr: dict, out_path: str) -> str:
     doc = SimpleDocTemplate(
         out_path, pagesize=A4,
         leftMargin=16 * mm, rightMargin=16 * mm, topMargin=16 * mm, bottomMargin=16 * mm,
-        title="resipsc QC Report", author="resipsc v2.0.0",
+        title="resipsc QC Report", author="resipsc v3.0.0",
     )
     story = []
     rm = qr.get("report_metadata", {})
@@ -96,7 +96,7 @@ def build_pdf(qr: dict, out_path: str) -> str:
 
     # ---------------- Page 1: cover ----------------
     story.append(Spacer(1, 20 * mm))
-    story.append(Paragraph("resipsc v2.0.0", TITLE))
+    story.append(Paragraph("resipsc v3.0.0", TITLE))
     story.append(Paragraph("Residual Pluripotent Stem Cell Detection — QC Report", SUB))
     story.append(Spacer(1, 8 * mm))
     decision = s(qr, "decision", "UNKNOWN")
@@ -353,6 +353,30 @@ def build_pdf(qr: dict, out_path: str) -> str:
         f"decision threshold {fmt(me.get('decision_threshold'))}; seed {fmt(me.get('random_seed'))}.",
         BODY))
 
+    adap = qr.get("adaptive_threshold", {}) or {}
+    unc = qr.get("uncertainty_summary", {}) or {}
+    bg = qr.get("biological_gate_summary", {}) or {}
+    evt = qr.get("evt_calibration", {}) or {}
+    if adap or unc or bg:
+        story.append(Spacer(1, 4 * mm))
+        story.append(Paragraph("10.3 Adaptive Threshold, Evidential Uncertainty, EVT & BioGate (V3.0)", H2))
+        at_eff = adap.get("adaptive_thresholds", {}) or {}
+        at_mult = adap.get("multipliers", {}) or {}
+        at_st = adap.get("statistics", {}) or {}
+        story.append(_tbl(
+            [
+                ["Signal / Parameter", "Value", "Detail / Multiplier"],
+                ["Adaptive rule triggered", fmt(adap.get("rule_triggered")), fmt(qr.get("decision"))],
+                ["Effective RELEASE / QUARANTINE", f"{fmt(at_eff.get('release_eff_pct'), 5)}% / {fmt(at_eff.get('quarantine_eff_pct'), 3)}%", f"gamma_power={fmt(at_mult.get('gamma_power'), 2)}x, gamma_OOD={fmt(at_mult.get('gamma_ood'), 2)}x, gamma_site={fmt(at_mult.get('gamma_site'), 2)}x"],
+                ["Clopper-Pearson 95% UCL", f"{fmt(at_st.get('pct_ucl95'), 4)}%", f"Point est={fmt(at_st.get('pct_point'), 4)}% (n={fmt(at_st.get('n_cells'))})"],
+                ["Evidential Dirichlet uncertainty", f"mean={fmt(unc.get('mean_epistemic'), 3)}, p95={fmt(unc.get('p95_epistemic'), 3)}", f"OOD uncertain={fmt(unc.get('uncertain_cells_count'))} ({fmt(unc.get('uncertain_cells_pct'), 2)}%)"],
+                ["EVT GPD tail calibration", f"cutoff={fmt(evt.get('evt_cutoff_prob'), 4)}", f"xi={fmt(evt.get('gpd_shape_xi'), 4)}, u={fmt(evt.get('u_anchor'), 4)}, fitted={fmt(evt.get('fitted'))}"],
+                ["Biological Prior Gate", f"inhibited={fmt(bg.get('n_cells_inhibited'))} ({fmt(bg.get('pct_cells_inhibited'), 1)}%)", ", ".join(f"{k}:{v}" for k, v in list((bg.get("top_blockers") or {}).items())[:5]) or "none"],
+            ],
+            widths=[52 * mm, 48 * mm, 70 * mm],
+            size=6.8,
+        ))
+
     # ---------------- Page 13: per-cell table + heatmap ----------------
     story.append(PageBreak())
     story.append(Paragraph("11. Per-cell Summary (top 25)", H1))
@@ -395,17 +419,28 @@ def build_pdf(qr: dict, out_path: str) -> str:
     story.append(Paragraph(f"<b>License:</b> {fmt(cb.get('license'))}", SMALL))
     story.append(Spacer(1, 5 * mm))
     story.append(Paragraph("12.3 Electronic signature block (21 CFR Part 11)", H2))
-    story.append(_tbl([
-        ["Role", "Name", "Signature", "Date (UTC)"],
-        ["Prepared by (system)", "resipsc automated QC pipeline", "unsigned (RUO)", fmt(rm.get("generated_at_utc"))],
-        ["Reviewed by (QA)", "", "", ""],
-        ["Approved by (QP)", "", "", ""],
-    ], widths=[38 * mm, 55 * mm, 40 * mm, 37 * mm]))
+    sig_rows = [
+        ["Role", "Name", "Signature / Meaning", "Date (UTC)"],
+        ["Prepared by (system)", "resipsc v3.0.0 automated pipeline", "automated (RUO)", fmt(rm.get("generated_at_utc"))],
+    ]
+    esigs = rm.get("electronic_signatures", []) or []
+    if esigs:
+        for sg in esigs:
+            sig_rows.append([
+                fmt(sg.get("role") or "QA Reviewer"),
+                fmt(sg.get("signer")),
+                fmt(sg.get("meaning") or "Electronically signed"),
+                fmt(sg.get("signed_at_utc")),
+            ])
+    else:
+        sig_rows.append(["Reviewed by (QA)", "", "", ""])
+        sig_rows.append(["Approved by (QP)", "", "", ""])
+    story.append(_tbl(sig_rows, widths=[38 * mm, 52 * mm, 45 * mm, 35 * mm], size=7))
     story.append(Spacer(1, 4 * mm))
     story.append(Paragraph(
-        "This document was generated automatically by resipsc v2.0.0 and is a "
-        "demonstration artifact for a hybrid-trained model. Research Use Only — "
-        "NOT FDA-cleared.", SUB))
+        "This document was generated automatically by resipsc v3.0.0 (real-corpus V3.0 build "
+        "with Adaptive Thresholds, Evidential Uncertainty, EVT & BioPriorGate). "
+        "Research Use Only — NOT FDA-cleared.", SUB))
 
     doc.build(story)
     return out_path

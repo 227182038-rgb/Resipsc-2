@@ -21,43 +21,40 @@ LINEAGE_MARKERS: Dict[str, List[str]] = {
 
 
 def _gene_means(a, genes: List[str]) -> Dict[str, float]:
-    """Mean log-normalised expression of each gene across cells."""
+    """Mean log-normalised expression of each gene across cells (sparse-safe)."""
+    if a.n_obs == 0:
+        return {g: 0.0 for g in genes}
+    var_list = list(a.var_names)
+    lookup = {g: i for i, g in enumerate(var_list)}
     X = a.X
-    try:
-        import scipy.sparse as sp
-
-        if sp.issparse(X):
-            X = np.asarray(X.todense())
-    except Exception:  # noqa: BLE001
-        pass
-    X = np.asarray(X)
-    means = X.mean(axis=0) if X.shape[0] else np.array([])
-    lookup = {g: float(means[i]) for i, g in enumerate(a.var_names)}
-    return {g: lookup.get(g, 0.0) for g in genes}
+    out: Dict[str, float] = {}
+    for g in genes:
+        col = lookup.get(g)
+        if col is None:
+            out[g] = 0.0
+        else:
+            out[g] = float(np.asarray(X[:, col].mean()).ravel()[0])
+    return out
 
 
 def _gene_matrix(a, genes: List[str]):
-    """Return (cells x genes) matrix for available genes plus presence mask."""
-    X = a.X
-    try:
-        import scipy.sparse as sp
+    """Return (cells x genes) matrix for available genes cleanly without full dense copy."""
+    import scipy.sparse as sp
 
-        if sp.issparse(X):
-            X = np.asarray(X.todense())
-    except Exception:  # noqa: BLE001
-        pass
-    X = np.asarray(X)
     var_list = list(a.var_names)
+    lookup = {g: i for i, g in enumerate(var_list)}
     cols, kept = [], []
     for g in genes:
-        if g in var_list:
-            cols.append(X[:, var_list.index(g)])
+        i = lookup.get(g)
+        if i is not None:
+            cols.append(i)
             kept.append(g)
-    if cols:
-        M = np.stack(cols, axis=1)
-    else:
-        M = np.zeros((X.shape[0], 0))
-    return M, kept
+    if not cols:
+        return np.zeros((a.n_obs, 0), dtype=np.float32), []
+    X = a.X[:, cols]
+    if sp.issparse(X):
+        X = X.toarray()
+    return np.asarray(X, dtype=np.float32), kept
 
 
 def pluripotency_score(a) -> np.ndarray:

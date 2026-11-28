@@ -132,24 +132,64 @@ export default function Home() {
     void loadBenchmarks();
   }, [loadBenchmarks]);
 
-  /* ------------------- QC: Method 1 (file path) ------------------- */
+  /* ------------------- QC: Method 1 (async streaming job queue + sync fallback) ------------------- */
   const runQcOnPath = useCallback(
     async (filePath: string, id?: string) => {
-      setQcBusy("Running QC on server file…");
+      const targetBatch = id || batchId || "BATCH-001";
+      setQcBusy("Submitting streaming QC job…");
       setQcErr(null);
       setReport(null);
       try {
+        const jobRes = await fetch("/api/resipsc/jobs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ file_path: filePath, batch_id: targetBatch }),
+        });
+        if (jobRes.ok) {
+          const jobJson = (await jobRes.json()) as AnyRec;
+          const jobId = sstr(rec(jobJson.job).job_id, 64);
+          if (jobId) {
+            for (let poll = 0; poll < 180; poll++) {
+              await new Promise((r) => setTimeout(r, 1000));
+              const stRes = await fetch(`/api/resipsc/jobs/${encodeURIComponent(jobId)}`, { cache: "no-store" });
+              if (!stRes.ok) continue;
+              const stJson = (await stRes.json()) as AnyRec;
+              const j = rec(stJson.job);
+              const status = sstr(j.status, 24);
+              const cd = Number(j.chunks_done) || 0;
+              const ct = Number(j.chunks_total) || 0;
+              const pct = Number(j.progress_pct) || 0;
+              setQcBusy(
+                ct > 0
+                  ? `Streaming QC (${sstr(j.stage, 24)}): chunk ${cd}/${ct} (${pct.toFixed(0)}%)…`
+                  : `Streaming QC (${sstr(j.stage, 24)}): ${pct.toFixed(0)}%…`,
+              );
+              if (status === "COMPLETED" && j.result && typeof j.result === "object") {
+                const rep = j.result as AnyRec;
+                setReport(rep as QcReport);
+                setBatchId(sstr(rep.batch_id, 40) || targetBatch);
+                return;
+              }
+              if (status === "FAILED") {
+                throw new Error(sstr(j.error_message, 400) || "Streaming QC job failed");
+              }
+            }
+            throw new Error("Streaming QC job timed out while polling status");
+          }
+        }
+
+        // Fallback to synchronous API route if job submission declined
         const res = await fetch("/api/resipsc", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ filePath, batchId: id || batchId || "BATCH-001" }),
+          body: JSON.stringify({ filePath, batchId: targetBatch }),
         });
         const json = (await res.json()) as AnyRec;
         if (!res.ok || json.status !== "ok") {
           throw new Error(sstr(json.message, 400) || `QC failed (HTTP ${res.status})`);
         }
         setReport(json as QcReport);
-        setBatchId(sstr(json.batch_id, 40) || batchId);
+        setBatchId(sstr(json.batch_id, 40) || targetBatch);
       } catch (e) {
         setQcErr(e instanceof Error ? e.message : String(e));
       } finally {
@@ -341,7 +381,7 @@ export default function Home() {
   const countries = arr(multisite.countries).map((c) => sstr(c, 40)).filter(Boolean);
 
   const trainingLabel =
-    sstr(training.corpus, 200) || "hybrid (synthetic multi-site + real pbmc3k)";
+    sstr(training.corpus, 200) || "Real Multi-Study Public scRNA-seq Cohort (re-trained V3.0)";
 
   return (
     <main className="min-h-screen bg-slate-50 pb-16">
@@ -355,7 +395,7 @@ export default function Home() {
               </div>
               <div>
                 <h1 className="text-xl font-black tracking-tight text-slate-900">
-                  resipsc <span className="text-teal-700">v2.0</span>
+                  resipsc <span className="text-teal-700">v3.0</span>
                 </h1>
                 <p className="text-xs text-slate-500">
                   Residual pluripotent stem cell detection for cell therapy QC · scRNA-seq
@@ -388,9 +428,10 @@ export default function Home() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-2.5 text-xs text-amber-900 md:px-8">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>
-            <strong>Hybrid-trained model</strong> — synthetic multi-site corpus + real pbmc3k with cross-batch
-            noise ({trainingLabel}). Research Use Only — NOT FDA-cleared. Benchmarks reflect simulated
-            manufacturing data; wet-lab validation is outstanding (see Datasets tab).
+            <strong>Real Public Multi-Study V3.0 Corpus</strong> — trained on real PSC &amp; differentiated
+            scRNA-seq cohorts ({trainingLabel}). Research Use Only — NOT FDA-cleared and not an
+            independent clinical release assay; wet-lab orthogonal confirmation (ddPCR / flow cytometry)
+            remains required per 21 CFR 1271.
           </span>
         </div>
       </div>
@@ -467,11 +508,11 @@ export default function Home() {
                 <div className="mt-4 h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
-                      data={msFolds.map((f, i) => ({
+                      data={msFolds.map((f) => ({
                         name: `Fold ${intg(f.fold)} (${arr(f.held_out_sites).map((x) => sstr(x, 22)).join(", ").slice(0, 26)})`,
-                        Ensemble: Number(f.ensemble?.roc_auc) || 0,
-                        Classical: Number(f.classical?.roc_auc) || 0,
-                        MLP: Number(f.mlp?.roc_auc) || 0,
+                        Ensemble: Number(rec(f.ensemble).roc_auc) || 0,
+                        Classical: Number(rec(f.classical).roc_auc) || 0,
+                        MLP: Number(rec(f.mlp).roc_auc) || 0,
                       }))}
                       margin={{ top: 8, right: 10, left: -22, bottom: 44 }}
                     >
@@ -783,7 +824,7 @@ export default function Home() {
                     <input
                       ref={fileRef}
                       type="file"
-                      accept=".h5ad,.csv,.tsv,.mtx,.h5,.txt,.parquet"
+                      accept=".h5ad,.csv,.tsv,.mtx,.h5,.txt,.parquet,.zarr"
                       className="hidden"
                       onChange={(e) => {
                         const f = e.target.files?.[0];
@@ -897,7 +938,7 @@ export default function Home() {
                   <div className="text-[11px] font-semibold uppercase tracking-wide text-teal-200">Provenance</div>
                   <div className="mt-1 text-[11px] leading-relaxed text-teal-100">
                     {sstr(training.provenance, 420) ||
-                      "Synthetic multi-site simulations + real PBMC negative reference with cross-batch noise."}
+                      "Real multi-study public scRNA-seq corpus (PSC, neural, cardiac, endoderm, somatic & PBMC3k negative controls) under strict Leave-Study-Out evaluation."}
                   </div>
                 </div>
               </div>
@@ -912,22 +953,22 @@ export default function Home() {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <Microscope className="h-4 w-4 text-teal-700" /> Training protocol (10 steps)
+                  <Microscope className="h-4 w-4 text-teal-700" /> Training protocol (10 steps — V3.0)
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <ol className="ml-4 list-decimal space-y-1 font-mono text-xs text-slate-700">
                   {[
-                    "1. Simulate 6 multi-site publications (7 countries, 3 germ layers) with batch effects, doublets, ambient RNA, low-quality cells, dropout",
-                    "2. Load real pbmc3k negative reference (800 cells, cross-batch noise applied)",
-                    "3. QC filter (>=10 genes/cell, >=3 cells/gene, markers retained)",
-                    "4. Library-size normalisation (10k counts) + log1p",
-                    "5. HVG selection (top 300 by variance, marker panel forced)",
-                    "6. Per-gene z-scaling with training statistics",
-                    "7. Fit classical block (XGB 0.5 / RF 0.25 / SVM 0.25, calibrated)",
-                    "8. Fit deep block (TruncatedSVD + AE embedding + calibrated MLP)",
-                    "9. 4-fold OOF evaluation + quantification calibration (sens/fpr)",
-                    "10. Persist model + card + registry; audit-log training & promotion",
+                    "1. Curate multi-study public scRNA-seq cohorts (real PSC & differentiated cardiac/neural/endoderm/PBMC units)",
+                    "2. QC filter & per-cell 10k library-size normalisation + log1p (sparse CSR memory-bounded)",
+                    "3. Union HVG selection (1,500 genes) + mandatory 60-gene pluripotency & terminal blocker panel",
+                    "4. Per-gene z-scaling with out-of-fold training statistics (no target leakage)",
+                    "5. Fit Classical block (XGBoost 0.50 / Random Forest 0.25 / LinearSVC 0.25, isotonic calibrated)",
+                    "6. Fit CPU PyTorch VAE Encoder (32-D latent, KL-annealed) + Evidential Dirichlet MLP (alphas + epistemic OOD)",
+                    "7. Apply Bi-Directional Biological Prior Gate (smooth damping when strict terminal blockers exceed pluripotency support)",
+                    "8. 4-Fold Leave-Study-Out CV + Peak-Over-Threshold Extreme Value Theory (EVT GPD) calibration on real OOF negatives",
+                    "9. Evaluate RELEASE / HOLD / QUARANTINE via AdaptiveDispositionClassifier (Clopper-Pearson UCL + gamma_power/OOD/site)",
+                    "10. Persist V3.0 model, model card, PCCP bounds, calibration reference & SHA-256 Part 11 audit trail",
                   ].map((s) => (
                     <li key={s}>{s}</li>
                   ))}
@@ -939,21 +980,17 @@ export default function Home() {
             <Card className="border-amber-300 bg-amber-50">
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-base text-amber-900">
-                  <AlertTriangle className="h-4 w-4" /> Production note (honest labelling)
+                  <AlertTriangle className="h-4 w-4" /> Regulatory &amp; validation boundary (RUO)
                 </CardTitle>
               </CardHeader>
               <CardContent className="text-xs leading-relaxed text-amber-900">
-                This is a <strong>hybrid demonstration build</strong>: the synthetic corpus simulates
-                manufacturing data realistically (including deliberately ambiguous partially-reprogrammed
-                cells that cap achievable ROC-AUC below 1.0), and the real PBMC reference anchors the
-                negative class in genuine biology. It is <strong>not</strong> trained on clinical
-                manufacturing batches, and no wet-lab orthogonal validation has been performed.
-                The Wellington 41,670-cell iPSC integration dataset (Census ID{" "}
-                <span className="font-mono">5b0e8244-cc05-47ab-819f-87747854c04c</span>, ~599 MB) is
-                the designated real-data upgrade path: place it at{" "}
-                <span className="font-mono">data/real/iPSC_integration_41k.h5ad</span> and run{" "}
-                <span className="font-mono">scripts/train_and_save.py</span> to retrain on real data
-                (&ge; 8 GB RAM).
+                ReSiPSC V3.0 is trained and benchmarked across real multi-study single-cell RNA-seq cohorts
+                with strict Leave-Study-Out (zero study overlap) splits, streaming chunked inference
+                (.h5ad / 10x .h5 / .zarr / .csv / .mtx / .parquet), Evidential uncertainty detection, EVT GPD
+                tail calibration, and PCCP-clamped adaptive thresholds. However, it remains a{" "}
+                <strong>Research Use Only (RUO)</strong> computational decision-support tool —{" "}
+                <strong>NOT FDA-cleared</strong> — and site-specific GMP lot release still requires
+                orthogonal wet-lab validation (ddPCR / flow cytometry / in vivo teratoma where indicated).
               </CardContent>
             </Card>
 
@@ -1011,7 +1048,7 @@ export default function Home() {
       <footer className="mt-10 border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-[11px] text-slate-500 md:px-8">
           <span>
-            resipsc v2.0.0 · residual PSC detection for cell therapy QC · Research Use Only — NOT
+            resipsc v3.0.0 · residual PSC detection for cell therapy QC · Research Use Only — NOT
             FDA-cleared
           </span>
           <span className="font-mono">

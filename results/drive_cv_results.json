@@ -1,0 +1,107 @@
+{
+  "scheme": "4-fold leave-study-group-out CV on real Google Drive corpus (V3.0)",
+  "model_version": "resipsc-v3.0.0",
+  "n_biological_files_scanned": 229,
+  "n_active_units": 129,
+  "n_unique_studies": 90,
+  "total_cells": 18979,
+  "total_psc_cells": 4180,
+  "n_features": 1500,
+  "oof_metrics": {
+    "roc_auc": 0.8978,
+    "roc_auc_ci95": [
+      0.8901,
+      0.9051
+    ],
+    "pr_auc": 0.8669,
+    "sensitivity": 0.695,
+    "specificity": 0.9801,
+    "fpr": 0.0199,
+    "decision_threshold_used": 0.65
+  },
+  "evt_calibration": {
+    "fitted": true,
+    "n_neg_fit": 14799,
+    "tail_quantile": 0.95,
+    "target_fpr": 0.008,
+    "u_anchor": 0.14542,
+    "gpd_shape_xi": -0.35,
+    "gpd_scale_beta": 0.5,
+    "exceed_prob": 0.05,
+    "evt_cutoff_prob": 0.65
+  },
+  "per_fold": [
+    {
+      "fold": 1,
+      "held_out_pos_studies": [
+        "GSE248497"
+      ],
+      "n_test_units": 40,
+      "n_test_cells": 6302,
+      "n_test_psc": 1912,
+      "roc_auc": 0.8454,
+      "pr_auc": 0.763,
+      "sensitivity": 0.6156,
+      "specificity": 0.9638,
+      "precision": 0.881,
+      "biogate_suppressed": 0,
+      "mean_epistemic": 0.1208
+    },
+    {
+      "fold": 2,
+      "held_out_pos_studies": [
+        "E_MTAB_6268"
+      ],
+      "n_test_units": 34,
+      "n_test_cells": 4421,
+      "n_test_psc": 700,
+      "roc_auc": 0.9979,
+      "pr_auc": 0.9888,
+      "sensitivity": 0.9986,
+      "specificity": 0.9516,
+      "precision": 0.7952,
+      "biogate_suppressed": 116,
+      "mean_epistemic": 0.1193
+    },
+    {
+      "fold": 3,
+      "held_out_pos_studies": [
+        "GSE226228_hESC",
+        "GSE75748_celltype"
+      ],
+      "n_test_units": 28,
+      "n_test_cells": 4262,
+      "n_test_psc": 874,
+      "roc_auc": 0.998,
+      "pr_auc": 0.9951,
+      "sensitivity": 0.8547,
+      "specificity": 1.0,
+      "precision": 1.0,
+      "biogate_suppressed": 6,
+      "mean_epistemic": 0.1179
+    },
+    {
+      "fold": 4,
+      "held_out_pos_studies": [
+        "GSE75748_timecourse",
+        "H9_D0_10x"
+      ],
+      "n_test_units": 27,
+      "n_test_cells": 3994,
+      "n_test_psc": 694,
+      "roc_auc": 0.9998,
+      "pr_auc": 0.9991,
+      "sensitivity": 0.9914,
+      "specificity": 0.9994,
+      "precision": 0.9971,
+      "biogate_suppressed": 1,
+      "mean_epistemic": 0.1189
+    }
+  ],
+  "bio_threshold_p95": 0.484,
+  "quantification_calibration": {
+    "sens": 0.695,
+    "fpr": 0.0199
+  },
+  "runtime_seconds": 7588.7
+}

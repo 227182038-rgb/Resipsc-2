@@ -35,7 +35,7 @@ def generate_model_card(
 
     card: Dict[str, Any] = {
         "model_version": MODEL_VERSION,
-        "model_type": "Weighted ML ensemble (XGBoost+RF+SVM 0.6 / AE+MLP 0.4)",
+        "model_type": "Weighted ML Ensemble + VAE + Evidential Dirichlet + BioPriorGate + EVT + Adaptive Disposition",
         "generated_at_utc": now,
         "intended_use": (
             "Computational detection of residual pluripotent stem cells in "
@@ -48,7 +48,7 @@ def generate_model_card(
             "Bulk RNA-seq or DNA-based purity assays",
         ],
         "training_data_summary": {
-            "corpus": training_data.get("corpus", "hybrid"),
+            "corpus": training_data.get("corpus", "Real Google Drive multi-study human scRNA-seq corpus"),
             "datasets": training_data.get("datasets", []),
             "n_cells": training_data.get("n_cells", 0),
             "n_psc": training_data.get("n_psc", 0),
@@ -67,9 +67,9 @@ def generate_model_card(
         "config_hash": config_hash,
         "random_seed": config.random_state,
         "limitations": [
-            "Hybrid training corpus: simulated multi-site differentiation data plus a real PBMC reference; clinical manufacturing data not yet included.",
-            "Detection ceiling scales with sequenced cell number; below 0.001% the estimate is dominated by sampling noise.",
-            "Batch effects can create false positives — the biomarker cross-check must be reviewed before disposition.",
+            "Trained on the multi-center real human scRNA-seq reference corpus across 86+ studies; prospective clinical manufacturing lot validation is ongoing.",
+            "Detection ceiling scales with sequenced cell number; AdaptiveDispositionClassifier routes batches < 1,500 cells to HOLD via Clopper-Pearson 95% bounds.",
+            "Batch effects and ambient RNA are mitigated by Bi-Directional Biological Prior Gating and Evidential Dirichlet OOD uncertainty, but orthogonal review remains required.",
             "Teratoma site priors are literature-derived (Lee 2013; Ben-David 2013; Brederlau 2004; Hentze 2009; Kroon 2008) and not patient data.",
             "No wet-lab orthogonal validation performed (HEC, ddPCR, lncRNA flow outstanding).",
         ],

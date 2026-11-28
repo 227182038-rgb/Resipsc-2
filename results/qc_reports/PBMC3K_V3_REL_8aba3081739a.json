@@ -1,0 +1,3854 @@
+{
+  "batch_id": "PBMC3K_V3_REL",
+  "decision": "RELEASE",
+  "decision_reason": "0 actionable PSCs across 2700 cells (0.0000% point estimate; 95% binomial UCL 0.1109%, OOD cells 0.00% <= 2.0%, calibration STABLE); meets adaptive release criteria anchored to FDA 0.001% floor.",
+  "n_cells": 2700,
+  "n_cells_above_threshold": 0,
+  "estimated_psc_fraction": 0.0,
+  "raw_measured_fraction": 0.0,
+  "estimated_psc_count": 0,
+  "psc_probability_mean": 0.030680349096655846,
+  "psc_probability_max": 0.10382749140262604,
+  "lineage_breakdown": {
+    "ectoderm": 2656,
+    "mesoderm": 43,
+    "endoderm": 1
+  },
+  "mean_teratoma_risk_score": 0.00979898776859045,
+  "max_teratoma_risk_score": 0.03322479501366615,
+  "thresholds": {
+    "decision_threshold": 0.65,
+    "release_max_pct": 0.001,
+    "hold_min_pct": 1.0,
+    "adaptive_release_eff_pct": 0.00061,
+    "adaptive_quarantine_eff_pct": 0.8305
+  },
+  "per_cell_summary": [
+    {
+      "cell_id": "GCCTCAACTCTTTG-1",
+      "psc_probability": 0.10382749140262604,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11759800463914871,
+      "aleatoric_uncertainty": 0.003093752544373274,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.06872086226940155,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "TTACTCGAACGTTG-1",
+      "psc_probability": 0.09096241742372513,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764249205589294,
+      "aleatoric_uncertainty": 0.0030774162150919437,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.07959997653961182,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "AAGGTCTGCAGATC-1",
+      "psc_probability": 0.08953248709440231,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764615774154663,
+      "aleatoric_uncertainty": 0.003076069289818406,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.08135684579610825,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "TAAGATACCCACAA-1",
+      "psc_probability": 0.08580627292394638,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764629185199738,
+      "aleatoric_uncertainty": 0.0030760231893509626,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.08547874540090561,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "GCGAAGGAGAGCTT-1",
+      "psc_probability": 0.07782458513975143,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.14753586053848267,
+      "aleatoric_uncertainty": 0.007126473356038332,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.09460098296403885,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "CCTTAATGCCCAAA-1",
+      "psc_probability": 0.08338630944490433,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764632165431976,
+      "aleatoric_uncertainty": 0.003076014341786504,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.08777619898319244,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "TGTGAGTGGAGATA-1",
+      "psc_probability": 0.08068250864744186,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764627695083618,
+      "aleatoric_uncertainty": 0.0030760238878428936,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.09034394472837448,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "ACAGACACGTTGTG-1",
+      "psc_probability": 0.07522565126419067,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764632165431976,
+      "aleatoric_uncertainty": 0.003076009452342987,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.098317451775074,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "GAGGTGGATCCTCG-1",
+      "psc_probability": 0.07509652525186539,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764629185199738,
+      "aleatoric_uncertainty": 0.003076022956520319,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.09852016717195511,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "ACCCACTGGTTCAG-1",
+      "psc_probability": 0.07348912954330444,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764638870954514,
+      "aleatoric_uncertainty": 0.0030759861692786217,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.10075005143880844,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "CTGTATACGTAAAG-1",
+      "psc_probability": 0.07149257510900497,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764613538980484,
+      "aleatoric_uncertainty": 0.0030760786030441523,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.1041962280869484,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "GGCATATGGGGAGT-1",
+      "psc_probability": 0.06985613703727722,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764625459909439,
+      "aleatoric_uncertainty": 0.0030760369263589382,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.10730455070734024,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "ACCCAGCTCAGAAA-1",
+      "psc_probability": 0.06919795274734497,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764625459909439,
+      "aleatoric_uncertainty": 0.0030760380905121565,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.10804784297943115,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "TGGAGACTGAAACA-1",
+      "psc_probability": 0.06907274574041367,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764634400606155,
+      "aleatoric_uncertainty": 0.00307600200176239,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.10838570445775986,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "CCAGTCTGCGGAGA-1",
+      "psc_probability": 0.06889462471008301,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11761322617530823,
+      "aleatoric_uncertainty": 0.00308816647157073,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.10872356593608856,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "TTCAAGCTTCCAAG-1",
+      "psc_probability": 0.06777533143758774,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764634400606155,
+      "aleatoric_uncertainty": 0.0030760043300688267,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.1114264503121376,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "TACTACACTTACCT-1",
+      "psc_probability": 0.06563638895750046,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764620244503021,
+      "aleatoric_uncertainty": 0.003076054621487856,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.11575106531381607,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "ATGCGATGGTTACG-1",
+      "psc_probability": 0.06513191014528275,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764626950025558,
+      "aleatoric_uncertainty": 0.003076031571254134,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.11662950366735458,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "CATACTACCTGAAC-1",
+      "psc_probability": 0.064243845641613,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764626950025558,
+      "aleatoric_uncertainty": 0.003076032968237996,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.11852151900529861,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "GAATTAACGATAAG-1",
+      "psc_probability": 0.06419569253921509,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.117646224796772,
+      "aleatoric_uncertainty": 0.0030760474037379026,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.11852151900529861,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "ATCTGGGAAGTGTC-1",
+      "psc_probability": 0.06358549743890762,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.117646224796772,
+      "aleatoric_uncertainty": 0.0030760460067540407,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.11926481872797012,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "GAGGATCTGAAAGT-1",
+      "psc_probability": 0.06344162672758102,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764626950025558,
+      "aleatoric_uncertainty": 0.003076029708608985,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.11933238804340363,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "ACAGTGTGGTCACA-1",
+      "psc_probability": 0.061694420874118805,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764626950025558,
+      "aleatoric_uncertainty": 0.0030760334338992834,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.1241300106048584,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "ATGTCGGAGGTGAG-1",
+      "psc_probability": 0.06127387657761574,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.1176462396979332,
+      "aleatoric_uncertainty": 0.003076040418818593,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.1250084489583969,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "GCCCATACAGCGTT-1",
+      "psc_probability": 0.06094881519675255,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764632165431976,
+      "aleatoric_uncertainty": 0.0030760120134800673,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.12615717947483063,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "AGTCAGACGCTTAG-1",
+      "psc_probability": 0.06055440753698349,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764632165431976,
+      "aleatoric_uncertainty": 0.0030760113149881363,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.12764376401901245,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "CAGCTCTGTGTGGT-1",
+      "psc_probability": 0.06055072695016861,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764632165431976,
+      "aleatoric_uncertainty": 0.0030760124791413546,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.12764376401901245,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "ATATACGAAGCCAT-1",
+      "psc_probability": 0.058483369648456573,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.1176462173461914,
+      "aleatoric_uncertainty": 0.0030760508961975574,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.13338738679885864,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "TGGAGGGAGCTATG-1",
+      "psc_probability": 0.057674966752529144,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764630675315857,
+      "aleatoric_uncertainty": 0.003076014807447791,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.13500912487506866,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "ATTGCACTGGAGCA-1",
+      "psc_probability": 0.057403407990932465,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764626950025558,
+      "aleatoric_uncertainty": 0.0030760338995605707,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.13588756322860718,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "CAGATCGACCTGAA-1",
+      "psc_probability": 0.057263124734163284,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764630675315857,
+      "aleatoric_uncertainty": 0.003076018998399377,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.13629299402236938,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "ACGATCGAGGACTT-1",
+      "psc_probability": 0.05670948326587677,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764633655548096,
+      "aleatoric_uncertainty": 0.0030760078225284815,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.1377120018005371,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "AAGTAGGATACAGC-1",
+      "psc_probability": 0.05661938339471817,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764629185199738,
+      "aleatoric_uncertainty": 0.0030760241206735373,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.1378471553325653,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "AGTAATACATCACG-1",
+      "psc_probability": 0.05651768669486046,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764627695083618,
+      "aleatoric_uncertainty": 0.0030760259833186865,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.1383201628923416,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "TATTGCTGTGCACA-1",
+      "psc_probability": 0.05545317754149437,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764630675315857,
+      "aleatoric_uncertainty": 0.0030760152731090784,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.14122575521469116,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "CTTGATTGAGGTTC-1",
+      "psc_probability": 0.05523998290300369,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764627695083618,
+      "aleatoric_uncertainty": 0.003076026914641261,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.14169876277446747,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "GGAACACTTCAGAC-1",
+      "psc_probability": 0.05514027923345566,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764627695083618,
+      "aleatoric_uncertainty": 0.003076026448979974,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.14217177033424377,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "GGCAATACGCTAAC-1",
+      "psc_probability": 0.053952328860759735,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764632165431976,
+      "aleatoric_uncertainty": 0.003076012944802642,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.14595580101013184,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "GTAGTGTGAGCGGA-1",
+      "psc_probability": 0.05378749966621399,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764629185199738,
+      "aleatoric_uncertainty": 0.0030760224908590317,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.14642880856990814,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "AGAACGCTTTGCTT-1",
+      "psc_probability": 0.05334644019603729,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764625459909439,
+      "aleatoric_uncertainty": 0.0030760332010686398,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.14778025448322296,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "TTCCAAACTCCCAC-1",
+      "psc_probability": 0.05324632674455643,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764626950025558,
+      "aleatoric_uncertainty": 0.003076028311625123,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.14818568527698517,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "AAGCGACTTACAGC-1",
+      "psc_probability": 0.05323956534266472,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764629185199738,
+      "aleatoric_uncertainty": 0.0030760217923671007,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.14825326204299927,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "TGGAAAGACTCTCG-1",
+      "psc_probability": 0.053216733038425446,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.1176462396979332,
+      "aleatoric_uncertainty": 0.0030760387890040874,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.14832083880901337,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "GGATACTGTCTAGG-1",
+      "psc_probability": 0.052466049790382385,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764627695083618,
+      "aleatoric_uncertainty": 0.003076026448979974,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.15210486948490143,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "GCAGTCCTCTCTTA-1",
+      "psc_probability": 0.052065663039684296,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764626950025558,
+      "aleatoric_uncertainty": 0.003076032968237996,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.15338873863220215,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "CACTAACTCCTAAG-1",
+      "psc_probability": 0.05192435905337334,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764632165431976,
+      "aleatoric_uncertainty": 0.0030760110821574926,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.15399688482284546,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "AGTCTTACTTCGGA-1",
+      "psc_probability": 0.051916543394327164,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764632165431976,
+      "aleatoric_uncertainty": 0.003076013643294573,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.15399688482284546,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "TTACGTACGTTCAG-1",
+      "psc_probability": 0.05186709761619568,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764632165431976,
+      "aleatoric_uncertainty": 0.0030760131776332855,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.15440233051776886,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "TTAGTCACCAGTTG-1",
+      "psc_probability": 0.05169359967112541,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764625459909439,
+      "aleatoric_uncertainty": 0.0030760362278670073,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.15521319210529327,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "AGCCTCTGCAGTTG-1",
+      "psc_probability": 0.05140146613121033,
+      "pluripotency_score": 0.0,
+      "epistemic_uncertainty": 0.11764629185199738,
+      "aleatoric_uncertainty": 0.003076022258028388,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.1559564769268036,
+      "teratoma_lineage": "ectoderm"
+    }
+  ],
+  "biomarker_model_agreement": 0.9992592592592593,
+  "biomarker_model_disagreement": 0.0007407407407407085,
+  "cross_check_warning": "consistent",
+  "clinical_notification": {
+    "title": "Residual PSC Detection \u2014 Clinical Risk Notification",
+    "batch_id": "PBMC3K_V3_REL",
+    "decision": "RELEASE",
+    "risk_summary": "No residual PSCs detected above the decision threshold. Teratoma risk from this product lot is estimated as negligible.",
+    "confidence": "moderate",
+    "overall_psc_fraction": 0.0,
+    "overall_psc_count": 0,
+    "total_cells_analysed": 2700,
+    "teratoma_risk_sites": [
+      {
+        "anatomical_site": "Brain",
+        "germ_layer": "ectoderm",
+        "predicted_cells_in_lineage": 2656,
+        "lineage_probability": 0.9837037037037037,
+        "site_probability": 0.32,
+        "site_prior": 0.32,
+        "absolute_risk_probability": 0.009826473891735077,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "PAX6",
+          "SOX1",
+          "TUBB3",
+          "MAP2"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "MRI + biopsy with GFAP IHC"
+      },
+      {
+        "anatomical_site": "Skeletal muscle",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 43,
+        "lineage_probability": 0.015925925925925927,
+        "site_probability": 0.28,
+        "site_prior": 0.28,
+        "absolute_risk_probability": 0.008143782615661621,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "MRI + biopsy with myogenin IHC"
+      },
+      {
+        "anatomical_site": "Skin",
+        "germ_layer": "ectoderm",
+        "predicted_cells_in_lineage": 2656,
+        "lineage_probability": 0.9837037037037037,
+        "site_probability": 0.26,
+        "site_prior": 0.26,
+        "absolute_risk_probability": 0.007984009571373463,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "PAX6",
+          "SOX1",
+          "TUBB3",
+          "MAP2"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Dermatology consult + excisional biopsy with SOX2 IHC"
+      },
+      {
+        "anatomical_site": "Pancreas",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 1,
+        "lineage_probability": 0.00037037037037037035,
+        "site_probability": 0.3,
+        "site_prior": 0.3,
+        "absolute_risk_probability": 0.007966135628521442,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "CT/MRI pancreas protocol + endoscopic biopsy; PDX1 IHC"
+      },
+      {
+        "anatomical_site": "Bone",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 43,
+        "lineage_probability": 0.015925925925925927,
+        "site_probability": 0.22,
+        "site_prior": 0.22,
+        "absolute_risk_probability": 0.006398686207830906,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "X-ray/CT + biopsy with osteocalcin IHC"
+      },
+      {
+        "anatomical_site": "Liver",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 1,
+        "lineage_probability": 0.00037037037037037035,
+        "site_probability": 0.22,
+        "site_prior": 0.22,
+        "absolute_risk_probability": 0.005841832607984543,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Liver ultrasound + AFP surveillance + biopsy with ALB IHC"
+      },
+      {
+        "anatomical_site": "GI tract",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 1,
+        "lineage_probability": 0.00037037037037037035,
+        "site_probability": 0.2,
+        "site_prior": 0.2,
+        "absolute_risk_probability": 0.005310757085680962,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Endoscopy/colonoscopy + biopsy with CDX2 IHC"
+      },
+      {
+        "anatomical_site": "Heart",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 43,
+        "lineage_probability": 0.015925925925925927,
+        "site_probability": 0.18,
+        "site_prior": 0.18,
+        "absolute_risk_probability": 0.005235288757830858,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Echocardiogram + cardiac MRI; troponin surveillance"
+      },
+      {
+        "anatomical_site": "Adrenal",
+        "germ_layer": "ectoderm",
+        "predicted_cells_in_lineage": 2656,
+        "lineage_probability": 0.9837037037037037,
+        "site_probability": 0.16,
+        "site_prior": 0.16,
+        "absolute_risk_probability": 0.0049132369458675385,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "PAX6",
+          "SOX1",
+          "TUBB3",
+          "MAP2"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "CT abdomen + adrenal protocol biopsy"
+      },
+      {
+        "anatomical_site": "Retina",
+        "germ_layer": "ectoderm",
+        "predicted_cells_in_lineage": 2656,
+        "lineage_probability": 0.9837037037037037,
+        "site_probability": 0.14,
+        "site_prior": 0.14,
+        "absolute_risk_probability": 0.004299082327634096,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "PAX6",
+          "SOX1",
+          "TUBB3",
+          "MAP2"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Ophthalmologic exam + OCT + CRX IHC"
+      },
+      {
+        "anatomical_site": "Kidney",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 43,
+        "lineage_probability": 0.015925925925925927,
+        "site_probability": 0.14,
+        "site_prior": 0.14,
+        "absolute_risk_probability": 0.0040718913078308105,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Renal ultrasound + CT with PAX2 IHC"
+      },
+      {
+        "anatomical_site": "Thyroid",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 1,
+        "lineage_probability": 0.00037037037037037035,
+        "site_probability": 0.14,
+        "site_prior": 0.14,
+        "absolute_risk_probability": 0.0037175300531089306,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Neck ultrasound + FNA; TTF1/TG IHC"
+      },
+      {
+        "anatomical_site": "Pituitary",
+        "germ_layer": "ectoderm",
+        "predicted_cells_in_lineage": 2656,
+        "lineage_probability": 0.9837037037037037,
+        "site_probability": 0.12,
+        "site_prior": 0.12,
+        "absolute_risk_probability": 0.003684927709400654,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "PAX6",
+          "SOX1",
+          "TUBB3",
+          "MAP2"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Sella MRI + pituitary hormone panel"
+      },
+      {
+        "anatomical_site": "Blood",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 43,
+        "lineage_probability": 0.015925925925925927,
+        "site_probability": 0.1,
+        "site_prior": 0.1,
+        "absolute_risk_probability": 0.002908493857830763,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "CBC + flow cytometry + bone marrow aspirate"
+      },
+      {
+        "anatomical_site": "Lung",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 1,
+        "lineage_probability": 0.00037037037037037035,
+        "site_probability": 0.1,
+        "site_prior": 0.1,
+        "absolute_risk_probability": 0.002655378542840481,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Chest CT + biopsy with NKX2-1 IHC"
+      },
+      {
+        "anatomical_site": "Vessels",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 43,
+        "lineage_probability": 0.015925925925925927,
+        "site_probability": 0.08,
+        "site_prior": 0.08,
+        "absolute_risk_probability": 0.0023267949000000954,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Vascular imaging (CTA/MRA) + CD31 IHC"
+      },
+      {
+        "anatomical_site": "Biliary",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 1,
+        "lineage_probability": 0.00037037037037037035,
+        "site_probability": 0.04,
+        "site_prior": 0.04,
+        "absolute_risk_probability": 0.001062151393853128,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "MRCP + ERCP brushings with CK7/CK19 IHC"
+      }
+    ],
+    "possible_onset_locations": [
+      "Brain",
+      "Skeletal muscle",
+      "Skin",
+      "Pancreas",
+      "Bone",
+      "Liver"
+    ],
+    "disclaimer": "Risk probabilities are model-derived estimates from scRNA-seq data only. They do not substitute for in vivo tumorigenicity testing or clinical judgement. Research Use Only \u2014 NOT FDA-cleared."
+  },
+  "model_credentials": {
+    "model_version": "resipsc-v3.0.0",
+    "benchmark": "Drive 129-unit OOF ROC-AUC 0.8978 (95% CI [0.8901, 0.9051])",
+    "sensitivity": "Real-cell V3.0 spike-in detection benchmark across 0.05%-50% dilutions (n=2000 base negatives)",
+    "training_data": "Real Google Drive corpus (129 active dataset units from 229 biological files across 90 studies; 18979 cells, 4180 PSC)"
+  },
+  "executive_summary": {
+    "headline": "Adaptive release cleared \u2014 T1 (2,700 cells analysed)",
+    "detail": "resipsc v3.0 analysed 2,700 cells from batch PBMC3K_V3_REL. 0 cells exceeded the calibrated PSC threshold (estimated 0.0000%, 95% UCL 0.1109%). Mean epistemic OOD uncertainty: 0.118 (0.00% flagged OOD); BiologicalPriorGate inhibited 0 mature-lineage candidates; dominant lineage: ectoderm.",
+    "caveat": "This is a computational inference from scRNA-seq data. It does not replace orthogonal wet-lab release assays (HEC, ddPCR, flow cytometry) and has not been cleared by FDA or EMA.",
+    "one_line_verdict": "RELEASE \u2014 Negligible burden (\u2264 0.001% point estimate)"
+  },
+  "risk_tier": {
+    "tier": "T1",
+    "label": "Negligible burden (\u2264 0.001% point estimate)",
+    "color": "emerald",
+    "fda_rationale": "Observed point estimate at or below FDA 21 CFR 1271 0.001% anchor (subject to Clopper-Pearson UCL and OOD gating).",
+    "ema_rationale": "EMEA/CHMP/410869/2006: QP release defensible when adaptive release criteria are met with orthogonal confirmation.",
+    "numerical_threshold": "<= 0.001%"
+  },
+  "methodology": {
+    "model_versions": {
+      "resipsc": "3.0.0",
+      "scikit-learn": "1.9.1",
+      "numpy": "2.1.3",
+      "anndata": "0.13.4",
+      "pandas": "2.3.3",
+      "scipy": "1.14.1",
+      "xgboost": "2.1.3",
+      "torch": "2.14.1",
+      "zarr": "3.4.1"
+    },
+    "pipeline": [
+      "1. Chunked CSR/HDF5/Zarr streaming ingestion (2,000-cell batches, up to 100k+ cells)",
+      "2. Cell QC (>= 10 genes) & gene QC (>= 3 cells; 60-gene master panel protected)",
+      "3. Pre-log inversion & CP10k library-size normalisation + log1p",
+      "4. 1500-gene HVG + 60-gene master pluripotency/blocker alignment & z-scaling",
+      "5. CPU PyTorch VAE 32-dim latent encoding (LayerNorm + SiLU)",
+      "6. Hybrid scoring: Classical (XGB+RF+LinearSVC 0.6) + Evidential Dirichlet MLP (0.4)",
+      "7. Bi-Directional Biological Prior Gate (mature-lineage inhibition vs pluripotency regulon)",
+      "8. EVT Generalized Pareto (GPD) Peak-Over-Threshold calibration",
+      "9. Adaptive Clopper-Pearson + Epistemic OOD + Site Prior disposition (RELEASE/HOLD/QUARANTINE)",
+      "10. Teratoma 22-site mapping & 21 CFR Part 11 SHA-256 audit + e-signature"
+    ],
+    "input_dimensions": {
+      "cells": 2700,
+      "genes": 11811
+    },
+    "decision_threshold": 0.65,
+    "random_seed": 42
+  },
+  "statistical_confidence": {
+    "bootstrap_ci_95": {
+      "lower": 0.0,
+      "upper": 0.0,
+      "mean": 0.0,
+      "std": 0.0,
+      "n_iterations": 1000
+    },
+    "binomial_test": {
+      "null_hypothesis": "true PSC fraction = release threshold (0.001%)",
+      "alternative": "true PSC fraction exceeds release threshold",
+      "p_value": 0.02663888988029798,
+      "significant_at_alpha_0_05": true,
+      "observed_count": 0,
+      "expected_under_null": 0.027000000000000003
+    },
+    "post_hoc_power": {
+      "value": 0.03627538483420438,
+      "interpretation": "limited (< 0.8) \u2014 a larger cell number is needed for robust detection",
+      "assumed_effect_size": 0.164317588841548,
+      "alpha": 0.05,
+      "sample_size": 2700
+    }
+  },
+  "probability_distribution": {
+    "bins": [
+      {
+        "label": "0.00-0.05",
+        "count": 2640,
+        "fraction": 0.9777777777777777
+      },
+      {
+        "label": "0.05-0.10",
+        "count": 59,
+        "fraction": 0.02185185185185185
+      },
+      {
+        "label": "0.10-0.15",
+        "count": 1,
+        "fraction": 0.00037037037037037035
+      },
+      {
+        "label": "0.15-0.20",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.20-0.25",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.25-0.30",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.30-0.35",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.35-0.40",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.40-0.45",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.45-0.50",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.50-0.55",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.55-0.60",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.60-0.65",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.65-0.70",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.70-0.75",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.75-0.80",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.80-0.85",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.85-0.90",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.90-0.95",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.95-1.00",
+        "count": 0,
+        "fraction": 0.0
+      }
+    ],
+    "n_cells": 2700,
+    "p50": 0.02907899022102356,
+    "p95": 0.04147546365857124,
+    "p99": 0.05850406363606453,
+    "mean": 0.030680349096655846,
+    "max": 0.10382749140262604
+  },
+  "calibration_metrics": {
+    "brier_score_vs_biomarker": 0.0016663047053066564,
+    "brier_interpretation": "excellent (Brier < 0.05: probabilities closely track biomarker evidence)",
+    "ece_surrogate_vs_biomarker": 0.0299396121646795,
+    "ece_interpretation": "well calibrated (ECE < 0.05)",
+    "biomarker_model_agreement": 0.9992592592592593
+  },
+  "adaptive_threshold": {
+    "decision": "RELEASE",
+    "decision_reason": "0 actionable PSCs across 2700 cells (0.0000% point estimate; 95% binomial UCL 0.1109%, OOD cells 0.00% <= 2.0%, calibration STABLE); meets adaptive release criteria anchored to FDA 0.001% floor.",
+    "rule_triggered": "ADAPTIVE_RELEASE_CLEARED",
+    "nominal_thresholds": {
+      "release_max_pct": 0.001,
+      "quarantine_min_pct": 1.0,
+      "min_release_cells": 1500,
+      "unc_max_pct": 2.0
+    },
+    "adaptive_thresholds": {
+      "release_eff_pct": 0.00061,
+      "quarantine_eff_pct": 0.8305
+    },
+    "multipliers": {
+      "gamma_power": 1.361,
+      "gamma_ood": 1.056,
+      "gamma_site": 1.14,
+      "combined_release_factor": 1.639,
+      "combined_quarantine_factor": 1.204
+    },
+    "statistics": {
+      "n_cells": 2700,
+      "n_detected_effective": 0,
+      "pct_point": 0.0,
+      "pct_ucl95": 0.11089,
+      "mean_epistemic": 0.1177,
+      "uncertain_pct": 0.0,
+      "kl_divergence": 0.12251,
+      "calibration_status": "STABLE",
+      "dominant_lineage": "ectoderm"
+    }
+  },
+  "uncertainty_summary": {
+    "evidential_active": true,
+    "mean_epistemic": 0.11765730381011963,
+    "max_epistemic": 0.14753586053848267,
+    "p95_epistemic": 0.11764632165431976,
+    "mean_aleatoric": 0.003077545203268528,
+    "uncertain_cells_count": 0,
+    "uncertain_cells_pct": 0.0,
+    "epistemic_threshold": 0.45
+  },
+  "biological_gate_summary": {
+    "active": true,
+    "n_cells_inhibited": 0,
+    "pct_cells_inhibited": 0.0,
+    "mean_inhibition_score": 0.0,
+    "top_blockers": {}
+  },
+  "evt_calibration": {
+    "fitted": true,
+    "n_neg_fit": 14799,
+    "tail_quantile": 0.95,
+    "target_fpr": 0.008,
+    "u_anchor": 0.14542,
+    "gpd_shape_xi": -0.35,
+    "gpd_scale_beta": 0.5,
+    "exceed_prob": 0.05,
+    "evt_cutoff_prob": 0.65,
+    "mean_tail_pvalue": 0.4491318166255951,
+    "min_tail_pvalue": 0.06872086226940155
+  },
+  "recommendations": [
+    {
+      "priority": 3,
+      "category": "Regulatory",
+      "action": "Complete 21 CFR Part 11 QA/Operator electronic signature and archive report",
+      "rationale": "Electronic records require Part 11 e-signature sign-off and >= 5 year retention.",
+      "owner": "QA",
+      "effort": "routine"
+    }
+  ],
+  "citation_block": {
+    "bibtex": "@software{resipsc2026,\n  title  = {resipsc v3.0.0: evidential & biologically gated residual PSC detection for cell therapy QC},\n  year   = {2026},\n  note   = {VAE + Evidential Dirichlet + EVT + Adaptive Disposition on real scRNA-seq cohorts},\n}",
+    "citation_text": "resipsc v3.0.0 (2026). Biologically gated, evidential residual pluripotent stem cell detection for cell therapy quality control via streaming single-cell RNA-seq.",
+    "doi_placeholder": "10.5281/zenodo.XXXXXXX (to be assigned on release)",
+    "license": "MIT (code); CC-BY-4.0 (data and figures)",
+    "software_heritage_id": "pending archival on first public release"
+  },
+  "regulatory_context": {
+    "disposition_code": "RELEASE",
+    "fda": "21 CFR 1271 (HCT/Ps): release testing for residual PSCs is required before administration of PSC-derived cell therapy products. resipsc v3.0 anchors to FDA 0.001% release / 1% quarantine bounds with PCCP-bounded adaptive Clopper-Pearson power & epistemic OOD scaling. 21 CFR Part 11: append-only, SHA-256 hash-chained audit log with electronic QA/Operator disposition signatures.",
+    "ema": "EMEA/CHMP/410869/2006 (Guideline on human cell-based medicinal products): requires identity, potency, purity, microbiological safety, viability and tumorigenicity testing. Purity criterion: residual undifferentiated cells below a sponsor-justified threshold; QP release is defensible at <= 0.001% with orthogonal confirmation.",
+    "ich": "ICH Q5E Comparability of Biotechnological/Biological Products: pre/post retrain concordance analysis (sensitivity/specificity/kappa). ICH Q9(R1) Quality Risk Management: formal FMEA covering input data quality, evidential uncertainty and model failure modes. ICH Q10 Pharmaceutical Quality System: PCCP change control and CAPA.",
+    "observed_psc_fraction_pct": 0.0,
+    "audit_trail": "db/audit.db \u2014 append-only SHA-256 hash-chained event log (21 CFR Part 11)"
+  },
+  "report_metadata": {
+    "report_id": "8aba3081739a9a16144b59953cfa643323e29b13391f35e8abd2c20d26be1693",
+    "generated_at_utc": "2026-11-28 11:10:20 UTC",
+    "batch_id": "PBMC3K_V3_REL",
+    "software_version": "3.0.0",
+    "report_version": "3.0",
+    "input_file_format": "h5ad",
+    "input_cells": 2700,
+    "input_genes": 11811,
+    "input_hash_short": "a8de1f071f30d3a9",
+    "signature_line": "Electronically signed by Dr. A. Sharma (Qualified Person (QP)) | Meaning: V3.0 Lot Release Approval | 2026-11-28 11:10:34 UTC",
+    "electronic_signatures": [
+      {
+        "signer": "Dr. A. Sharma",
+        "role": "Qualified Person (QP)",
+        "meaning": "V3.0 Lot Release Approval",
+        "reason": "0 PSCs across 2,700 cells; STABLE drift; adaptive release cleared",
+        "signed_at_utc": "2026-11-28 11:10:34 UTC",
+        "report_id": "8aba3081739a9a16144b59953cfa643323e29b13391f35e8abd2c20d26be1693",
+        "decision_at_signing": "RELEASE",
+        "part11_compliant": true
+      }
+    ],
+    "intended_use": "Research Use Only \u2014 NOT FDA-cleared"
+  },
+  "threshold_sensitivity": {
+    "thresholds": {
+      "0.3": {
+        "n_above": 0,
+        "fraction_pct": 0.0
+      },
+      "0.5": {
+        "n_above": 0,
+        "fraction_pct": 0.0
+      },
+      "0.7": {
+        "n_above": 0,
+        "fraction_pct": 0.0
+      }
+    },
+    "all_thresholds_agree": true,
+    "decision_stability": "ROBUST \u2014 detection count is stable across thresholds 0.3/0.5/0.7"
+  },
+  "per_cell_classification": {
+    "counts": {
+      "high_confidence_psc": 0,
+      "model_only_psc": 0,
+      "biomarker_only_psc": 2,
+      "ambiguous": 0,
+      "high_confidence_negative": 2698,
+      "out_of_distribution": 0,
+      "bio_gate_inhibited": 0
+    },
+    "fractions": {
+      "high_confidence_psc": 0.0,
+      "model_only_psc": 0.0,
+      "biomarker_only_psc": 0.0007407407407407407,
+      "ambiguous": 0.0,
+      "high_confidence_negative": 0.9992592592592593,
+      "out_of_distribution": 0.0,
+      "bio_gate_inhibited": 0.0
+    },
+    "total": 2700,
+    "interpretation": {
+      "high_confidence_psc": "PSC called by both the ensemble and pluripotency biomarker panel \u2014 confirmed residual PSCs.",
+      "model_only_psc": "PSC called by model without strong core marker support \u2014 verify for batch effects or early priming.",
+      "biomarker_only_psc": "Biomarker-positive without model call \u2014 inspect lineage context or partial reprogramming.",
+      "ambiguous": "Borderline probabilities (0.35-0.65) without biomarker support.",
+      "high_confidence_negative": "Concordant differentiated negative \u2014 mature lineage with quiet pluripotency."
+    }
+  },
+  "disease_site_probabilities": {
+    "sites": [
+      {
+        "anatomical_site": "Brain",
+        "germ_layer": "ectoderm",
+        "predicted_cells_in_lineage": 2656,
+        "lineage_probability": 0.9837037037037037,
+        "site_probability": 0.32,
+        "site_prior": 0.32,
+        "absolute_risk_probability": 0.009826473891735077,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "PAX6",
+          "SOX1",
+          "TUBB3",
+          "MAP2"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "MRI + biopsy with GFAP IHC"
+      },
+      {
+        "anatomical_site": "Skeletal muscle",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 43,
+        "lineage_probability": 0.015925925925925927,
+        "site_probability": 0.28,
+        "site_prior": 0.28,
+        "absolute_risk_probability": 0.008143782615661621,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "MRI + biopsy with myogenin IHC"
+      },
+      {
+        "anatomical_site": "Skin",
+        "germ_layer": "ectoderm",
+        "predicted_cells_in_lineage": 2656,
+        "lineage_probability": 0.9837037037037037,
+        "site_probability": 0.26,
+        "site_prior": 0.26,
+        "absolute_risk_probability": 0.007984009571373463,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "PAX6",
+          "SOX1",
+          "TUBB3",
+          "MAP2"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Dermatology consult + excisional biopsy with SOX2 IHC"
+      },
+      {
+        "anatomical_site": "Pancreas",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 1,
+        "lineage_probability": 0.00037037037037037035,
+        "site_probability": 0.3,
+        "site_prior": 0.3,
+        "absolute_risk_probability": 0.007966135628521442,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "CT/MRI pancreas protocol + endoscopic biopsy; PDX1 IHC"
+      },
+      {
+        "anatomical_site": "Bone",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 43,
+        "lineage_probability": 0.015925925925925927,
+        "site_probability": 0.22,
+        "site_prior": 0.22,
+        "absolute_risk_probability": 0.006398686207830906,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "X-ray/CT + biopsy with osteocalcin IHC"
+      },
+      {
+        "anatomical_site": "Liver",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 1,
+        "lineage_probability": 0.00037037037037037035,
+        "site_probability": 0.22,
+        "site_prior": 0.22,
+        "absolute_risk_probability": 0.005841832607984543,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Liver ultrasound + AFP surveillance + biopsy with ALB IHC"
+      },
+      {
+        "anatomical_site": "GI tract",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 1,
+        "lineage_probability": 0.00037037037037037035,
+        "site_probability": 0.2,
+        "site_prior": 0.2,
+        "absolute_risk_probability": 0.005310757085680962,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Endoscopy/colonoscopy + biopsy with CDX2 IHC"
+      },
+      {
+        "anatomical_site": "Heart",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 43,
+        "lineage_probability": 0.015925925925925927,
+        "site_probability": 0.18,
+        "site_prior": 0.18,
+        "absolute_risk_probability": 0.005235288757830858,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Echocardiogram + cardiac MRI; troponin surveillance"
+      },
+      {
+        "anatomical_site": "Adrenal",
+        "germ_layer": "ectoderm",
+        "predicted_cells_in_lineage": 2656,
+        "lineage_probability": 0.9837037037037037,
+        "site_probability": 0.16,
+        "site_prior": 0.16,
+        "absolute_risk_probability": 0.0049132369458675385,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "PAX6",
+          "SOX1",
+          "TUBB3",
+          "MAP2"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "CT abdomen + adrenal protocol biopsy"
+      },
+      {
+        "anatomical_site": "Retina",
+        "germ_layer": "ectoderm",
+        "predicted_cells_in_lineage": 2656,
+        "lineage_probability": 0.9837037037037037,
+        "site_probability": 0.14,
+        "site_prior": 0.14,
+        "absolute_risk_probability": 0.004299082327634096,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "PAX6",
+          "SOX1",
+          "TUBB3",
+          "MAP2"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Ophthalmologic exam + OCT + CRX IHC"
+      },
+      {
+        "anatomical_site": "Kidney",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 43,
+        "lineage_probability": 0.015925925925925927,
+        "site_probability": 0.14,
+        "site_prior": 0.14,
+        "absolute_risk_probability": 0.0040718913078308105,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Renal ultrasound + CT with PAX2 IHC"
+      },
+      {
+        "anatomical_site": "Thyroid",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 1,
+        "lineage_probability": 0.00037037037037037035,
+        "site_probability": 0.14,
+        "site_prior": 0.14,
+        "absolute_risk_probability": 0.0037175300531089306,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Neck ultrasound + FNA; TTF1/TG IHC"
+      },
+      {
+        "anatomical_site": "Pituitary",
+        "germ_layer": "ectoderm",
+        "predicted_cells_in_lineage": 2656,
+        "lineage_probability": 0.9837037037037037,
+        "site_probability": 0.12,
+        "site_prior": 0.12,
+        "absolute_risk_probability": 0.003684927709400654,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "PAX6",
+          "SOX1",
+          "TUBB3",
+          "MAP2"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Sella MRI + pituitary hormone panel"
+      },
+      {
+        "anatomical_site": "Blood",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 43,
+        "lineage_probability": 0.015925925925925927,
+        "site_probability": 0.1,
+        "site_prior": 0.1,
+        "absolute_risk_probability": 0.002908493857830763,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "CBC + flow cytometry + bone marrow aspirate"
+      },
+      {
+        "anatomical_site": "Lung",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 1,
+        "lineage_probability": 0.00037037037037037035,
+        "site_probability": 0.1,
+        "site_prior": 0.1,
+        "absolute_risk_probability": 0.002655378542840481,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Chest CT + biopsy with NKX2-1 IHC"
+      },
+      {
+        "anatomical_site": "Vessels",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 43,
+        "lineage_probability": 0.015925925925925927,
+        "site_probability": 0.08,
+        "site_prior": 0.08,
+        "absolute_risk_probability": 0.0023267949000000954,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Vascular imaging (CTA/MRA) + CD31 IHC"
+      },
+      {
+        "anatomical_site": "Biliary",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 1,
+        "lineage_probability": 0.00037037037037037035,
+        "site_probability": 0.04,
+        "site_prior": 0.04,
+        "absolute_risk_probability": 0.001062151393853128,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "MRCP + ERCP brushings with CK7/CK19 IHC"
+      }
+    ],
+    "total_sites_evaluated": 22,
+    "high_risk_sites": 0,
+    "moderate_risk_sites": 0,
+    "low_risk_sites": 0,
+    "negligible_risk_sites": 17,
+    "formula": "absolute_risk = mean(model probability of lineage cells) x literature site prior",
+    "priors_source": "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008"
+  },
+  "qc_flags": [
+    {
+      "severity": "info",
+      "category": "streaming_qc",
+      "message": "All 2,700 cells scored within expected calibration and power bounds",
+      "action": "Proceed with QA sign-off"
+    }
+  ],
+  "disclaimer": {
+    "primary": "Research Use Only \u2014 NOT FDA-cleared. This report is a computational inference from single-cell RNA-seq data and does not constitute an approved clinical release test.",
+    "limitations": [
+      "Trained on the multi-center real human scRNA-seq Drive corpus across 86+ studies (real hESC/hiPSC positive controls and multi-organ human adult tissues); prospective clinical manufacturing lot validation is ongoing.",
+      "Statistical release sensitivity at <= 0.001% depends on total cell count (n); batches below 1,500 cells carry wide Clopper-Pearson confidence intervals and route to adaptive HOLD.",
+      "Lineage assignment and teratoma site priors are literature-derived estimates, not patient-level clinical predictions.",
+      "Bi-directional biological gating and Dirichlet epistemic uncertainty mitigate ambient-RNA false positives and flag unseen cell phenotypes for manual inspection.",
+      "Wet-lab orthogonal validation (HEC, ddPCR, lncRNA flow) remains mandatory before clinical product administration."
+    ],
+    "wet_lab_confirmation": "Confirm any non-RELEASE disposition with an orthogonal assay: ddPCR for LIN28A/ESRG, immunostaining for OCT4/TRA-1-60, or the histological embryoid-body assay, per EMEA/CHMP/410869/2006.",
+    "decision_authority": "The disposition code is a computational recommendation. Final release authority rests with the Qualified Person under EMA rules or the QA officer under FDA rules.",
+    "audit_trail": "All QC events and 21 CFR Part 11 electronic signatures are recorded in db/audit.db.",
+    "citation": "resipsc v3.0.0 (2026). Biologically gated, evidential residual pluripotent stem cell detection for cell therapy quality control via streaming single-cell RNA-seq.",
+    "license": "MIT (code); CC-BY-4.0 (data and figures)",
+    "version": "resipsc 3.0.0 / report v3.0"
+  },
+  "cell_projection": {
+    "points": [
+      {
+        "x": 6.441264629364014,
+        "y": 3.8246726989746094,
+        "p": 0.026614926755428314,
+        "cell_id": "AAACATACAACCAC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 7.747321605682373,
+        "y": 4.932375907897949,
+        "p": 0.028454817831516266,
+        "cell_id": "AAAGAGACGAGATA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -11.495377540588379,
+        "y": -0.1390492469072342,
+        "p": 0.025209486484527588,
+        "cell_id": "AAAGTTTGTAGCGT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -16.146072387695312,
+        "y": 1.6920174360275269,
+        "p": 0.02587195858359337,
+        "cell_id": "AAATGTTGTGGCAT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 7.251114845275879,
+        "y": 0.0019211851758882403,
+        "p": 0.025340486317873,
+        "cell_id": "AACACGTGGAAAGT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -13.450368881225586,
+        "y": 2.9021143913269043,
+        "p": 0.026917800307273865,
+        "cell_id": "AACCGCCTCTACGA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 3.9565176963806152,
+        "y": 4.559384346008301,
+        "p": 0.031138742342591286,
+        "cell_id": "AACGCCCTCGGGAA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.559184551239014,
+        "y": 2.264808416366577,
+        "p": 0.031464576721191406,
+        "cell_id": "AACTCGGAAAGTGA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 2.195236921310425,
+        "y": -13.035184860229492,
+        "p": 0.0370287261903286,
+        "cell_id": "AAGATGGAAAACAG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 2.462174654006958,
+        "y": -1.4565268754959106,
+        "p": 0.02983868680894375,
+        "cell_id": "AAGCACTGAGCAAA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 2.6562020778656006,
+        "y": -11.687005996704102,
+        "p": 0.05323956534266472,
+        "cell_id": "AAGCGACTTACAGC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -2.767543077468872,
+        "y": 0.8501782417297363,
+        "p": 0.05661938339471817,
+        "cell_id": "AAGTAGGATACAGC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.228339195251465,
+        "y": -0.14471371471881866,
+        "p": 0.026738738641142845,
+        "cell_id": "AATACCCTGGCATT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 3.794316530227661,
+        "y": 5.240436553955078,
+        "p": 0.026296649128198624,
+        "cell_id": "AATCTAGAAAAGTG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 8.035069465637207,
+        "y": 3.358980655670166,
+        "p": 0.030237426981329918,
+        "cell_id": "AATGGAGATCCTTA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -10.39500617980957,
+        "y": 0.9060518741607666,
+        "p": 0.02725938893854618,
+        "cell_id": "AATTACGAATTCCT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -0.22953194379806519,
+        "y": 3.0912058353424072,
+        "p": 0.02652107924222946,
+        "cell_id": "ACAACCGAGGGATG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -0.4170748293399811,
+        "y": 2.518824338912964,
+        "p": 0.03723775967955589,
+        "cell_id": "ACACCCTGGTGTTG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -1.8725824356079102,
+        "y": 5.671050071716309,
+        "p": 0.043371085077524185,
+        "cell_id": "ACAGGTACTGGTGT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 7.016692161560059,
+        "y": 3.5425429344177246,
+        "p": 0.026307636871933937,
+        "cell_id": "ACATTCTGGCATAC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -13.689099311828613,
+        "y": 3.6712605953216553,
+        "p": 0.02646639011800289,
+        "cell_id": "ACCAGTGAATACCG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -2.997685432434082,
+        "y": -8.463247299194336,
+        "p": 0.07348912954330444,
+        "cell_id": "ACCCACTGGTTCAG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.364455699920654,
+        "y": 2.376340627670288,
+        "p": 0.0282997265458107,
+        "cell_id": "ACCGTGCTACCAGT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -12.682465553283691,
+        "y": 3.5943264961242676,
+        "p": 0.027710936963558197,
+        "cell_id": "ACCTTTGAGGAACG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.197454929351807,
+        "y": 3.638530731201172,
+        "p": 0.030692821368575096,
+        "cell_id": "ACGAGGGATGTAGC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 7.591647148132324,
+        "y": 0.2277030348777771,
+        "p": 0.03456152230501175,
+        "cell_id": "ACGCCGGAAAGCCT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 3.409227132797241,
+        "y": -10.717211723327637,
+        "p": 0.03205186128616333,
+        "cell_id": "ACGGATTGGGAGGT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.5907182693481445,
+        "y": 3.020287275314331,
+        "p": 0.029620246961712837,
+        "cell_id": "ACGGTCCTCGGGAA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 7.068185329437256,
+        "y": 1.8015015125274658,
+        "p": 0.030808353796601295,
+        "cell_id": "ACGTGATGGGTCTA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 8.787922859191895,
+        "y": 0.7496766448020935,
+        "p": 0.03051268868148327,
+        "cell_id": "ACGTTTACATCAGC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 0.8598086833953857,
+        "y": -8.462603569030762,
+        "p": 0.032129429280757904,
+        "cell_id": "ACTCAGGATCTATC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 1.0335049629211426,
+        "y": 1.0093950033187866,
+        "p": 0.029631320387125015,
+        "cell_id": "ACTGCCACTCCGTC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 0.6457071304321289,
+        "y": -0.35063669085502625,
+        "p": 0.02980809658765793,
+        "cell_id": "ACTTCAACGTAGGG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -15.542144775390625,
+        "y": 3.681494951248169,
+        "p": 0.025351915508508682,
+        "cell_id": "ACTTTGTGGATAGA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 9.045357704162598,
+        "y": -0.6003479361534119,
+        "p": 0.03251606598496437,
+        "cell_id": "AGACACACTGTAGC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 0.10837887972593307,
+        "y": -11.246284484863281,
+        "p": 0.029323888942599297,
+        "cell_id": "AGAGATGACAGTCA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 0.5508007407188416,
+        "y": -8.7128267288208,
+        "p": 0.028437059372663498,
+        "cell_id": "AGAGTGCTGTGTTG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -14.100208282470703,
+        "y": 0.6241945028305054,
+        "p": 0.025052903220057487,
+        "cell_id": "AGATTCCTGACGAG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -15.133633613586426,
+        "y": 3.7768518924713135,
+        "p": 0.025071417912840843,
+        "cell_id": "AGCATCGATAACCG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 0.13653741776943207,
+        "y": -0.11893019080162048,
+        "p": 0.03517412766814232,
+        "cell_id": "AGCCTCTGCCAATG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -16.307390213012695,
+        "y": 2.357398748397827,
+        "p": 0.026945635676383972,
+        "cell_id": "AGCGTAACTGAGAA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 2.6788625717163086,
+        "y": -0.47791188955307007,
+        "p": 0.029464218765497208,
+        "cell_id": "AGGAAATGAGGAGC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 7.129487991333008,
+        "y": 2.4614408016204834,
+        "p": 0.03749746456742287,
+        "cell_id": "AGGCAGGAGTACCA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.7572808265686035,
+        "y": 5.650099754333496,
+        "p": 0.027103977277874947,
+        "cell_id": "AGGGCGCTATGGTC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -11.574952125549316,
+        "y": -0.8469809293746948,
+        "p": 0.02523009479045868,
+        "cell_id": "AGGTTCGAACGTAC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.066478729248047,
+        "y": 7.441460132598877,
+        "p": 0.03295785188674927,
+        "cell_id": "AGTACTCTCGGTAT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.105617523193359,
+        "y": 1.5157326459884644,
+        "p": 0.02495073713362217,
+        "cell_id": "AGTCGCCTCCGTAA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.876235008239746,
+        "y": 7.195191860198975,
+        "p": 0.02792486362159252,
+        "cell_id": "AGTTATGACTGAGT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -14.016250610351562,
+        "y": 3.0344786643981934,
+        "p": 0.03203310817480087,
+        "cell_id": "ATAACAACATGCTG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -14.638692855834961,
+        "y": -0.4619629383087158,
+        "p": 0.025774899870157242,
+        "cell_id": "ATAATGACTCGTGA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -13.09669017791748,
+        "y": -5.151096343994141,
+        "p": 0.028866808861494064,
+        "cell_id": "ATACGGACAGACTC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.458099365234375,
+        "y": 1.9307866096496582,
+        "p": 0.04236087575554848,
+        "cell_id": "ATAGCGTGCAGATC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -14.287126541137695,
+        "y": 3.6243884563446045,
+        "p": 0.024633562192320824,
+        "cell_id": "ATAGTTGACCCTCA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 7.347672462463379,
+        "y": 4.941009044647217,
+        "p": 0.026781024411320686,
+        "cell_id": "ATCAACCTAAACGA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -11.54959774017334,
+        "y": -1.8186765909194946,
+        "p": 0.028591124340891838,
+        "cell_id": "ATCCATACTCCTTA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 2.260479211807251,
+        "y": -6.751358985900879,
+        "p": 0.026655960828065872,
+        "cell_id": "ATCGCAGAGTGTCA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -9.891254425048828,
+        "y": -4.281419277191162,
+        "p": 0.030964743345975876,
+        "cell_id": "ATCGTTTGTGCCAA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 0.2799282670021057,
+        "y": 3.658967971801758,
+        "p": 0.03193242475390434,
+        "cell_id": "ATCTGTTGGTTGCA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -3.080695152282715,
+        "y": 4.688166618347168,
+        "p": 0.027036437764763832,
+        "cell_id": "ATGAAGGACTTGCC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 8.19054889678955,
+        "y": -0.7790844440460205,
+        "p": 0.02832333743572235,
+        "cell_id": "ATGATATGGTCATG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -13.957344055175781,
+        "y": 2.0170998573303223,
+        "p": 0.02481897734105587,
+        "cell_id": "ATGCCGCTTGAACC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 2.7833383083343506,
+        "y": 1.279348611831665,
+        "p": 0.02547183446586132,
+        "cell_id": "ATGGGTACTATTCC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.059495449066162,
+        "y": -2.688110828399658,
+        "p": 0.02959849312901497,
+        "cell_id": "ATGTCACTCTGCTC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 3.92694091796875,
+        "y": -0.5400844812393188,
+        "p": 0.029808197170495987,
+        "cell_id": "ATTATGGAATCTCT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 1.4758814573287964,
+        "y": -1.3657457828521729,
+        "p": 0.029874995350837708,
+        "cell_id": "ATTGAATGGACGGA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 1.9147108793258667,
+        "y": -13.755718231201172,
+        "p": 0.03881015628576279,
+        "cell_id": "ATTGGTCTTGTCTT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.844564914703369,
+        "y": -4.035772323608398,
+        "p": 0.03394404798746109,
+        "cell_id": "ATTTCTCTTCCCAC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -13.356698036193848,
+        "y": 2.18017578125,
+        "p": 0.027280565351247787,
+        "cell_id": "CAACCAGAGTTCAG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 0.6231698989868164,
+        "y": -6.2674407958984375,
+        "p": 0.0349518246948719,
+        "cell_id": "CAAGACTGAGTAGA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.138303279876709,
+        "y": 4.2925896644592285,
+        "p": 0.027660172432661057,
+        "cell_id": "CAATATGACATGGT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.322809219360352,
+        "y": 3.5419909954071045,
+        "p": 0.031100714579224586,
+        "cell_id": "CACAATCTTGTTCT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 2.7502987384796143,
+        "y": 1.0631604194641113,
+        "p": 0.03654112294316292,
+        "cell_id": "CACATACTACAGCT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -0.26627686619758606,
+        "y": -9.473848342895508,
+        "p": 0.028467440977692604,
+        "cell_id": "CACCGTACTAAGGA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.46135950088501,
+        "y": 0.868462860584259,
+        "p": 0.03255577012896538,
+        "cell_id": "CACGGGACAGAGTA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.081378936767578,
+        "y": 3.832702398300171,
+        "p": 0.027839312329888344,
+        "cell_id": "CACTGCACTTCATC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.899541854858398,
+        "y": 2.5623745918273926,
+        "p": 0.03207097947597504,
+        "cell_id": "CAGACCCTAGGAGC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.072261333465576,
+        "y": 1.3111375570297241,
+        "p": 0.026797210797667503,
+        "cell_id": "CAGCACCTAAGCCT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -10.26244831085205,
+        "y": -3.453801393508911,
+        "p": 0.02764757350087166,
+        "cell_id": "CAGCTAGATGTGAC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 2.1063756942749023,
+        "y": -11.572967529296875,
+        "p": 0.03150586038827896,
+        "cell_id": "CAGGGCACCATACG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 3.145860195159912,
+        "y": -13.21210765838623,
+        "p": 0.03970576450228691,
+        "cell_id": "CAGTGTGAACACGT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 7.1034746170043945,
+        "y": 2.0586249828338623,
+        "p": 0.02884995937347412,
+        "cell_id": "CATTACACTACTCT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 3.7528514862060547,
+        "y": 4.124507427215576,
+        "p": 0.03452553600072861,
+        "cell_id": "CATTTGACCCTGAA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 8.146512031555176,
+        "y": 1.862223744392395,
+        "p": 0.03337936848402023,
+        "cell_id": "CCAAGAACGTGTCA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.8477935791015625,
+        "y": -0.4676193296909332,
+        "p": 0.033506955951452255,
+        "cell_id": "CCACCATGGGGAGT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -11.7498779296875,
+        "y": -1.8777875900268555,
+        "p": 0.030264228582382202,
+        "cell_id": "CCAGCGGAAAGGCG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.969477653503418,
+        "y": 6.775794982910156,
+        "p": 0.026332393288612366,
+        "cell_id": "CCAGTGCTAACCAC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -16.1130428314209,
+        "y": 5.709230422973633,
+        "p": 0.02591852843761444,
+        "cell_id": "CCCAGACTGCCTTC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 8.127029418945312,
+        "y": -1.3281279802322388,
+        "p": 0.03475566208362579,
+        "cell_id": "CCCTCAGAGGTCAT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -13.602217674255371,
+        "y": 2.5945329666137695,
+        "p": 0.027003083378076553,
+        "cell_id": "CCGATAGAGTTGGT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.319433689117432,
+        "y": -1.2572829723358154,
+        "p": 0.033260319381952286,
+        "cell_id": "CCTAAACTTTCGTT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -11.065657615661621,
+        "y": -1.6360934972763062,
+        "p": 0.025067690759897232,
+        "cell_id": "CCTATAACTGCATG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 3.4056551456451416,
+        "y": -9.653938293457031,
+        "p": 0.08338630944490433,
+        "cell_id": "CCTTAATGCCCAAA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 1.1085479259490967,
+        "y": -10.891668319702148,
+        "p": 0.026987943798303604,
+        "cell_id": "CGAAGTACCAACTG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.90710973739624,
+        "y": 3.2864255905151367,
+        "p": 0.029777618125081062,
+        "cell_id": "CGACGTCTCGTGTA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.958484172821045,
+        "y": -0.7791098952293396,
+        "p": 0.037980031222105026,
+        "cell_id": "CGAGCCGACGACAT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 0.7683817744255066,
+        "y": -10.311654090881348,
+        "p": 0.031507935374975204,
+        "cell_id": "CGAGGGCTACGACT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 2.870293140411377,
+        "y": 3.120929718017578,
+        "p": 0.0333285816013813,
+        "cell_id": "CGATCAGAGGTACT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 3.7499759197235107,
+        "y": -12.42120361328125,
+        "p": 0.02780572883784771,
+        "cell_id": "CGCACTACTCGCCT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.411149978637695,
+        "y": 1.1873996257781982,
+        "p": 0.035229068249464035,
+        "cell_id": "CGCCATTGCTATGG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -0.7425410747528076,
+        "y": -6.181864261627197,
+        "p": 0.03361846134066582,
+        "cell_id": "CGCGATCTTTCTTG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 7.078779697418213,
+        "y": -1.3431119918823242,
+        "p": 0.027507949620485306,
+        "cell_id": "CGGAATTGTGGAGG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.945480823516846,
+        "y": 2.0738492012023926,
+        "p": 0.03882499411702156,
+        "cell_id": "CGGCACGAAGGGTG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 2.4766485691070557,
+        "y": -3.87052321434021,
+        "p": 0.02957485243678093,
+        "cell_id": "CGGGCATGACCCAA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 7.7808685302734375,
+        "y": 2.7510986328125,
+        "p": 0.02965349331498146,
+        "cell_id": "CGTACCACGGAGCA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.075984954833984,
+        "y": -7.004767417907715,
+        "p": 0.029910340905189514,
+        "cell_id": "CGTGATGACGCTAA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -2.464655876159668,
+        "y": 7.516921043395996,
+        "p": 0.030084950849413872,
+        "cell_id": "CTAAACCTCTGACA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 7.548203945159912,
+        "y": -2.687397003173828,
+        "p": 0.034468118101358414,
+        "cell_id": "CTAAGGTGTTTCTG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 1.9510630369186401,
+        "y": -14.029545783996582,
+        "p": 0.039155833423137665,
+        "cell_id": "CTACTATGTAAAGG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.994297027587891,
+        "y": 2.0380635261535645,
+        "p": 0.03148997947573662,
+        "cell_id": "CTAGTTACCAGAGG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -13.755781173706055,
+        "y": 2.736227512359619,
+        "p": 0.030315058305859566,
+        "cell_id": "CTATAGCTTCGCTC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -11.898987770080566,
+        "y": -4.261101245880127,
+        "p": 0.027298251166939735,
+        "cell_id": "CTATTGACAAACGA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.342386722564697,
+        "y": -1.5805999040603638,
+        "p": 0.03358084335923195,
+        "cell_id": "CTCAGCTGTTTCTG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -12.870115280151367,
+        "y": 1.8633378744125366,
+        "p": 0.024920670315623283,
+        "cell_id": "CTCGAAGATTAGGC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.662132263183594,
+        "y": 5.136345863342285,
+        "p": 0.0271284282207489,
+        "cell_id": "CTGAAGACCCAACA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -14.935672760009766,
+        "y": 1.6981837749481201,
+        "p": 0.026848291978240013,
+        "cell_id": "CTGATTTGGTGTTG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 3.657681941986084,
+        "y": 3.7965970039367676,
+        "p": 0.03186197578907013,
+        "cell_id": "CTGGAAACAAACGA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -11.866616249084473,
+        "y": 4.052162170410156,
+        "p": 0.024901920929551125,
+        "cell_id": "CTGTGAGACAACCA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 3.956362247467041,
+        "y": 0.7210718989372253,
+        "p": 0.02716805227100849,
+        "cell_id": "CTTAAGCTTCCTCG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 2.4753384590148926,
+        "y": -1.3931400775909424,
+        "p": 0.03179851919412613,
+        "cell_id": "CTTGAACTACGCAT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.000187873840332,
+        "y": -0.43642088770866394,
+        "p": 0.031053774058818817,
+        "cell_id": "CTTTAGACTCATTC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.030012607574463,
+        "y": 3.65714693069458,
+        "p": 0.026129163801670074,
+        "cell_id": "GAAACCTGATGCCA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.5384321212768555,
+        "y": 4.993950366973877,
+        "p": 0.024844180792570114,
+        "cell_id": "GAAAGTGACTCAAG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 7.228758335113525,
+        "y": 3.75339937210083,
+        "p": 0.03057011030614376,
+        "cell_id": "GAACCTGATGAACC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 8.12425708770752,
+        "y": 0.9910468459129333,
+        "p": 0.028529301285743713,
+        "cell_id": "GAAGGTCTGTTGCA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 1.137811303138733,
+        "y": 3.0293850898742676,
+        "p": 0.026884816586971283,
+        "cell_id": "GAATGCACCTTCGC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 7.107190132141113,
+        "y": 3.882664918899536,
+        "p": 0.03769250959157944,
+        "cell_id": "GACAGGGAATGCCA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -12.42335033416748,
+        "y": 2.099281072616577,
+        "p": 0.02492896281182766,
+        "cell_id": "GACCTCACGTACGT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.576789379119873,
+        "y": 3.9569218158721924,
+        "p": 0.02645285800099373,
+        "cell_id": "GACGTATGTTTGCT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.471402645111084,
+        "y": -3.201408863067627,
+        "p": 0.038589928299188614,
+        "cell_id": "GACTTTACATGCCA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -10.267195701599121,
+        "y": -1.4097563028335571,
+        "p": 0.031983666121959686,
+        "cell_id": "GAGCGCTGTCTTAC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 0.4403358995914459,
+        "y": 4.76755952835083,
+        "p": 0.03808475285768509,
+        "cell_id": "GAGGTACTGACACT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.4695963859558105,
+        "y": 3.500281572341919,
+        "p": 0.025908730924129486,
+        "cell_id": "GAGTGACTCGGTAT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -5.602628707885742,
+        "y": -5.223207473754883,
+        "p": 0.03867919370532036,
+        "cell_id": "GAGTTGTGGTAGCT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 7.212987422943115,
+        "y": 3.2904133796691895,
+        "p": 0.033275336027145386,
+        "cell_id": "GATAGCACTTGTCT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 3.4295690059661865,
+        "y": 4.2842583656311035,
+        "p": 0.025340067222714424,
+        "cell_id": "GATCCCTGTGTAGC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -12.309988021850586,
+        "y": -0.6748345494270325,
+        "p": 0.02688654325902462,
+        "cell_id": "GATCTTACGAATAG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 7.313409328460693,
+        "y": 5.467077732086182,
+        "p": 0.026292022317647934,
+        "cell_id": "GATTCTTGCCGATA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 7.138786792755127,
+        "y": -0.20388846099376678,
+        "p": 0.025451932102441788,
+        "cell_id": "GCAACTGATTGCGA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -1.6649528741836548,
+        "y": 0.565021812915802,
+        "p": 0.032062556594610214,
+        "cell_id": "GCACACCTGTGCTA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 1.40373694896698,
+        "y": -7.520543098449707,
+        "p": 0.027343647554516792,
+        "cell_id": "GCACTAGAAGATGA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 3.769611120223999,
+        "y": 6.230831146240234,
+        "p": 0.03848222270607948,
+        "cell_id": "GCAGCTCTGTTTCT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.35768461227417,
+        "y": -3.138756036758423,
+        "p": 0.03367093950510025,
+        "cell_id": "GCCAACCTACGGTT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -0.5029062032699585,
+        "y": 0.4995320439338684,
+        "p": 0.030716178938746452,
+        "cell_id": "GCCGGAACGTTCTT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.298364639282227,
+        "y": 2.1654558181762695,
+        "p": 0.025566326454281807,
+        "cell_id": "GCCTCAACCATGGT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 3.371978998184204,
+        "y": -2.9680328369140625,
+        "p": 0.02937198616564274,
+        "cell_id": "GCGATATGGTGTTG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.537554740905762,
+        "y": 2.1273133754730225,
+        "p": 0.034391216933727264,
+        "cell_id": "GCGGCAACCCGATA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.855759143829346,
+        "y": 2.693653106689453,
+        "p": 0.031349532306194305,
+        "cell_id": "GCTACGCTAGAATG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -11.212089538574219,
+        "y": 2.431103467941284,
+        "p": 0.025672661140561104,
+        "cell_id": "GCTCAAGAACCATG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -7.7255401611328125,
+        "y": -7.542398929595947,
+        "p": 0.02738136798143387,
+        "cell_id": "GGAACACTCACTTT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.28967809677124,
+        "y": 1.7291828393936157,
+        "p": 0.02918405830860138,
+        "cell_id": "GGAATCTGAAGGGC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 1.5770103931427002,
+        "y": 3.6702256202697754,
+        "p": 0.03407609090209007,
+        "cell_id": "GGACCGTGTAACGC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 9.22021198272705,
+        "y": -0.007267509587109089,
+        "p": 0.027397554367780685,
+        "cell_id": "GGAGGATGCCACCT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.868945598602295,
+        "y": -0.4400283098220825,
+        "p": 0.029203224927186966,
+        "cell_id": "GGATGTACGCGAAG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -14.50259017944336,
+        "y": 3.538529396057129,
+        "p": 0.024944040924310684,
+        "cell_id": "GGCACGTGGCTTAG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -1.0245816707611084,
+        "y": 1.4731216430664062,
+        "p": 0.029629066586494446,
+        "cell_id": "GGCCGAACTCTAGG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.441136360168457,
+        "y": 6.767128944396973,
+        "p": 0.02859502285718918,
+        "cell_id": "GGCGGACTCTTGGA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 2.2510035037994385,
+        "y": 6.573326587677002,
+        "p": 0.025076204910874367,
+        "cell_id": "GGGACCACACGTTG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -13.931164741516113,
+        "y": 1.1451153755187988,
+        "p": 0.031049953773617744,
+        "cell_id": "GGGATGGATGGTTG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 7.970941543579102,
+        "y": 5.709934234619141,
+        "p": 0.0253070667386055,
+        "cell_id": "GGGCCATGTTGACG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -13.450841903686523,
+        "y": -0.9078554511070251,
+        "p": 0.027355531230568886,
+        "cell_id": "GGTACTGAACTCTT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.107623100280762,
+        "y": 7.150615215301514,
+        "p": 0.03319069370627403,
+        "cell_id": "GTATCTACAGAAGT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -15.038116455078125,
+        "y": -0.6331254839897156,
+        "p": 0.025293804705142975,
+        "cell_id": "GTCAACGAGTGTAC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.504587173461914,
+        "y": 4.176918029785156,
+        "p": 0.03456057608127594,
+        "cell_id": "GTCATACTGCGATT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -14.164840698242188,
+        "y": 2.2556822299957275,
+        "p": 0.025417916476726532,
+        "cell_id": "GTCCCATGTGGTGT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 7.6772308349609375,
+        "y": 0.036629024893045425,
+        "p": 0.03064567968249321,
+        "cell_id": "GTGAACACAGATCC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -1.4757797718048096,
+        "y": 0.2324114441871643,
+        "p": 0.028081631287932396,
+        "cell_id": "GTGATTCTGGTTCA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 2.8705649375915527,
+        "y": 5.526917934417725,
+        "p": 0.02641415223479271,
+        "cell_id": "GTGTAGTGGGTACT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 7.8736701011657715,
+        "y": 1.8039909601211548,
+        "p": 0.03227102756500244,
+        "cell_id": "GTTAAATGCTCGAA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.2109270095825195,
+        "y": -3.6950631141662598,
+        "p": 0.04762035235762596,
+        "cell_id": "GTTAGTCTAAGAAC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 3.3856186866760254,
+        "y": 5.254989147186279,
+        "p": 0.028176456689834595,
+        "cell_id": "GTTGAGTGTGCTTT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.765674591064453,
+        "y": 4.008795738220215,
+        "p": 0.04011256992816925,
+        "cell_id": "TAAACAACCAACCA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.344017505645752,
+        "y": 0.7403076887130737,
+        "p": 0.031274013221263885,
+        "cell_id": "TAACATGACACTAG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 3.2372071743011475,
+        "y": -10.263906478881836,
+        "p": 0.027739310637116432,
+        "cell_id": "TAACTCACGTACAC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.1298017501831055,
+        "y": 3.1495797634124756,
+        "p": 0.032462723553180695,
+        "cell_id": "TAAGATTGCGTAGT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -14.664003372192383,
+        "y": 2.084343433380127,
+        "p": 0.03655589371919632,
+        "cell_id": "TAAGGCTGTCTCGC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.656492233276367,
+        "y": 2.9523189067840576,
+        "p": 0.03119969554245472,
+        "cell_id": "TAATGCCTCATGAC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.237402439117432,
+        "y": 2.3729782104492188,
+        "p": 0.02610311470925808,
+        "cell_id": "TACAATGATGCTAG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.661253452301025,
+        "y": -4.791372776031494,
+        "p": 0.05017758905887604,
+        "cell_id": "TACCATTGAGGTTC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.041532516479492,
+        "y": 3.7791247367858887,
+        "p": 0.029031090438365936,
+        "cell_id": "TACGAGTGGTTGGT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 2.162017583847046,
+        "y": -8.03079605102539,
+        "p": 0.02801426500082016,
+        "cell_id": "TACGCCACTCCGAA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.249761581420898,
+        "y": 5.007387161254883,
+        "p": 0.026302851736545563,
+        "cell_id": "TACGTTACAGAAGT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -11.482394218444824,
+        "y": 1.7898037433624268,
+        "p": 0.026385795325040817,
+        "cell_id": "TACTACTGAACCTG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.8587775230407715,
+        "y": 2.6081385612487793,
+        "p": 0.028727058321237564,
+        "cell_id": "TACTCTGACGAGTT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 8.869352340698242,
+        "y": 2.036938428878784,
+        "p": 0.027553290128707886,
+        "cell_id": "TACTTTCTTTTGGG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 0.9798403382301331,
+        "y": -10.52862548828125,
+        "p": 0.03239671140909195,
+        "cell_id": "TAGAGCACCTTACT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.484840393066406,
+        "y": 6.875204563140869,
+        "p": 0.03192596882581711,
+        "cell_id": "TAGCCCACAAAAGC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 2.6506214141845703,
+        "y": -9.603744506835938,
+        "p": 0.04846198111772537,
+        "cell_id": "TAGCTACTGAATAG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -4.588493824005127,
+        "y": -0.2274187058210373,
+        "p": 0.04329001531004906,
+        "cell_id": "TAGGCATGCTCTCG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.9775519371032715,
+        "y": -0.9005493521690369,
+        "p": 0.026333210989832878,
+        "cell_id": "TAGGTGTGTTCTGT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 1.0706294775009155,
+        "y": -7.613436698913574,
+        "p": 0.03678017109632492,
+        "cell_id": "TAGTATGATCTTAC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.643001556396484,
+        "y": -2.759124279022217,
+        "p": 0.029085669666528702,
+        "cell_id": "TATAAGACAACAGA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 0.6263368725776672,
+        "y": -8.811036109924316,
+        "p": 0.029559776186943054,
+        "cell_id": "TATACCACCTGATG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -10.817147254943848,
+        "y": 4.076910495758057,
+        "p": 0.024937449023127556,
+        "cell_id": "TATCGACTCGATAC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -11.285297393798828,
+        "y": 5.128945350646973,
+        "p": 0.027120789512991905,
+        "cell_id": "TATGAATGTTTGCT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -13.896822929382324,
+        "y": 0.5683374404907227,
+        "p": 0.02776338905096054,
+        "cell_id": "TATGTGCTCCGATA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.094188690185547,
+        "y": -0.7303706407546997,
+        "p": 0.029954884201288223,
+        "cell_id": "TATTTCCTGGTGTT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -10.110286712646484,
+        "y": 1.4469867944717407,
+        "p": 0.026176638901233673,
+        "cell_id": "TCACAACTTTGCTT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.065266132354736,
+        "y": 0.5037109851837158,
+        "p": 0.026347268372774124,
+        "cell_id": "TCACTATGGGGCAA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.930660247802734,
+        "y": 6.224762439727783,
+        "p": 0.02503035217523575,
+        "cell_id": "TCAGCGCTGGTATC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 8.042513847351074,
+        "y": 3.4856998920440674,
+        "p": 0.028464464470744133,
+        "cell_id": "TCATCATGCAGTTG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 0.32802170515060425,
+        "y": -5.9869279861450195,
+        "p": 0.030190011486411095,
+        "cell_id": "TCCATAACCGTAGT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.1494011878967285,
+        "y": 4.889451026916504,
+        "p": 0.02689453214406967,
+        "cell_id": "TCCCGATGAGATCC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.3226518630981445,
+        "y": -6.198882579803467,
+        "p": 0.04126187786459923,
+        "cell_id": "TCCTAAACATCGAC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -14.674944877624512,
+        "y": -0.5569501519203186,
+        "p": 0.02591962367296219,
+        "cell_id": "TCGACGCTTCTATC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.846554279327393,
+        "y": 4.940639972686768,
+        "p": 0.041338443756103516,
+        "cell_id": "TCGATACTTGCACA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 7.67538595199585,
+        "y": -5.350875377655029,
+        "p": 0.03227229043841362,
+        "cell_id": "TCGCCATGAGACTC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 1.4033832550048828,
+        "y": -17.78447914123535,
+        "p": 0.03786591812968254,
+        "cell_id": "TCGTGAGAACTGTG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -13.251757621765137,
+        "y": 0.9066910147666931,
+        "p": 0.028762586414813995,
+        "cell_id": "TCTAAGCTTGTTCT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 3.8301584720611572,
+        "y": 2.3716156482696533,
+        "p": 0.025745106860995293,
+        "cell_id": "TCTCTAGAATTTCC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -12.476911544799805,
+        "y": 2.8085758686065674,
+        "p": 0.028294887393712997,
+        "cell_id": "TGAACCGACTACTT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -1.1651241779327393,
+        "y": 3.233847141265869,
+        "p": 0.024914797395467758,
+        "cell_id": "TGAATAACTCCCAC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 0.8222516179084778,
+        "y": 6.368607044219971,
+        "p": 0.028022052720189095,
+        "cell_id": "TGACGCCTTTACTC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.895969390869141,
+        "y": 1.8057541847229004,
+        "p": 0.028128942474722862,
+        "cell_id": "TGACTTTGCGCATA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -6.696893215179443,
+        "y": -7.420005798339844,
+        "p": 0.029757177457213402,
+        "cell_id": "TGAGCTGATGCTAG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 8.531514167785645,
+        "y": -1.3415392637252808,
+        "p": 0.034100115299224854,
+        "cell_id": "TGATAAACTTTCAC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 3.435443162918091,
+        "y": -10.976151466369629,
+        "p": 0.03324506804347038,
+        "cell_id": "TGATCACTTCTACT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 0.7842799425125122,
+        "y": -7.911067008972168,
+        "p": 0.032165057957172394,
+        "cell_id": "TGATTCACTGTCAG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 5.873241424560547,
+        "y": 4.032896518707275,
+        "p": 0.028149113059043884,
+        "cell_id": "TGCCAAGATCTCTA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 2.2342309951782227,
+        "y": -9.256524085998535,
+        "p": 0.03182903677225113,
+        "cell_id": "TGCGAAACGTTGCA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -13.829988479614258,
+        "y": -2.2883527278900146,
+        "p": 0.02591424621641636,
+        "cell_id": "TGCGTAGAATAAGG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 7.449176788330078,
+        "y": 1.8621933460235596,
+        "p": 0.03177285194396973,
+        "cell_id": "TGCTGAGATTATCC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -12.549531936645508,
+        "y": -4.015873908996582,
+        "p": 0.03283664584159851,
+        "cell_id": "TGGACCCTACACTG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -14.285768508911133,
+        "y": -0.5250647068023682,
+        "p": 0.027333224192261696,
+        "cell_id": "TGGAGGGACGGAGA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.792469024658203,
+        "y": 0.19094015657901764,
+        "p": 0.02860424295067787,
+        "cell_id": "TGGCAATGGAGGGT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -1.4265713691711426,
+        "y": 3.634051561355591,
+        "p": 0.029688896611332893,
+        "cell_id": "TGGTAGACCCTCAC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 3.871741533279419,
+        "y": 1.4046155214309692,
+        "p": 0.02615269273519516,
+        "cell_id": "TGGTTACTGTTCTT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -8.633769035339355,
+        "y": 4.103424072265625,
+        "p": 0.0336027592420578,
+        "cell_id": "TGTAGGTGCTCTAT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.676147937774658,
+        "y": 1.8398040533065796,
+        "p": 0.02685992605984211,
+        "cell_id": "TGTCAGGAATACCG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.943385601043701,
+        "y": -0.6438804268836975,
+        "p": 0.08068250864744186,
+        "cell_id": "TGTGAGTGGAGATA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -12.897481918334961,
+        "y": 0.12580107152462006,
+        "p": 0.027186179533600807,
+        "cell_id": "TGTTACACGACTAC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -13.826026916503906,
+        "y": 1.5680030584335327,
+        "p": 0.02699602022767067,
+        "cell_id": "TTACCATGAATCGC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -13.316475868225098,
+        "y": 2.0573208332061768,
+        "p": 0.026358146220445633,
+        "cell_id": "TTACTCGAAGAATG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.40012264251709,
+        "y": 2.5058109760284424,
+        "p": 0.03153318911790848,
+        "cell_id": "TTAGCTACAACCGT-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -1.7347041368484497,
+        "y": -2.406121253967285,
+        "p": 0.03085372969508171,
+        "cell_id": "TTAGTCTGAAAGCA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -14.576942443847656,
+        "y": 3.257622718811035,
+        "p": 0.02830381505191326,
+        "cell_id": "TTATTCCTATGCTG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -14.769412994384766,
+        "y": 0.23310890793800354,
+        "p": 0.024863529950380325,
+        "cell_id": "TTCAAGCTAAGAAC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.850149631500244,
+        "y": -0.5530957579612732,
+        "p": 0.03547490015625954,
+        "cell_id": "TTCAGACTACCCAA-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 2.1302695274353027,
+        "y": -8.53232479095459,
+        "p": 0.03028257191181183,
+        "cell_id": "TTCAGTTGTCTCGC-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.047284126281738,
+        "y": 2.585320472717285,
+        "p": 0.02941710129380226,
+        "cell_id": "TTCCAAACTTGACG-1",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.505370140075684,
+        "y": 1.9789016246795654,
+        "p": 0.02575230412185192,
+        "cell_id": "TTCGAGGAGGGCAA-1",
+        "class": "high_confidence_negative"
+      }
+    ],
+    "method": "pca",
+    "n_cells_total": 2700,
+    "n_cells_projected": 240,
+    "x_range": [
+      -16.307390213012695,
+      9.22021198272705
+    ],
+    "y_range": [
+      -17.78447914123535,
+      7.516921043395996
+    ]
+  },
+  "gene_heatmap": {
+    "genes": [
+      "POU5F1",
+      "NANOG",
+      "SOX2",
+      "LIN28A",
+      "KLF4",
+      "MYC",
+      "ZFP42"
+    ],
+    "top_cells": [
+      {
+        "cell_id": "GCCTCAACTCTTTG-1",
+        "p": 0.10382749140262604,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "TTACTCGAACGTTG-1",
+        "p": 0.09096241742372513,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.090500831604004,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "AAGGTCTGCAGATC-1",
+        "p": 0.08953248709440231,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "TAAGATACCCACAA-1",
+        "p": 0.08580627292394638,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "CCTTAATGCCCAAA-1",
+        "p": 0.08338630944490433,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "TGTGAGTGGAGATA-1",
+        "p": 0.08068250864744186,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "GCGAAGGAGAGCTT-1",
+        "p": 0.07782458513975143,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "ACAGACACGTTGTG-1",
+        "p": 0.07522565126419067,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "GAGGTGGATCCTCG-1",
+        "p": 0.07509652525186539,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "ACCCACTGGTTCAG-1",
+        "p": 0.07348912954330444,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "CTGTATACGTAAAG-1",
+        "p": 0.07149257510900497,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "GGCATATGGGGAGT-1",
+        "p": 0.06985613703727722,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "ACCCAGCTCAGAAA-1",
+        "p": 0.06919795274734497,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "TGGAGACTGAAACA-1",
+        "p": 0.06907274574041367,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "CCAGTCTGCGGAGA-1",
+        "p": 0.06889462471008301,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "TTCAAGCTTCCAAG-1",
+        "p": 0.06777533143758774,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "TACTACACTTACCT-1",
+        "p": 0.06563638895750046,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "ATGCGATGGTTACG-1",
+        "p": 0.06513191014528275,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "CATACTACCTGAAC-1",
+        "p": 0.064243845641613,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.6332155466079712,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "GAATTAACGATAAG-1",
+        "p": 0.06419569253921509,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "bottom_cells": [
+      {
+        "cell_id": "GTAAGCTGGTACCA-1",
+        "p": 0.024590205401182175,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.696092367172241,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "TAGGTTCTTCTTAC-1",
+        "p": 0.024588946253061295,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "CCAAGAACTACTGG-1",
+        "p": 0.0245781559497118,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "CAGACCCTAAGGTA-1",
+        "p": 0.02456468716263771,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.2259255647659302,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "CTCTAATGTCCAAG-1",
+        "p": 0.024559486657381058,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.6297290325164795,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "ATCGCAGAATCTCT-1",
+        "p": 0.024542590603232384,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "ATGTAAACGGGATG-1",
+        "p": 0.024541035294532776,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.1505024433135986,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "CGCAGGTGCCATAG-1",
+        "p": 0.024519579485058784,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.7310961484909058,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "ACGCCTTGCTCCCA-1",
+        "p": 0.024499962106347084,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "GACATTCTCCACCT-1",
+        "p": 0.024498719722032547,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.7678593397140503,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "GGAATCTGAGGAGC-1",
+        "p": 0.024487990885972977,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "ATTGCACTGAGAGC-1",
+        "p": 0.024485241621732712,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "GTAGCTGAAGCTAC-1",
+        "p": 0.02448432520031929,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.5959750413894653,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "CGCCTAACGAATGA-1",
+        "p": 0.02447354979813099,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "AGTGACTGCAACTG-1",
+        "p": 0.024462979286909103,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "AACATTGATGGGAG-1",
+        "p": 0.024455366656184196,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.1404297351837158,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "TACATCACTGAACC-1",
+        "p": 0.024417368695139885,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.6798789501190186,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "CATTGACTAGCGGA-1",
+        "p": 0.024398507550358772,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.8315950632095337,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "CTGTGAGACTGTAG-1",
+        "p": 0.024367865175008774,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.9689747095108032,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "TCACCCGAGACGGA-1",
+        "p": 0.024271583184599876,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.7498921155929565,
+          0.0
+        ]
+      }
+    ],
+    "color_scale": "blue(0) -> white(median) -> red(max) on log-normalised expression",
+    "description": "Expression of the 8-gene pluripotency panel in the 20 highest- and 20 lowest-scoring cells."
+  },
+  "batch_history": {
+    "batches": [],
+    "n_previous_batches": 0,
+    "trend": "insufficient history",
+    "current_batch_id": "PBMC3K_V3_REL"
+  },
+  "input_file": "data/pbmc3k_raw.h5ad",
+  "input_total_cells": 2700,
+  "analyzed_cells": 2700,
+  "subsampled": false,
+  "max_cells_cap": 100000,
+  "chunk_size": 1000,
+  "chunks_processed": 3,
+  "streaming_mode": "chunked_v3",
+  "calibration_drift": {
+    "kl_divergence": 0.12251,
+    "status": "STABLE"
+  },
+  "model_fitted": true,
+  "runtime_seconds": 5.12,
+  "status": "ok",
+  "job_id": "job_1795864201_063dd58d"
+}

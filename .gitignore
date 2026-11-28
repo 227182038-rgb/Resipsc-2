@@ -71,3 +71,11 @@ datasets/
 
 # Archives
 *.zip
+
+# V3.0 local caches, runtime queues & upload sessions
+data/drive_extracted/
+data/uploads/assembled/
+data/uploads/chunks/
+db/jobs.db*
+*.db-wal
+*.db-shm

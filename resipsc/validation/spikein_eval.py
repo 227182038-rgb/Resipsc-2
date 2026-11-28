@@ -2,17 +2,18 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import TYPE_CHECKING, Any, Dict, List
 
 import numpy as np
 
 from resipsc.config import Config
-from resipsc.models.ensemble import ResipscEnsemble
-from resipsc.training.spikein import spikein_sweep
+
+if TYPE_CHECKING:
+    from resipsc.models.ensemble import ResipscEnsemble
 
 
 def evaluate_spikein_sensitivity(
-    model: ResipscEnsemble,
+    model: "ResipscEnsemble",
     psc_pool,
     neg_pool,
     ratios: List[float] | None = None,
@@ -20,6 +21,8 @@ def evaluate_spikein_sensitivity(
     seed: int = 7,
 ) -> Dict[str, Any]:
     """Evaluate LOD via PSC spike-in sweep; returns dashboard-friendly dict."""
+    from resipsc.training.spikein import spikein_sweep
+
     cfg = Config()
     if ratios is None:
         ratios = [0.0001, 0.001, 0.01, 0.1, 1.0]

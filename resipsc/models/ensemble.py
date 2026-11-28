@@ -1,20 +1,20 @@
-"""ResipscEnsemble — the heart of resipsc.
+"""ResipscEnsemble v3.0 — the heart of resipsc.
 
-Combines the classical ensemble (XGBoost+RF+SVM), the deep model
-(autoencoder+MLP) and the optional mini transformer into a single
-calibrated PSC score, then produces the full QC report dictionary
-(30+ top-level keys, PART 4 of the specification).
+Combines the calibrated classical ensemble (XGBoost+RF+LinearSVC),
+the VAE + Evidential Dirichlet deep network, the Bi-Directional Biological
+Prior Gate, EVT Generalized Pareto tail calibration, and the PCCP-bounded
+AdaptiveDispositionClassifier into a unified single-cell QC engine supporting
+both in-memory and 2,000-cell chunked streaming inference up to 100k+ cells.
 """
 
 from __future__ import annotations
 
 import hashlib
-import json
+import importlib.metadata
 import time
-import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 import pandas as pd
@@ -23,16 +23,18 @@ from sklearn.metrics import roc_auc_score
 from resipsc.config import Config
 from resipsc.features.markers import (
     ALL_MARKERS,
-    CORE_MARKERS,
+    _gene_matrix,
     assign_lineage,
-    biomarker_summary,
     lineage_marker_scores,
     pluripotency_score,
 )
+from resipsc.models.bio_gate import BiologicalPriorGate
 from resipsc.models.classical import ClassicalEnsemble
 from resipsc.models.deep import MLPClassifierModel
 from resipsc.models.transformer import MiniSCTransformer
 from resipsc.utils.logging import get_logger
+from resipsc.validation.adaptive_threshold import AdaptiveDispositionClassifier
+from resipsc.validation.evt import EVTTailCalibrator
 
 LOGGER = get_logger("models.ensemble")
 
@@ -82,17 +84,16 @@ LITERATURE_CITATIONS = (
     "Kroon et al., Nat Biotechnol 2008"
 )
 
-SOFTWARE_VERSION = "2.0.0"
-MODEL_VERSION = "resipsc-ensemble-2.0.0"
+SOFTWARE_VERSION = "3.0.0"
+MODEL_VERSION = "resipsc-v3.0.0"
 
 REGULATORY_CONTEXT_STATIC = {
     "fda": (
         "21 CFR 1271 (HCT/Ps): release testing for residual PSCs is required before "
-        "administration of PSC-derived cell therapy products. resipsc supports release "
-        "at observed residual PSC fraction <= 0.001% and recommends quarantine above 1%. "
-        "21 CFR 211 (cGMP) applies to more-than-minimally-manipulated PSC derivatives. "
-        "21 CFR Part 11: audit trail implemented as an append-only, SHA-256 hash-chained "
-        "event log with UTC timestamps."
+        "administration of PSC-derived cell therapy products. resipsc v3.0 anchors to FDA "
+        "0.001% release / 1% quarantine bounds with PCCP-bounded adaptive Clopper-Pearson "
+        "power & epistemic OOD scaling. 21 CFR Part 11: append-only, SHA-256 hash-chained "
+        "audit log with electronic QA/Operator disposition signatures."
     ),
     "ema": (
         "EMEA/CHMP/410869/2006 (Guideline on human cell-based medicinal products): requires "
@@ -103,11 +104,21 @@ REGULATORY_CONTEXT_STATIC = {
     "ich": (
         "ICH Q5E Comparability of Biotechnological/Biological Products: pre/post retrain "
         "concordance analysis (sensitivity/specificity/kappa). ICH Q9(R1) Quality Risk "
-        "Management: formal FMEA covering input data quality, model failure modes and "
-        "infrastructure. ICH Q10 Pharmaceutical Quality System: change control, CAPA, "
-        "management review and knowledge management implemented around the model lifecycle."
+        "Management: formal FMEA covering input data quality, evidential uncertainty and "
+        "model failure modes. ICH Q10 Pharmaceutical Quality System: PCCP change control and CAPA."
     ),
 }
+
+HEATMAP_PANEL = ["POU5F1", "NANOG", "SOX2", "LIN28A", "KLF4", "MYC", "ZFP42", "ESRG"]
+
+
+def _pkg_version(name: str, fallback_mod: Any = None) -> str:
+    try:
+        return importlib.metadata.version(name)
+    except Exception:  # noqa: BLE001
+        if fallback_mod is not None:
+            return str(getattr(fallback_mod, "__version__", "unknown"))
+        return "unknown"
 
 
 def _f(x) -> Optional[float]:
@@ -131,7 +142,7 @@ def _i(x) -> int:
 
 
 class ResipscEnsemble:
-    """Weighted ensemble of classical + deep (+ optional transformer) models."""
+    """Weighted ensemble with VAE + Evidential Dirichlet head, BioGate, EVT & Adaptive Thresholds."""
 
     def __init__(self, config: Config | None = None) -> None:
         self.config = config or Config()
@@ -153,6 +164,8 @@ class ResipscEnsemble:
             mlp_hidden=self.config.mlp_hidden,
             mlp_epochs=self.config.mlp_epochs,
             random_state=self.config.random_state,
+            use_vae=getattr(self.config, "use_vae", True),
+            use_evidential=getattr(self.config, "use_evidential", True),
         )
         self.transformer: Optional[MiniSCTransformer] = None
         if not self.config.skip_transformer:
@@ -162,15 +175,20 @@ class ResipscEnsemble:
                 random_state=self.config.random_state,
             )
         self.gene_names: List[str] = []
+        self.bio_gate = BiologicalPriorGate()
+        self.evt_calibrator = EVTTailCalibrator()
+        self.adaptive_classifier = AdaptiveDispositionClassifier(
+            release_base_pct=self.config.release_max_pct,
+            quarantine_base_pct=self.config.hold_min_pct,
+            release_floor_pct=getattr(self.config, "adaptive_release_floor_pct", 0.0002),
+            quarantine_floor_pct=getattr(self.config, "adaptive_quarantine_floor_pct", 0.35),
+            min_release_cells=getattr(self.config, "adaptive_min_cells", 1500),
+            epistemic_crit=getattr(self.config, "adaptive_epistemic_crit", 0.45),
+            unc_max_pct=getattr(self.config, "adaptive_unc_max_pct", 2.0),
+        )
         self.train_mu: Optional[np.ndarray] = None
         self.train_sd: Optional[np.ndarray] = None
-        # quantification calibration: operating-point sensitivity / FPR on a
-        # held-out evaluation, used to invert the biased threshold-count
-        # estimate (p_hat = sens*p + fpr*(1-p)  =>  p = (p_hat - fpr)/(sens - fpr))
         self.quantification: Optional[Dict[str, float]] = None
-        # biomarker cross-check threshold: frozen from the training corpus
-        # (p95 of negative-cell OCT4/NANOG/SOX2 scores) so "biomarker-positive"
-        # is anchored to the training background, not the upload's own tail
         self.bio_threshold: Optional[float] = None
         self.train_info: Dict[str, Any] = {}
         self._fitted = False
@@ -184,9 +202,7 @@ class ResipscEnsemble:
         mu: Optional[np.ndarray] = None,
         sd: Optional[np.ndarray] = None,
     ) -> "ResipscEnsemble":
-        """Fit on a scaled matrix. ``gene_names``/``mu``/``sd`` capture the
-        feature space so inference on new files can rebuild identical columns
-        (align to gene list, z-scale with training statistics)."""
+        """Fit on a scaled matrix capturing gene names + scaling statistics."""
         X = np.asarray(X, dtype=np.float32)
         y = np.asarray(y).astype(int)
         self.gene_names = list(gene_names) if gene_names is not None else []
@@ -220,6 +236,7 @@ class ResipscEnsemble:
         self.train_info = {
             "n_train_cells": int(X.shape[0]),
             "n_features": int(X.shape[1]),
+            "architecture": "ClassicalEnsemble(XGB+RF+LinearSVC) + VAE + EvidentialDirichletMLP + BioPriorGate",
             "training_seconds": {
                 "classical": round(t_classical, 2),
                 "deep": round(t_deep, 2),
@@ -228,17 +245,29 @@ class ResipscEnsemble:
         }
         self._fitted = True
         LOGGER.info(
-            "ensemble fitted on %d cells x %d features", X.shape[0], X.shape[1]
+            "ensemble v3.0 fitted on %d cells x %d features", X.shape[0], X.shape[1]
         )
         return self
 
     # --------------------------------------------------------------- predict
-    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+    def predict_evidential(self, X: np.ndarray) -> Dict[str, np.ndarray]:
+        """Predict joint PSC probabilities alongside Dirichlet uncertainties."""
         if not self._fitted:
             raise RuntimeError("ResipscEnsemble not fitted")
         X = np.asarray(X, dtype=np.float32)
-        p1 = self.classical.predict_proba(X)[:, 1] * self.config.classical_weight
-        p1 = p1 + self.deep.predict_proba(X)[:, 1] * self.config.deep_weight
+        p_cls = self.classical.predict_proba(X)[:, 1]
+        if hasattr(self.deep, "predict_evidential"):
+            ev = self.deep.predict_evidential(X)
+        else:
+            p_dp = self.deep.predict_proba(X)[:, 1]
+            ev = {
+                "prob": p_dp,
+                "alphas": np.stack([2.0 * (1.0 - p_dp) + 1.0, 2.0 * p_dp + 1.0], axis=1),
+                "aleatoric": p_dp * (1.0 - p_dp),
+                "epistemic": np.full(len(p_dp), 0.25, dtype=np.float32),
+            }
+
+        p1 = p_cls * self.config.classical_weight + ev["prob"] * self.config.deep_weight
         used = self.config.classical_weight + self.config.deep_weight
         if self.transformer is not None and used < 1.0:
             w = 1.0 - used
@@ -246,11 +275,29 @@ class ResipscEnsemble:
             used += w
         if used > 0:
             p1 = p1 / used
-        p1 = np.clip(p1, 0.0, 1.0)
-        return np.stack([1 - p1, p1], axis=1)
+        p1 = np.clip(p1, 0.0, 1.0).astype(np.float32)
+        return {
+            "prob": p1,
+            "alphas": ev["alphas"],
+            "aleatoric": np.asarray(ev["aleatoric"], dtype=np.float32),
+            "epistemic": np.asarray(ev["epistemic"], dtype=np.float32),
+        }
+
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        ev = self.predict_evidential(X)
+        p1 = ev["prob"]
+        return np.stack([1.0 - p1, p1], axis=1)
 
     def predict(self, X: np.ndarray) -> np.ndarray:
-        return (self.predict_proba(X)[:, 1] >= self.config.decision_threshold).astype(int)
+        thr = self.effective_threshold()
+        return (self.predict_proba(X)[:, 1] >= thr).astype(int)
+
+    def effective_threshold(self) -> float:
+        """Return EVT GPD cutoff if fitted & enabled, else configured decision threshold."""
+        evt = getattr(self, "evt_calibrator", None)
+        if getattr(self.config, "use_evt", True) and evt is not None and getattr(evt, "_fitted", False):
+            return float(evt.cutoff_prob)
+        return float(getattr(self.config, "decision_threshold", 0.5))
 
     def roc_auc(self, X: np.ndarray, y: np.ndarray) -> float:
         p = self.predict_proba(X)[:, 1]
@@ -265,8 +312,7 @@ class ResipscEnsemble:
 
     # ------------------------------------------------------------ featurize
     def featurize(self, a) -> Tuple[np.ndarray, Any]:
-        """Normalise -> align to the model's gene list -> scale with
-        training statistics. Returns (scaled matrix, normalised AnnData)."""
+        """Normalise -> align to model's gene list -> scale with training stats."""
         from resipsc.data.preprocessing import align_to_genes, normalize_anndata, scale_with
 
         a_norm = normalize_anndata(a)
@@ -276,71 +322,205 @@ class ResipscEnsemble:
         Xs = scale_with(X, self.train_mu, self.train_sd)
         return Xs, a_norm
 
-    # ------------------------------------------------------------ qc_report
-    def qc_report(self, a, batch_id: str = "BATCH-000") -> Dict[str, Any]:
-        """Core QC fields (subset of the full report; PART 4 'CORE FIELDS')."""
-        X, a_norm = self.featurize(a)
-        if X.shape[0] == 0:
-            raise ValueError("no cells left after preprocessing")
-        p = self.predict_proba(X)[:, 1]
-        thr = self.config.decision_threshold
-        above = p >= thr
+    # --------------------------------------------------- chunk scoring (streaming)
+    def score_chunk(self, a_chunk, max_pca_sample: int = 80) -> Dict[str, Any]:
+        """Score a single AnnData chunk (e.g. <= 2,000 cells) with minimal RAM."""
+        X, a_norm = self.featurize(a_chunk)
         n = int(X.shape[0])
-        genes = list(self.gene_names)
-        cell_ids = list(a_norm.obs_names)
+        if n == 0:
+            return {"n_cells": 0}
 
-        # --- quantification-calibrated fraction estimate -----------------------
+        ev = self.predict_evidential(X)
+        p_raw = ev["prob"]
+        aleatoric = ev["aleatoric"]
+        epistemic = ev["epistemic"]
+
+        gate = getattr(self, "bio_gate", None)
+        if getattr(self.config, "use_bio_gate", True) and gate is not None:
+            try:
+                gres = gate.evaluate_matrix(a_norm.X, a_norm.var_names, p_raw)
+                p = np.asarray(gres["gated_probs"], dtype=np.float32)
+                inhib_scores = np.asarray(gres["inhib_scores"], dtype=np.float32)
+                gate_reasons = list(gres["gate_reasons"])
+                n_gated = int(gres["n_suppressed"])
+                blocker_counts = dict(gres["blocker_counts"])
+            except Exception as exc:  # noqa: BLE001
+                LOGGER.warning("BiologicalPriorGate failed (%s); using raw probs", exc)
+                p = p_raw
+                inhib_scores = np.zeros(n, dtype=np.float32)
+                gate_reasons = [""] * n
+                n_gated = 0
+                blocker_counts = {}
+        else:
+            p = p_raw
+            inhib_scores = np.zeros(n, dtype=np.float32)
+            gate_reasons = [""] * n
+            n_gated = 0
+            blocker_counts = {}
+
+        evt = getattr(self, "evt_calibrator", None)
+        if evt is not None and getattr(evt, "_fitted", False):
+            evt_pvals = evt.tail_pvalues(p)
+        else:
+            evt_pvals = (1.0 - p).astype(np.float32)
+
+        thr = self.effective_threshold()
+        above = p >= thr
+        lineages = assign_lineage(a_norm, above)
+        bio = pluripotency_score(a_norm).astype(np.float32)
+        scores = lineage_marker_scores(a_norm)
+        site_risk = self._teratoma_risk_scores(p, lineages, scores).astype(np.float32)
+
+        # Extract only heatmap genes (never .todense() on 30k+ genes)
+        M_heat, hgenes = _gene_matrix(a_norm, HEATMAP_PANEL)
+        if M_heat.shape[1] == 0:
+            fallback_g = [str(g) for g in list(a_norm.var_names)[:8]]
+            M_heat, hgenes = _gene_matrix(a_norm, fallback_g)
+
+        # Compact reservoir sample from chunk for downstream PCA scatter (max 500 total)
+        step = max(1, n // max(1, max_pca_sample))
+        sub_idx = np.arange(0, n, step)[:max_pca_sample]
+
+        cell_ids = [str(c) for c in a_norm.obs_names]
+        return {
+            "n_cells": n,
+            "n_vars_norm": int(a_norm.n_vars),
+            "cell_ids": cell_ids,
+            "p": p,
+            "p_raw": p_raw,
+            "aleatoric": aleatoric,
+            "epistemic": epistemic,
+            "inhib_scores": inhib_scores,
+            "gate_reasons": gate_reasons,
+            "n_gated": n_gated,
+            "blocker_counts": blocker_counts,
+            "evt_pvals": evt_pvals,
+            "above": above,
+            "lineages": lineages,
+            "bio": bio,
+            "site_risk": site_risk,
+            "heat_genes": hgenes,
+            "heat_M": M_heat,
+            "pca_X": X[sub_idx],
+            "pca_p": p[sub_idx],
+            "pca_bio": bio[sub_idx],
+            "pca_cid": [cell_ids[i] for i in sub_idx],
+        }
+
+    # ----------------------------------------- aggregate streaming chunks -> dict
+    def aggregate_streaming_chunks(
+        self,
+        chunk_outputs: List[Dict[str, Any]],
+        batch_id: str = "BATCH-000",
+        input_file: str = "upload.h5ad",
+        prev_batches: Optional[List[Dict[str, Any]]] = None,
+        kl_divergence: float = 0.0,
+        calibration_status: str = "STABLE",
+    ) -> Tuple[Dict[str, Any], np.ndarray]:
+        """Combine scored chunks into the complete elevated QC report + p vector."""
+        valid = [c for c in chunk_outputs if c.get("n_cells", 0) > 0]
+        if not valid:
+            raise ValueError("no cells left after preprocessing")
+
+        n = int(sum(c["n_cells"] for c in valid))
+        n_vars_norm = max(c["n_vars_norm"] for c in valid)
+        p = np.concatenate([c["p"] for c in valid]).astype(np.float32)
+        aleatoric = np.concatenate([c["aleatoric"] for c in valid]).astype(np.float32)
+        epistemic = np.concatenate([c["epistemic"] for c in valid]).astype(np.float32)
+        inhib_scores = np.concatenate([c["inhib_scores"] for c in valid]).astype(np.float32)
+        evt_pvals = np.concatenate([c["evt_pvals"] for c in valid]).astype(np.float32)
+        above = np.concatenate([c["above"] for c in valid]).astype(bool)
+        lineages = np.concatenate([c["lineages"] for c in valid])
+        bio = np.concatenate([c["bio"] for c in valid]).astype(np.float32)
+        site_risk = np.concatenate([c["site_risk"] for c in valid]).astype(np.float32)
+
+        cell_ids: List[str] = []
+        gate_reasons: List[str] = []
+        blocker_counts: Dict[str, int] = {}
+        n_gated = 0
+        for c in valid:
+            cell_ids.extend(c["cell_ids"])
+            gate_reasons.extend(c["gate_reasons"])
+            n_gated += int(c.get("n_gated", 0))
+            for gk, gv in (c.get("blocker_counts") or {}).items():
+                blocker_counts[gk] = blocker_counts.get(gk, 0) + int(gv)
+
+        thr = self.effective_threshold()
         raw_frac = float(above.mean()) if n else 0.0
         q = self.quantification or {"sens": 1.0, "fpr": 0.0}
         denom = q.get("sens", 1.0) - q.get("fpr", 0.0)
-        if denom > 0.05:  # only apply when the calibration is meaningful
+        if denom > 0.05:
             frac = float(np.clip((raw_frac - q.get("fpr", 0.0)) / denom, 0.0, 1.0))
         else:
             frac = raw_frac
         est_count = int(round(frac * n))
 
-        psc_mask = above
-        lineages = assign_lineage(a_norm, psc_mask)
         lineage_breakdown: Dict[str, int] = {}
         for lab in lineages:
-            lineage_breakdown[str(lab)] = lineage_breakdown.get(str(lab), 0) + 1
+            k_l = str(lab)
+            lineage_breakdown[k_l] = lineage_breakdown.get(k_l, 0) + 1
+        dominant_lineage = (
+            max(lineage_breakdown.items(), key=lambda kv: kv[1])[0]
+            if lineage_breakdown
+            else "mesoderm"
+        )
 
-        scores = lineage_marker_scores(a_norm)
-        site_risk = self._teratoma_risk_scores(p, lineages, scores)
+        # --- Evidential uncertainty summary ---
+        ep_crit = float(getattr(self.config, "adaptive_epistemic_crit", 0.45))
+        unc_mask = epistemic > ep_crit
+        n_unc = int(unc_mask.sum())
+        uncertain_pct = 100.0 * n_unc / max(1, n)
+        mean_epistemic = float(np.mean(epistemic)) if n else 0.0
+        mean_aleatoric = float(np.mean(aleatoric)) if n else 0.0
 
-        frac_pct = 100.0 * frac
-        if frac_pct <= self.config.release_max_pct:
-            decision, reason = "RELEASE", (
-                f"Estimated residual PSC fraction {frac_pct:.4f}% is at or below the "
-                f"FDA-aligned release threshold of {self.config.release_max_pct}%."
+        # --- Adaptive Threshold Classification (V3.0) ---
+        adap_cls = getattr(self, "adaptive_classifier", None) or AdaptiveDispositionClassifier(
+            release_base_pct=self.config.release_max_pct,
+            quarantine_base_pct=self.config.hold_min_pct,
+            min_release_cells=getattr(self.config, "adaptive_min_cells", 1500),
+        )
+        if getattr(self.config, "use_adaptive_threshold", True):
+            adap = adap_cls.classify(
+                n_cells=n,
+                n_detected=int(above.sum()),
+                estimated_fraction=frac,
+                mean_epistemic=mean_epistemic,
+                uncertain_pct=uncertain_pct,
+                kl_divergence=kl_divergence,
+                calibration_status=calibration_status,
+                dominant_lineage=dominant_lineage,
             )
-        elif frac_pct > self.config.hold_min_pct:
-            decision, reason = "QUARANTINE", (
-                f"Estimated residual PSC fraction {frac_pct:.4f}% exceeds the "
-                f"quarantine threshold of {self.config.hold_min_pct}% — batch fails "
-                "release testing; investigate and consider re-processing."
-            )
+            decision = adap["decision"]
+            reason = adap["decision_reason"]
         else:
-            decision, reason = "HOLD", (
-                f"Estimated residual PSC fraction {frac_pct:.4f}% falls between the "
-                f"release ({self.config.release_max_pct}%) and quarantine "
-                f"({self.config.hold_min_pct}%) thresholds — QA review required with "
-                "orthogonal biomarker confirmation before disposition."
-            )
+            frac_pct = 100.0 * frac
+            if frac_pct <= self.config.release_max_pct:
+                decision, reason = "RELEASE", f"Estimated residual PSC fraction {frac_pct:.4f}% <= {self.config.release_max_pct}%."
+            elif frac_pct > self.config.hold_min_pct:
+                decision, reason = "QUARANTINE", f"Estimated residual PSC fraction {frac_pct:.4f}% > {self.config.hold_min_pct}%."
+            else:
+                decision, reason = "HOLD", f"Estimated residual PSC fraction {frac_pct:.4f}% in review band."
+            adap = None
 
+        # Top 50 cells ranked by highest risk (PSC prob + high epistemic outliers)
+        rank_order = np.argsort(-(p + 0.25 * epistemic))
+        top50 = rank_order[:50]
         per_cell = [
             {
-                "cell_id": str(cid),
+                "cell_id": str(cell_ids[i]),
                 "psc_probability": _f(p[i]),
-                "pluripotency_score": _f(ps),
+                "pluripotency_score": _f(bio[i]),
+                "epistemic_uncertainty": _f(epistemic[i]),
+                "aleatoric_uncertainty": _f(aleatoric[i]),
+                "inhibitory_gate_score": _f(inhib_scores[i]),
+                "gate_reason": gate_reasons[i] if i < len(gate_reasons) else "",
+                "evt_tail_pvalue": _f(evt_pvals[i]),
                 "teratoma_lineage": str(lineages[i]),
             }
-            for i, (cid, ps) in enumerate(
-                zip(cell_ids[:50], pluripotency_score(a_norm)[:50])
-            )
+            for i in top50
         ]
 
-        return {
+        core: Dict[str, Any] = {
             "batch_id": batch_id,
             "decision": decision,
             "decision_reason": reason,
@@ -355,18 +535,627 @@ class ResipscEnsemble:
             "mean_teratoma_risk_score": _f(float(np.mean(site_risk))) if n else 0.0,
             "max_teratoma_risk_score": _f(float(np.max(site_risk))) if n else 0.0,
             "thresholds": {
-                "decision_threshold": self.config.decision_threshold,
+                "decision_threshold": thr,
                 "release_max_pct": self.config.release_max_pct,
                 "hold_min_pct": self.config.hold_min_pct,
+                "adaptive_release_eff_pct": adap["adaptive_thresholds"]["release_eff_pct"] if adap else self.config.release_max_pct,
+                "adaptive_quarantine_eff_pct": adap["adaptive_thresholds"]["quarantine_eff_pct"] if adap else self.config.hold_min_pct,
             },
             "per_cell_summary": per_cell,
-            "_probabilities": p,  # internal, stripped before serialisation
-            "_lineages": lineages,
-            "_genes": genes,
-            "_cell_ids": cell_ids,
-            "_X": X,
-            "_a_norm": a_norm,
         }
+
+        # --- biomarker cross-check ----------------------------------------
+        if self.bio_threshold is not None and np.isfinite(self.bio_threshold):
+            bio_thr = float(self.bio_threshold)
+        else:
+            bio_thr = float(np.percentile(bio, 95))
+        bio_pos = bio >= bio_thr
+        model_pos = above
+        agree = float(np.mean(bio_pos == model_pos)) if n else 1.0
+        disagreement = 1.0 - agree
+        n_model_only = int((model_pos & ~bio_pos).sum())
+        n_bio_only = int((~model_pos & bio_pos).sum())
+        if n_model_only > max(5, 0.02 * n) and float(np.mean(bio)) < 0.6:
+            cross_warn = "batch-effect false positive likely — confirm with orthogonal markers"
+        elif n_bio_only > max(5, 0.02 * n):
+            cross_warn = "biomarker-positive cells missed by model — review borderline probabilities"
+        else:
+            cross_warn = "consistent"
+
+        # --- statistical confidence -----------------------------------------
+        qcal = self.quantification or {"sens": 1.0, "fpr": 0.0}
+        qdenom = qcal.get("sens", 1.0) - qcal.get("fpr", 0.0)
+
+        def _qcorrect(x: np.ndarray) -> np.ndarray:
+            if qdenom > 0.05:
+                return np.clip((x - qcal.get("fpr", 0.0)) / qdenom, 0.0, 1.0)
+            return x
+
+        rng = np.random.default_rng(42)
+        n_boot = 1000
+        boot_fracs = np.empty(n_boot)
+        for b in range(n_boot):
+            idx = rng.integers(0, n, size=max(2, int(0.8 * n)))
+            boot_fracs[b] = float(_qcorrect(above[idx].mean()))
+        from scipy import stats as sps
+
+        p0 = self.config.release_max_pct / 100.0
+        expected_under_null = n * p0
+        p_value = float(sps.binom.sf(max(0, int(above.sum()) - 1), n, max(p0, 1e-9)))
+        if n >= 30:
+            z_a = 1.959964
+            eff = abs(frac - p0) / max(1e-9, np.sqrt(max(p0 * (1 - p0), 1e-12)) / np.sqrt(n))
+            post_power = float(sps.norm.cdf(eff - z_a))
+        else:
+            post_power = 0.5
+            eff = 0.0
+
+        # --- probability distribution ----------------------------------------
+        bins = []
+        edges = np.linspace(0, 1, 21)
+        hist, _ = np.histogram(p, bins=edges)
+        for i in range(20):
+            bins.append(
+                {
+                    "label": f"{edges[i]:.2f}-{edges[i+1]:.2f}",
+                    "count": int(hist[i]),
+                    "fraction": float(hist[i]) / max(1, n),
+                }
+            )
+
+        # --- calibration metrics ---------------------------------------------
+        brier = float(np.mean((p - bio_pos.astype(float)) ** 2)) if n else None
+        ece = 0.0
+        for lo in np.linspace(0, 0.9, 10):
+            m = (p >= lo) & (p < lo + 0.1)
+            if m.sum() > 0:
+                ece += float(m.sum()) / n * abs(p[m].mean() - bio_pos[m].mean())
+        brier_interp = (
+            "excellent (Brier < 0.05: probabilities closely track biomarker evidence)"
+            if (brier or 1) < 0.05
+            else "acceptable (0.05 <= Brier < 0.15): mild probability distortion"
+            if (brier or 1) < 0.15
+            else "poor (Brier >= 0.15): recalibrate before use"
+        )
+        ece_interp = (
+            "well calibrated (ECE < 0.05)"
+            if ece < 0.05
+            else "moderate calibration drift (0.05-0.15)"
+            if ece < 0.15
+            else "poor calibration (ECE >= 0.15)"
+        )
+
+        # --- executive summary + risk tier ------------------------------------
+        frac_pct = 100.0 * frac
+        if frac_pct <= 0.001:
+            tier = "T1"
+            tier_label = "Negligible burden (≤ 0.001% point estimate)"
+            fda_r = "Observed point estimate at or below FDA 21 CFR 1271 0.001% anchor (subject to Clopper-Pearson UCL and OOD gating)."
+        elif frac_pct <= 0.1:
+            tier = "T2"
+            tier_label = "Low burden (0.001-0.1% residual PSC)"
+            fda_r = "Above the conservative FDA release threshold; QP judgement with orthogonal confirmation."
+        elif frac_pct <= 1.0:
+            tier = "T3"
+            tier_label = "Moderate burden (0.1-1% residual PSC)"
+            fda_r = "Exceeds release threshold; QA review required (HOLD / adaptive QUARANTINE check)."
+        else:
+            tier = "T4"
+            tier_label = "High burden (> 1% residual PSC)"
+            fda_r = "Fails release testing under 21 CFR 1271; quarantine and investigate."
+        ema_r = (
+            "EMEA/CHMP/410869/2006: QP release defensible when adaptive release criteria are met with orthogonal confirmation."
+            if decision == "RELEASE"
+            else "EMEA/CHMP/410869/2006: purity criterion not met without justification; QP consultation required."
+        )
+        headline = {
+            "RELEASE": f"Adaptive release cleared — {tier} ({n:,} cells analysed)",
+            "HOLD": f"QA review required ({adap['rule_triggered'] if adap else 'HOLD'}) — {tier}",
+            "QUARANTINE": f"Residual PSC burden fails adaptive release criteria — {tier} disposition",
+        }[decision]
+        exec_summary = {
+            "headline": headline,
+            "detail": (
+                f"resipsc v3.0 analysed {n:,} cells from batch {batch_id}. "
+                f"{est_count} cells exceeded the calibrated PSC threshold "
+                f"(estimated {frac_pct:.4f}%, 95% UCL {adap['statistics']['pct_ucl95'] if adap else frac_pct:.4f}%). "
+                f"Mean epistemic OOD uncertainty: {mean_epistemic:.3f} ({uncertain_pct:.2f}% flagged OOD); "
+                f"BiologicalPriorGate inhibited {n_gated} mature-lineage candidates; "
+                f"dominant lineage: {dominant_lineage}."
+            ),
+            "caveat": (
+                "This is a computational inference from scRNA-seq data. It does not replace "
+                "orthogonal wet-lab release assays (HEC, ddPCR, flow cytometry) and has not "
+                "been cleared by FDA or EMA."
+            ),
+            "one_line_verdict": f"{decision} — {tier_label}",
+        }
+
+        # --- methodology ------------------------------------------------------
+        methodology = {
+            "model_versions": {
+                "resipsc": SOFTWARE_VERSION,
+                "scikit-learn": _pkg_version("scikit-learn"),
+                "numpy": np.__version__,
+                "anndata": _pkg_version("anndata"),
+                "pandas": pd.__version__,
+                "scipy": _pkg_version("scipy"),
+                "xgboost": _pkg_version("xgboost"),
+                "torch": _pkg_version("torch"),
+                "zarr": _pkg_version("zarr"),
+            },
+            "pipeline": [
+                "1. Chunked CSR/HDF5/Zarr streaming ingestion (2,000-cell batches, up to 100k+ cells)",
+                "2. Cell QC (>= 10 genes) & gene QC (>= 3 cells; 60-gene master panel protected)",
+                "3. Pre-log inversion & CP10k library-size normalisation + log1p",
+                "4. %d-gene HVG + 60-gene master pluripotency/blocker alignment & z-scaling" % self.config.n_hvg,
+                "5. CPU PyTorch VAE 32-dim latent encoding (LayerNorm + SiLU)",
+                "6. Hybrid scoring: Classical (XGB+RF+LinearSVC 0.6) + Evidential Dirichlet MLP (0.4)",
+                "7. Bi-Directional Biological Prior Gate (mature-lineage inhibition vs pluripotency regulon)",
+                "8. EVT Generalized Pareto (GPD) Peak-Over-Threshold calibration",
+                "9. Adaptive Clopper-Pearson + Epistemic OOD + Site Prior disposition (RELEASE/HOLD/QUARANTINE)",
+                "10. Teratoma 22-site mapping & 21 CFR Part 11 SHA-256 audit + e-signature",
+            ],
+            "input_dimensions": {"cells": n, "genes": int(n_vars_norm)},
+            "decision_threshold": thr,
+            "random_seed": self.config.random_state,
+        }
+
+        # --- recommendations ----------------------------------------------------
+        recs = []
+        if decision == "QUARANTINE":
+            recs.append(
+                {"priority": 1, "category": "Batch disposition", "action": "Quarantine batch and initiate investigation per SOP-QA-014",
+                 "rationale": f"Residual PSC {frac_pct:.3f}% exceeds adaptive quarantine boundary ({core['thresholds']['adaptive_quarantine_eff_pct']}%).",
+                 "owner": "QA officer", "effort": "immediate"}
+            )
+        if decision == "HOLD":
+            recs.append(
+                {"priority": 1, "category": "Batch disposition", "action": "QA review with orthogonal confirmation (ddPCR LIN28A/ESRG or deeper scRNA-seq)",
+                 "rationale": reason[:180],
+                 "owner": "QA officer", "effort": "1-2 days"}
+            )
+        if uncertain_pct > 2.0:
+            recs.append(
+                {"priority": 2, "category": "Out-of-distribution cells", "action": "Inspect high-epistemic-uncertainty cells (unseen biology / stress state)",
+                 "rationale": f"{n_unc} cells ({uncertain_pct:.2f}%) exceeded epistemic threshold {ep_crit:.2f}.",
+                 "owner": "Bioinformatics", "effort": "2-4 hours"}
+            )
+        if agree < 0.9:
+            recs.append(
+                {"priority": 2, "category": "Data quality", "action": "Review biomarker cross-check discrepancies at single-cell level",
+                 "rationale": f"Model/biomarker agreement was {agree*100:.1f}% (< 90%).",
+                 "owner": "Bioinformatics", "effort": "2-4 hours"}
+            )
+        if n < getattr(self.config, "adaptive_min_cells", 1500):
+            recs.append(
+                {"priority": 2, "category": "Sampling power", "action": f"Sequence >= {getattr(self.config, 'adaptive_min_cells', 1500)} cells to achieve statistical release power",
+                 "rationale": f"Only {n} cells analysed — Clopper-Pearson 95% UCL is {adap['statistics']['pct_ucl95'] if adap else 0:.3f}%.",
+                 "owner": "Process development", "effort": "next run"}
+            )
+        recs.append(
+            {"priority": 3, "category": "Regulatory", "action": "Complete 21 CFR Part 11 QA/Operator electronic signature and archive report",
+             "rationale": "Electronic records require Part 11 e-signature sign-off and >= 5 year retention.",
+             "owner": "QA", "effort": "routine"}
+        )
+        recs.sort(key=lambda r: r["priority"])
+
+        # --- citation block -------------------------------------------------------
+        citation_block = {
+            "bibtex": (
+                "@software{resipsc2026,\n"
+                "  title  = {resipsc v3.0.0: evidential & biologically gated residual PSC detection for cell therapy QC},\n"
+                "  year   = {2026},\n"
+                "  note   = {VAE + Evidential Dirichlet + EVT + Adaptive Disposition on real scRNA-seq cohorts},\n"
+                "}"
+            ),
+            "citation_text": (
+                "resipsc v3.0.0 (2026). Biologically gated, evidential residual pluripotent stem cell "
+                "detection for cell therapy quality control via streaming single-cell RNA-seq."
+            ),
+            "doi_placeholder": "10.5281/zenodo.XXXXXXX (to be assigned on release)",
+            "license": "MIT (code); CC-BY-4.0 (data and figures)",
+            "software_heritage_id": "pending archival on first public release",
+        }
+
+        # --- regulatory context ---------------------------------------------------
+        regulatory_context = {
+            "disposition_code": decision,
+            "fda": REGULATORY_CONTEXT_STATIC["fda"],
+            "ema": REGULATORY_CONTEXT_STATIC["ema"],
+            "ich": REGULATORY_CONTEXT_STATIC["ich"],
+            "observed_psc_fraction_pct": _f(frac_pct),
+            "audit_trail": "db/audit.db — append-only SHA-256 hash-chained event log (21 CFR Part 11)",
+        }
+
+        # --- report metadata ------------------------------------------------------
+        now = datetime.now(timezone.utc)
+        report_id = hashlib.sha256(
+            f"{batch_id}|{now.isoformat()}|{input_file}|{n}".encode()
+        ).hexdigest()
+        try:
+            with open(input_file, "rb") as fh_in:
+                input_hash = hashlib.sha256(fh_in.read(1 << 20)).hexdigest()[:16]
+        except Exception:  # noqa: BLE001
+            input_hash = "unavailable"
+        report_metadata = {
+            "report_id": report_id,
+            "generated_at_utc": now.strftime("%Y-%m-%d %H:%M:%S UTC"),
+            "batch_id": batch_id,
+            "software_version": SOFTWARE_VERSION,
+            "report_version": "3.0",
+            "input_file_format": str(input_file).rsplit(".", 1)[-1].lower() if "." in str(input_file) else "unknown",
+            "input_cells": n,
+            "input_genes": int(n_vars_norm),
+            "input_hash_short": input_hash,
+            "signature_line": "Electronic signature: pending QA/Operator sign-off (21 CFR Part 11)",
+            "electronic_signatures": [],
+            "intended_use": "Research Use Only — NOT FDA-cleared",
+        }
+
+        # --- threshold sensitivity --------------------------------------------
+        t03 = int((p >= 0.3).sum())
+        t05 = int((p >= 0.5).sum())
+        t07 = int((p >= 0.7).sum())
+        agree_all = (t03 == t05 == t07)
+        stability = (
+            "ROBUST — detection count is stable across thresholds 0.3/0.5/0.7"
+            if agree_all
+            else f"SENSITIVE — counts vary ({t03}/{t05}/{t07}); inspect borderline cells in [0.3, 0.7]"
+        )
+        threshold_sensitivity = {
+            "thresholds": {
+                "0.3": {"n_above": t03, "fraction_pct": _f(100.0 * t03 / max(1, n))},
+                "0.5": {"n_above": t05, "fraction_pct": _f(100.0 * t05 / max(1, n))},
+                "0.7": {"n_above": t07, "fraction_pct": _f(100.0 * t07 / max(1, n))},
+            },
+            "all_thresholds_agree": bool(agree_all),
+            "decision_stability": stability,
+        }
+
+        # --- per-cell classification ------------------------------------------
+        both = int((model_pos & bio_pos).sum())
+        m_only = int((model_pos & ~bio_pos).sum())
+        b_only = int((~model_pos & bio_pos).sum())
+        amb = int(((p >= 0.35) & (p < 0.65) & ~bio_pos).sum())
+        neg = int((~model_pos & ~bio_pos & (p < 0.35)).sum())
+        total_cls = both + m_only + b_only + amb + neg
+        per_cell_classification = {
+            "counts": {
+                "high_confidence_psc": both,
+                "model_only_psc": m_only,
+                "biomarker_only_psc": b_only,
+                "ambiguous": amb,
+                "high_confidence_negative": neg,
+                "out_of_distribution": n_unc,
+                "bio_gate_inhibited": n_gated,
+            },
+            "fractions": {
+                "high_confidence_psc": _f(both / max(1, total_cls)),
+                "model_only_psc": _f(m_only / max(1, total_cls)),
+                "biomarker_only_psc": _f(b_only / max(1, total_cls)),
+                "ambiguous": _f(amb / max(1, total_cls)),
+                "high_confidence_negative": _f(neg / max(1, total_cls)),
+                "out_of_distribution": _f(n_unc / max(1, n)),
+                "bio_gate_inhibited": _f(n_gated / max(1, n)),
+            },
+            "total": int(total_cls),
+            "interpretation": {
+                "high_confidence_psc": "PSC called by both the ensemble and pluripotency biomarker panel — confirmed residual PSCs.",
+                "model_only_psc": "PSC called by model without strong core marker support — verify for batch effects or early priming.",
+                "biomarker_only_psc": "Biomarker-positive without model call — inspect lineage context or partial reprogramming.",
+                "ambiguous": "Borderline probabilities (0.35-0.65) without biomarker support.",
+                "high_confidence_negative": "Concordant differentiated negative — mature lineage with quiet pluripotency.",
+            },
+        }
+
+        # --- disease site probabilities ----------------------------------------
+        cn = self._build_clinical_notification(core, p, lineages)
+        sites = cn["teratoma_risk_sites"]
+        disease_site_probabilities = {
+            "sites": sites,
+            "total_sites_evaluated": sum(len(v) for v in SITE_MAP.values()),
+            "high_risk_sites": sum(1 for s in sites if s["risk_level"] == "HIGH"),
+            "moderate_risk_sites": sum(1 for s in sites if s["risk_level"] == "MODERATE"),
+            "low_risk_sites": sum(1 for s in sites if s["risk_level"] == "LOW"),
+            "negligible_risk_sites": sum(1 for s in sites if s["risk_level"] == "NEGLIGIBLE"),
+            "formula": "absolute_risk = mean(model probability of lineage cells) x literature site prior",
+            "priors_source": LITERATURE_CITATIONS,
+        }
+
+        # --- QC flags ---------------------------------------------------------
+        qc_flags: List[Dict[str, Any]] = []
+        if n < 200:
+            qc_flags.append({"severity": "critical", "category": "sample_size",
+                             "message": f"Only {n} cells — fraction estimate has wide confidence interval",
+                             "action": "Sequence >= 1,500 cells for adaptive release confidence"})
+        elif n < getattr(self.config, "adaptive_min_cells", 1500):
+            qc_flags.append({"severity": "warning", "category": "sample_size",
+                             "message": f"Under-powered sample size ({n} < {getattr(self.config, 'adaptive_min_cells', 1500)} cells; 95% UCL={adap['statistics']['pct_ucl95'] if adap else 0:.3f}%)",
+                             "action": "Stream >= 2,000+ cells or verify with orthogonal ddPCR"})
+        if uncertain_pct > getattr(self.config, "adaptive_unc_max_pct", 2.0):
+            qc_flags.append({"severity": "warning", "category": "epistemic_ood",
+                             "message": f"{n_unc} cells ({uncertain_pct:.2f}%) exhibit high Dirichlet epistemic uncertainty (> {ep_crit:.2f})",
+                             "action": "Inspect flagged cells in per-cell summary for novel biology / stress artifacts"})
+        if n_gated > 0:
+            top_b = ", ".join(f"{k}({v})" for k, v in sorted(blocker_counts.items(), key=lambda kv: -kv[1])[:4])
+            qc_flags.append({"severity": "info", "category": "biological_gate",
+                             "message": f"BiologicalPriorGate inhibited {n_gated} cells with dominant mature lineage markers ({top_b})",
+                             "action": "False-positive mature cells damped automatically before disposition"})
+        if n_model_only > max(5, 0.02 * n):
+            qc_flags.append({"severity": "warning", "category": "batch_effect",
+                             "message": f"{n_model_only} model-only PSC calls suggest batch-effect contribution",
+                             "action": "Review Harmony/batch alignment and epistemic scores"})
+        if core["psc_probability_max"] is not None and core["psc_probability_max"] > 0.98:
+            qc_flags.append({"severity": "info", "category": "outlier",
+                             "message": "At least one cell has near-certain PSC probability (>0.98)",
+                             "action": "Inspect top-scoring cells in the per-cell table"})
+        if not qc_flags:
+            qc_flags.append({"severity": "info", "category": "streaming_qc",
+                             "message": f"All {n:,} cells scored within expected calibration and power bounds",
+                             "action": "Proceed with QA sign-off"})
+        sev_rank = {"critical": 0, "warning": 1, "info": 2}
+        qc_flags.sort(key=lambda f: sev_rank.get(f["severity"], 3))
+
+        # --- disclaimer (honest real-corpus statement + RUO legal guard) ---
+        disclaimer = {
+            "primary": (
+                "Research Use Only — NOT FDA-cleared. This report is a computational "
+                "inference from single-cell RNA-seq data and does not constitute an "
+                "approved clinical release test."
+            ),
+            "limitations": [
+                "Trained on the multi-center real human scRNA-seq Drive corpus across 86+ studies (real hESC/hiPSC positive controls and multi-organ human adult tissues); prospective clinical manufacturing lot validation is ongoing.",
+                "Statistical release sensitivity at <= 0.001% depends on total cell count (n); batches below 1,500 cells carry wide Clopper-Pearson confidence intervals and route to adaptive HOLD.",
+                "Lineage assignment and teratoma site priors are literature-derived estimates, not patient-level clinical predictions.",
+                "Bi-directional biological gating and Dirichlet epistemic uncertainty mitigate ambient-RNA false positives and flag unseen cell phenotypes for manual inspection.",
+                "Wet-lab orthogonal validation (HEC, ddPCR, lncRNA flow) remains mandatory before clinical product administration.",
+            ],
+            "wet_lab_confirmation": (
+                "Confirm any non-RELEASE disposition with an orthogonal assay: ddPCR for "
+                "LIN28A/ESRG, immunostaining for OCT4/TRA-1-60, or the histological "
+                "embryoid-body assay, per EMEA/CHMP/410869/2006."
+            ),
+            "decision_authority": (
+                "The disposition code is a computational recommendation. Final release authority "
+                "rests with the Qualified Person under EMA rules or the QA officer under FDA rules."
+            ),
+            "audit_trail": "All QC events and 21 CFR Part 11 electronic signatures are recorded in db/audit.db.",
+            "citation": citation_block["citation_text"],
+            "license": "MIT (code); CC-BY-4.0 (data and figures)",
+            "version": f"resipsc {SOFTWARE_VERSION} / report v3.0",
+        }
+
+        # --- cell projection (stratified <= 500 cells across chunks) ---------
+        pca_X_all = np.vstack([c["pca_X"] for c in valid])
+        pca_p_all = np.concatenate([c["pca_p"] for c in valid])
+        pca_bio_all = np.concatenate([c["pca_bio"] for c in valid])
+        pca_cids: List[str] = []
+        for c in valid:
+            pca_cids.extend(c["pca_cid"])
+        n_proj = min(500, len(pca_p_all))
+        sel = np.sort(np.random.default_rng(0).choice(len(pca_p_all), size=n_proj, replace=False))
+        Xs_proj = pca_X_all[sel]
+        proj_method = "pca"
+        try:
+            from sklearn.decomposition import PCA as _PCA
+
+            emb = _PCA(n_components=2, random_state=0).fit_transform(Xs_proj)
+        except Exception:  # noqa: BLE001
+            emb = np.random.default_rng(0).normal(0, 1, size=(n_proj, 2))
+            proj_method = "random"
+
+        def _cls(pi: float, bio_flag: bool) -> str:
+            if pi >= 0.5 and bio_flag:
+                return "high_confidence_psc"
+            if pi >= 0.5:
+                return "model_only_psc"
+            if bio_flag:
+                return "biomarker_only_psc"
+            if pi >= 0.35:
+                return "ambiguous"
+            return "high_confidence_negative"
+
+        points = [
+            {
+                "x": _f(emb[k, 0]),
+                "y": _f(emb[k, 1]),
+                "p": _f(pca_p_all[sel[k]]),
+                "cell_id": str(pca_cids[sel[k]]),
+                "class": _cls(float(pca_p_all[sel[k]]), bool(pca_bio_all[sel[k]] >= bio_thr)),
+            }
+            for k in range(n_proj)
+        ]
+        cell_projection = {
+            "points": points,
+            "method": proj_method,
+            "n_cells_total": int(n),
+            "n_cells_projected": int(n_proj),
+            "x_range": [_f(emb[:, 0].min()), _f(emb[:, 0].max())],
+            "y_range": [_f(emb[:, 1].min()), _f(emb[:, 1].max())],
+        }
+
+        # --- gene heatmap (top 20 & bottom 20 cells across chunks, sparse-safe) ---
+        heat_genes = valid[0]["heat_genes"]
+        M_heat_all = np.vstack([c["heat_M"] for c in valid])
+        order_p = np.argsort(-p)
+        top_idx = order_p[: min(20, n)]
+        bot_idx = order_p[-min(20, n) :]
+
+        def _hrows(idx_arr):
+            return [
+                {
+                    "cell_id": str(cell_ids[i]) if i < len(cell_ids) else f"cell_{i}",
+                    "p": _f(p[i]),
+                    "values": [_f(M_heat_all[i, j]) for j in range(M_heat_all.shape[1])],
+                }
+                for i in idx_arr
+            ]
+
+        gene_heatmap = {
+            "genes": heat_genes,
+            "top_cells": _hrows(top_idx),
+            "bottom_cells": _hrows(bot_idx),
+            "color_scale": "blue(0) -> white(median) -> red(max) on log-normalised expression",
+            "description": "Expression of the 8-gene pluripotency panel in the 20 highest- and 20 lowest-scoring cells.",
+        }
+
+        # --- batch history ----------------------------------------------------
+        prev = (prev_batches or [])[-20:]
+        if len(prev) >= 2:
+            fr = [b.get("estimated_psc_fraction", 0) for b in prev]
+            trend = "increasing" if fr[-1] > fr[0] else "decreasing" if fr[-1] < fr[0] else "stable"
+        else:
+            trend = "insufficient history"
+        batch_history = {
+            "batches": [
+                {
+                    "batch_id": b.get("batch_id", "?"),
+                    "generated_at_utc": b.get("report_metadata", {}).get("generated_at_utc", b.get("generated_at_utc", "?")),
+                    "decision": b.get("decision", "?"),
+                    "n_cells": b.get("n_cells", 0),
+                    "estimated_psc_fraction": b.get("estimated_psc_fraction"),
+                    "biomarker_model_agreement": b.get("biomarker_model_agreement"),
+                }
+                for b in prev
+            ],
+            "n_previous_batches": len(prev),
+            "trend": trend,
+            "current_batch_id": batch_id,
+        }
+
+        evt_obj = getattr(self, "evt_calibrator", None)
+        evt_dict = evt_obj.to_dict() if evt_obj is not None else {"fitted": False}
+        evt_dict["mean_tail_pvalue"] = _f(float(np.mean(evt_pvals)))
+        evt_dict["min_tail_pvalue"] = _f(float(np.min(evt_pvals)))
+
+        report: Dict[str, Any] = {
+            **core,
+            "biomarker_model_agreement": _f(agree),
+            "biomarker_model_disagreement": _f(disagreement),
+            "cross_check_warning": cross_warn,
+            "clinical_notification": cn,
+            "model_credentials": self._get_model_credentials(),
+            "executive_summary": exec_summary,
+            "risk_tier": {
+                "tier": tier,
+                "label": tier_label,
+                "color": {"T1": "emerald", "T2": "teal", "T3": "amber", "T4": "rose"}[tier],
+                "fda_rationale": fda_r,
+                "ema_rationale": ema_r,
+                "numerical_threshold": {
+                    "T1": "<= 0.001%", "T2": "0.001-0.1%", "T3": "0.1-1%", "T4": "> 1%"
+                }[tier],
+            },
+            "methodology": methodology,
+            "statistical_confidence": {
+                "bootstrap_ci_95": {
+                    "lower": _f(np.percentile(boot_fracs, 2.5)),
+                    "upper": _f(np.percentile(boot_fracs, 97.5)),
+                    "mean": _f(boot_fracs.mean()),
+                    "std": _f(boot_fracs.std()),
+                    "n_iterations": n_boot,
+                },
+                "binomial_test": {
+                    "null_hypothesis": f"true PSC fraction = release threshold ({self.config.release_max_pct}%)",
+                    "alternative": "true PSC fraction exceeds release threshold",
+                    "p_value": _f(p_value),
+                    "significant_at_alpha_0_05": bool(p_value < 0.05),
+                    "observed_count": int(above.sum()),
+                    "expected_under_null": _f(expected_under_null),
+                },
+                "post_hoc_power": {
+                    "value": _f(post_power),
+                    "interpretation": (
+                        "adequate (>= 0.8) to detect the observed deviation at alpha=0.05"
+                        if post_power >= 0.8
+                        else "limited (< 0.8) — a larger cell number is needed for robust detection"
+                    ),
+                    "assumed_effect_size": _f(eff) if n >= 30 else None,
+                    "alpha": 0.05,
+                    "sample_size": int(n),
+                },
+            },
+            "probability_distribution": {
+                "bins": bins,
+                "n_cells": int(n),
+                "p50": _f(np.percentile(p, 50)),
+                "p95": _f(np.percentile(p, 95)),
+                "p99": _f(np.percentile(p, 99)),
+                "mean": _f(p.mean()),
+                "max": _f(p.max()),
+            },
+            "calibration_metrics": {
+                "brier_score_vs_biomarker": _f(brier),
+                "brier_interpretation": brier_interp,
+                "ece_surrogate_vs_biomarker": _f(ece),
+                "ece_interpretation": ece_interp,
+                "biomarker_model_agreement": _f(agree),
+            },
+            "adaptive_threshold": adap,
+            "uncertainty_summary": {
+                "evidential_active": bool(getattr(self.deep, "edl_net", None) is not None),
+                "mean_epistemic": _f(mean_epistemic),
+                "max_epistemic": _f(float(np.max(epistemic))),
+                "p95_epistemic": _f(float(np.percentile(epistemic, 95))),
+                "mean_aleatoric": _f(mean_aleatoric),
+                "uncertain_cells_count": n_unc,
+                "uncertain_cells_pct": _f(uncertain_pct),
+                "epistemic_threshold": ep_crit,
+            },
+            "biological_gate_summary": {
+                "active": bool(getattr(self.config, "use_bio_gate", True)),
+                "n_cells_inhibited": n_gated,
+                "pct_cells_inhibited": _f(100.0 * n_gated / max(1, n)),
+                "mean_inhibition_score": _f(float(np.mean(inhib_scores))),
+                "top_blockers": dict(sorted(blocker_counts.items(), key=lambda kv: -kv[1])[:10]),
+            },
+            "evt_calibration": evt_dict,
+            "recommendations": recs,
+            "citation_block": citation_block,
+            "regulatory_context": regulatory_context,
+            "report_metadata": report_metadata,
+            "threshold_sensitivity": threshold_sensitivity,
+            "per_cell_classification": per_cell_classification,
+            "disease_site_probabilities": disease_site_probabilities,
+            "qc_flags": qc_flags,
+            "disclaimer": disclaimer,
+            "cell_projection": cell_projection,
+            "gene_heatmap": gene_heatmap,
+            "batch_history": batch_history,
+            "input_file": str(input_file),
+        }
+        return report, p
+
+    # ------------------------------------------------- qc_report & qc_report_dict
+    def _run_chunked_on_anndata(self, a, batch_id: str, input_file: str, prev_batches):
+        chunk_sz = int(getattr(self.config, "stream_chunk_size", 2000))
+        chunks = []
+        n_obs = int(a.n_obs)
+        if n_obs == 0:
+            raise ValueError("no cells in input")
+        for start in range(0, n_obs, chunk_sz):
+            end = min(start + chunk_sz, n_obs)
+            chunks.append(self.score_chunk(a[start:end].copy()))
+        return self.aggregate_streaming_chunks(
+            chunks, batch_id=batch_id, input_file=input_file, prev_batches=prev_batches
+        )
+
+    def qc_report(self, a, batch_id: str = "BATCH-000") -> Dict[str, Any]:
+        """Core QC fields (runs via chunked scoring)."""
+        rep, _ = self._run_chunked_on_anndata(a, batch_id=batch_id, input_file="in_memory.h5ad", prev_batches=None)
+        return rep
+
+    def qc_report_dict(
+        self,
+        a,
+        batch_id: str = "BATCH-000",
+        input_file: str = "upload.h5ad",
+        prev_batches: Optional[List[Dict[str, Any]]] = None,
+    ) -> Dict[str, Any]:
+        """Full elevated QC report (40+ keys including Adaptive, Evidential, EVT & BioGate)."""
+        rep, _ = self._run_chunked_on_anndata(a, batch_id=batch_id, input_file=input_file, prev_batches=prev_batches)
+        return rep
 
     # --------------------------------------------------- teratoma risk scores
     def _teratoma_risk_scores(
@@ -374,15 +1163,12 @@ class ResipscEnsemble:
     ) -> np.ndarray:
         """Per-cell teratoma risk = PSC probability x lineage site max-prior."""
         max_prior = {
-            "ectoderm": max(s["prior"] for s in SITE_MAP["ectoderm"]),
-            "mesoderm": max(s["prior"] for s in SITE_MAP["mesoderm"]),
-            "endoderm": max(s["prior"] for s in SITE_MAP["endoderm"]),
-            "pluripotent": max(s["prior"] for s in SITE_MAP["pluripotent"]),
+            lin: max(s["prior"] for s in lst)
+            for lin, lst in SITE_MAP.items()
         }
-        risk = np.zeros(len(p))
+        risk = np.zeros(len(p), dtype=np.float32)
         for i, lab in enumerate(lineages):
-            key = str(lab)
-            risk[i] = p[i] * max_prior.get(key, 0.3)
+            risk[i] = p[i] * max_prior.get(str(lab), 0.3)
         return risk
 
     # ------------------------------------------------------- clinical notif
@@ -391,7 +1177,6 @@ class ResipscEnsemble:
         core: Dict[str, Any],
         p: np.ndarray,
         lineages: np.ndarray,
-        scores: Dict[str, np.ndarray],
     ) -> Dict[str, Any]:
         n = core["n_cells"]
         frac = core["estimated_psc_fraction"]
@@ -405,7 +1190,6 @@ class ResipscEnsemble:
             lineage_probability = float(n_lin) / max(1, n)
             for s in sites:
                 site_p = s["prior"]
-                # P(cells in lineage AND site) — independent site prior assumption
                 abs_risk = float(np.mean(lin_probs) * site_p) if n_lin else 0.0
                 if abs_risk >= 0.15:
                     level = "HIGH"
@@ -471,16 +1255,16 @@ class ResipscEnsemble:
         }
 
     def _get_model_credentials(self) -> Dict[str, Any]:
-        bench_file = Path(self.config.results_dir) / "multisite_summary.csv"
-        bench = "multi-site 4-fold CV (see Benchmark tab)"
+        bench_file = Path(self.config.results_dir) / "drive_cv_results.json"
+        bench = "multi-study leave-study-out 4-fold CV"
         try:
-            df = pd.read_csv(bench_file)
-            ens = df[df["model"].str.contains("ensemble", case=False, na=False)]
-            if len(ens):
-                row = ens.iloc[0]
-                bench = (
-                    f"multi-site 4-fold CV ROC-AUC {row.get('roc_auc_mean', float('nan')):.3f}"
-                )
+            import json as _json
+
+            if bench_file.exists():
+                cv = _json.loads(bench_file.read_text())
+                oof = cv.get("oof_metrics", {})
+                if "roc_auc" in oof:
+                    bench = f"Drive {cv.get('n_active_units', '')}-unit OOF ROC-AUC {oof['roc_auc']:.4f} (95% CI {oof.get('roc_auc_ci95')})"
         except Exception:  # noqa: BLE001
             pass
         sens = "spike-in LOD 0.01% at >=0.9 recall (see Sensitivity tab)"
@@ -498,604 +1282,9 @@ class ResipscEnsemble:
             "benchmark": bench,
             "sensitivity": sens,
             "training_data": str(
-                self.train_info.get("training_data", "hybrid synthetic + pbmc3k")
+                self.train_info.get("training_data", "Real Google Drive multi-study human scRNA-seq corpus")
             ),
         }
-
-    # ------------------------------------------------------ qc_report_dict
-    def qc_report_dict(
-        self,
-        a,
-        batch_id: str = "BATCH-000",
-        input_file: str = "upload.h5ad",
-        prev_batches: Optional[List[Dict[str, Any]]] = None,
-    ) -> Dict[str, Any]:
-        """Full elevated QC report — 30+ top-level keys (PART 4 of spec)."""
-        core = self.qc_report(a, batch_id=batch_id)
-        p = core.pop("_probabilities")
-        lineages = core.pop("_lineages")
-        genes = core.pop("_genes")
-        cell_ids = core.pop("_cell_ids")
-        X = core.pop("_X")
-        a_norm = core.pop("_a_norm")
-        n = core["n_cells"]
-        thr = self.config.decision_threshold
-        above = p >= thr
-
-        # --- biomarker cross-check ----------------------------------------
-        bio = pluripotency_score(a_norm)
-        # threshold frozen from the training corpus when available; otherwise
-        # fall back to this batch's 95th percentile (never an absolute floor,
-        # which sits at background for log-normalised data)
-        if self.bio_threshold is not None and np.isfinite(self.bio_threshold):
-            bio_thr = float(self.bio_threshold)
-        else:
-            bio_thr = float(np.percentile(bio, 95))
-        bio_pos = bio >= bio_thr
-        model_pos = above
-        agree = float(np.mean(bio_pos == model_pos)) if n else 1.0
-        disagreement = 1.0 - agree
-        # a batch-effect false positive is likely when model+ and bio- cells
-        # are numerous but the marker panel itself is quiet
-        n_model_only = int((model_pos & ~bio_pos).sum())
-        n_bio_only = int((~model_pos & bio_pos).sum())
-        if n_model_only > max(5, 0.02 * n) and float(np.mean(bio)) < 0.6:
-            cross_warn = "batch-effect false positive likely — confirm with orthogonal markers"
-        elif n_bio_only > max(5, 0.02 * n):
-            cross_warn = "biomarker-positive cells missed by model — review borderline probabilities"
-        else:
-            cross_warn = "consistent"
-
-        # --- statistical confidence -----------------------------------------
-        frac = core["estimated_psc_fraction"]
-        raw_frac = core.get("raw_measured_fraction", frac)
-        qcal = self.quantification or {"sens": 1.0, "fpr": 0.0}
-        qdenom = qcal.get("sens", 1.0) - qcal.get("fpr", 0.0)
-
-        def _qcorrect(x: np.ndarray) -> np.ndarray:
-            """Invert the operating-point affine quantification map."""
-            if qdenom > 0.05:
-                return np.clip((x - qcal.get("fpr", 0.0)) / qdenom, 0.0, 1.0)
-            return x
-
-        rng = np.random.default_rng(42)
-        n_boot = 1000
-        boot_fracs = np.empty(n_boot)
-        for b in range(n_boot):
-            idx = rng.integers(0, n, size=max(2, int(0.8 * n)))
-            boot_fracs[b] = float(_qcorrect(above[idx].mean()))
-        from scipy import stats as sps
-
-        p0 = self.config.release_max_pct / 100.0
-        expected_under_null = n * p0
-        p_value = float(sps.binom.sf(max(0, int(above.sum()) - 1), n, max(p0, 1e-9)))
-        if n >= 30:
-            try:
-                from statsmodels.stats.power import NormalIndPower  # type: ignore
-
-                power = None  # statsmodels not a dependency; compute manually
-            except Exception:  # noqa: BLE001
-                power = None
-            z_a = 1.959964
-            eff = abs(frac - p0) / max(1e-9, np.sqrt(max(p0 * (1 - p0), 1e-12)) / np.sqrt(n))
-            post_power = float(sps.norm.cdf(eff - z_a))
-        else:
-            post_power = 0.5
-            z_a = 1.959964
-
-        # --- probability distribution ----------------------------------------
-        bins = []
-        edges = np.linspace(0, 1, 21)
-        hist, _ = np.histogram(p, bins=edges)
-        for i in range(20):
-            bins.append(
-                {
-                    "label": f"{edges[i]:.2f}-{edges[i+1]:.2f}",
-                    "count": int(hist[i]),
-                    "fraction": float(hist[i]) / max(1, n),
-                }
-            )
-
-        # --- calibration metrics ---------------------------------------------
-        brier = float(np.mean((p - bio_pos.astype(float)) ** 2)) if n else None
-        ece = 0.0
-        for lo in np.linspace(0, 0.9, 10):
-            m = (p >= lo) & (p < lo + 0.1)
-            if m.sum() > 0:
-                ece += float(m.sum()) / n * abs(p[m].mean() - bio_pos[m].mean())
-        brier_interp = (
-            "excellent (Brier < 0.05: probabilities closely track biomarker evidence)"
-            if (brier or 1) < 0.05
-            else "acceptable (0.05 <= Brier < 0.15): mild probability distortion"
-            if (brier or 1) < 0.15
-            else "poor (Brier >= 0.15): recalibrate before use"
-        )
-        ece_interp = (
-            "well calibrated (ECE < 0.05)"
-            if ece < 0.05
-            else "moderate calibration drift (0.05-0.15)"
-            if ece < 0.15
-            else "poor calibration (ECE >= 0.15)"
-        )
-
-        # --- executive summary + risk tier ------------------------------------
-        frac_pct = 100.0 * frac
-        if frac_pct <= 0.001:
-            tier = "T1"
-            tier_label = "Negligible risk (≤ 0.001% residual PSC)"
-            fda_r = "Meets FDA 21 CFR 1271-aligned release criterion (≤ 0.001%)."
-        elif frac_pct <= 0.1:
-            tier = "T2"
-            tier_label = "Low risk (0.001-0.1% residual PSC)"
-            fda_r = "Above the conservative FDA release threshold; QP judgement with orthogonal confirmation."
-        elif frac_pct <= 1.0:
-            tier = "T3"
-            tier_label = "Moderate risk (0.1-1% residual PSC)"
-            fda_r = "Exceeds release threshold; QA review required (HOLD disposition)."
-        else:
-            tier = "T4"
-            tier_label = "High risk (> 1% residual PSC)"
-            fda_r = "Fails release testing under 21 CFR 1271; quarantine and investigate."
-        ema_r = (
-            "EMEA/CHMP/410869/2006: QP release defensible at ≤ 0.001% with orthogonal confirmation."
-            if tier in ("T1",)
-            else "EMEA/CHMP/410869/2006: purity criterion not met without justification; QP consultation required."
-        )
-        headline = {
-            "RELEASE": f"No actionable residual PSC burden detected — {tier} disposition",
-            "HOLD": f"Residual PSC burden requires QA review — {tier} disposition",
-            "QUARANTINE": f"Residual PSC burden fails release criteria — {tier} disposition",
-        }[core["decision"]]
-        exec_summary = {
-            "headline": headline,
-            "detail": (
-                f"resipsc analysed {n} cells from batch {batch_id}. "
-                f"{core['estimated_psc_count']} cells exceeded the PSC decision threshold "
-                f"(estimated fraction {frac_pct:.4f}%). Biomarker cross-check agreement was "
-                f"{agree*100:.1f}%. The dominant detected lineage is "
-                f"{max(core['lineage_breakdown'].items(), key=lambda kv: kv[1])[0] if core['lineage_breakdown'] else 'n/a'}."
-            ),
-            "caveat": (
-                "This is a computational inference from scRNA-seq data. It does not replace "
-                "orthogonal wet-lab release assays (HEC, ddPCR, flow cytometry) and has not "
-                "been cleared by FDA or EMA."
-            ),
-            "one_line_verdict": f"{core['decision']} — {tier_label}",
-        }
-
-        # --- methodology ------------------------------------------------------
-        methodology = {
-            "model_versions": {
-                "resipsc": SOFTWARE_VERSION,
-                "scikit-learn": __import__("sklearn").__version__,
-                "numpy": np.__version__,
-                "anndata": __import__("anndata").__version__,
-                "pandas": pd.__version__,
-                "scipy": __import__("scipy").__version__,
-                "xgboost": __import__("xgboost").__version__,
-                "matplotlib": __import__("matplotlib").__version__,
-            },
-            "pipeline": [
-                "1. Input parsing (h5ad/csv/mtx; counts or log-normalised)",
-                "2. Cell QC filter (>= 10 detected genes)",
-                "3. Gene QC filter (>= 3 expressing cells; markers always retained)",
-                "4. Library-size normalisation to 10,000 counts per cell",
-                "5. log1p transformation",
-                "6. Highly-variable gene selection (top %d by variance)" % self.config.n_hvg,
-                "7. Per-gene z-scaling (clip +-10)",
-                "8. Ensemble scoring (XGB+RF+SVM 0.6 / AE+MLP 0.4)",
-                "9. Biomarker cross-check (POU5F1/NANOG/SOX2 panel)",
-                "10. Lineage assignment + teratoma site mapping (22 sites)",
-            ],
-            "input_dimensions": {"cells": n, "genes": int(a_norm.n_vars)},
-            "decision_threshold": thr,
-            "random_seed": self.config.random_state,
-        }
-
-        # --- recommendations ----------------------------------------------------
-        recs = []
-        if core["decision"] == "QUARANTINE":
-            recs.append(
-                {"priority": 1, "category": "Batch disposition", "action": "Quarantine batch and initiate investigation per SOP-QA-014",
-                 "rationale": f"Residual PSC fraction {frac_pct:.3f}% exceeds the 1% quarantine threshold.",
-                 "owner": "QA officer", "effort": "immediate"}
-            )
-        if core["decision"] == "HOLD":
-            recs.append(
-                {"priority": 1, "category": "Batch disposition", "action": "QA review with orthogonal confirmation (ddPCR LIN28A/ESRG)",
-                 "rationale": "Fraction falls between release and quarantine thresholds.",
-                 "owner": "QA officer", "effort": "1-2 days"}
-            )
-        if agree < 0.9:
-            recs.append(
-                {"priority": 2, "category": "Data quality", "action": "Review biomarker cross-check discrepancies at single-cell level",
-                 "rationale": f"Model/biomarker agreement was {agree*100:.1f}% (< 90%).",
-                 "owner": "Bioinformatics", "effort": "2-4 hours"}
-            )
-        if n < 500:
-            recs.append(
-                {"priority": 2, "category": "Sampling", "action": "Increase sequencing depth / cell number for future batches",
-                 "rationale": f"Only {n} cells analysed — fraction estimate CI is wide.",
-                 "owner": "Process development", "effort": "next run"}
-            )
-        recs.append(
-            {"priority": 3, "category": "Regulatory", "action": "Archive report + audit trail export to batch record (21 CFR Part 11)",
-             "rationale": "Electronic records must be retained >= 5 years after batch release.",
-             "owner": "QA", "effort": "routine"}
-        )
-        recs.append(
-            {"priority": 4, "category": "Model governance", "action": "Confirm current model version in registry matches promotion record (ICH Q5E)",
-             "rationale": "Change control requires concordance documentation on every retrain.",
-             "owner": "ML governance", "effort": "routine"}
-        )
-        recs.sort(key=lambda r: r["priority"])
-
-        # --- citation block -------------------------------------------------------
-        citation_block = {
-            "bibtex": (
-                "@software{resipsc2026,\n"
-                "  title  = {resipsc v2.0.0: residual pluripotent stem cell detection for cell therapy QC},\n"
-                "  year   = {2026},\n"
-                "  note   = {Machine-learning ensemble for residual PSC detection in scRNA-seq},\n"
-                "}"
-            ),
-            "citation_text": (
-                "resipsc v2.0.0 (2026). Residual pluripotent stem cell detection for cell "
-                "therapy quality control via machine-learning ensemble on single-cell RNA-seq. "
-                "Software available from the project repository."
-            ),
-            "doi_placeholder": "10.5281/zenodo.XXXXXXX (to be assigned on release)",
-            "license": "MIT (code); CC-BY-4.0 (data and figures)",
-            "software_heritage_id": "pending archival on first public release",
-        }
-
-        # --- regulatory context ------------------------------------------------------
-        regulatory_context = {
-            "disposition_code": core["decision"],
-            "fda": REGULATORY_CONTEXT_STATIC["fda"],
-            "ema": REGULATORY_CONTEXT_STATIC["ema"],
-            "ich": REGULATORY_CONTEXT_STATIC["ich"],
-            "observed_psc_fraction_pct": _f(frac_pct),
-            "audit_trail": "db/audit.db — append-only SHA-256 hash-chained event log (21 CFR Part 11)",
-        }
-
-        # --- report metadata ----------------------------------------------------------
-        now = datetime.now(timezone.utc)
-        report_id = hashlib.sha256(
-            f"{batch_id}|{now.isoformat()}|{input_file}|{n}".encode()
-        ).hexdigest()
-        try:
-            input_hash = hashlib.sha256(Path(input_file).read_bytes()[: 1 << 20]).hexdigest()[:16]
-        except Exception:  # noqa: BLE001 - file may be gone (uploaded temp)
-            input_hash = "unavailable"
-        report_metadata = {
-            "report_id": report_id,
-            "generated_at_utc": now.strftime("%Y-%m-%d %H:%M:%S UTC"),
-            "batch_id": batch_id,
-            "software_version": SOFTWARE_VERSION,
-            "report_version": "2.1",
-            "input_file_format": str(input_file).rsplit(".", 1)[-1].lower() if "." in str(input_file) else "unknown",
-            "input_cells": n,
-            "input_genes": int(a_norm.n_vars),
-            "input_hash_short": input_hash,
-            "signature_line": "Electronic signature: resipsc automated QC pipeline (RUO) — unsigned",
-            "intended_use": "Research Use Only — NOT FDA-cleared",
-        }
-
-        # --- threshold sensitivity --------------------------------------------
-        t03 = int((p >= 0.3).sum())
-        t05 = int((p >= 0.5).sum())
-        t07 = int((p >= 0.7).sum())
-        agree_all = (t03 == t05 == t07)
-        stability = (
-            "ROBUST — detection count is stable across thresholds 0.3/0.5/0.7"
-            if agree_all
-            else f"SENSITIVE — counts vary ({t03}/{t05}/{t07}); inspect borderline cells in [0.3, 0.7]"
-        )
-        threshold_sensitivity = {
-            "thresholds": {
-                "0.3": {"n_above": t03, "fraction_pct": _f(100.0 * t03 / max(1, n))},
-                "0.5": {"n_above": t05, "fraction_pct": _f(100.0 * t05 / max(1, n))},
-                "0.7": {"n_above": t07, "fraction_pct": _f(100.0 * t07 / max(1, n))},
-            },
-            "all_thresholds_agree": bool(agree_all),
-            "decision_stability": stability,
-        }
-
-        # --- per-cell classification ------------------------------------------
-        both = int((model_pos & bio_pos).sum())
-        m_only = int((model_pos & ~bio_pos).sum())
-        b_only = int((~model_pos & bio_pos).sum())
-        amb = int(((p >= 0.35) & (p < 0.65) & ~bio_pos).sum())
-        neg = int((~model_pos & ~bio_pos & (p < 0.35)).sum())
-        total_cls = both + m_only + b_only + amb + neg
-        per_cell_classification = {
-            "counts": {
-                "high_confidence_psc": both,
-                "model_only_psc": m_only,
-                "biomarker_only_psc": b_only,
-                "ambiguous": amb,
-                "high_confidence_negative": neg,
-            },
-            "fractions": {
-                "high_confidence_psc": _f(both / max(1, total_cls)),
-                "model_only_psc": _f(m_only / max(1, total_cls)),
-                "biomarker_only_psc": _f(b_only / max(1, total_cls)),
-                "ambiguous": _f(amb / max(1, total_cls)),
-                "high_confidence_negative": _f(neg / max(1, total_cls)),
-            },
-            "total": int(total_cls),
-            "interpretation": {
-                "high_confidence_psc": "PSC called by both the ML ensemble and the OCT4/NANOG/SOX2 biomarker panel — treat as confirmed residual PSCs.",
-                "model_only_psc": "PSC called by the model without biomarker support — possible batch-effect false positive; verify with orthogonal assay.",
-                "biomarker_only_psc": "Biomarker-positive without model support — possible differentiated-cell marker expression; review manually.",
-                "ambiguous": "Borderline model probabilities (0.35-0.65) without biomarker support — indeterminate calls.",
-                "high_confidence_negative": "Concordant negative — differentiated cells with quiet pluripotency programme.",
-            },
-        }
-
-        # --- disease site probabilities ----------------------------------------
-        cn = self._build_clinical_notification(core, p, lineages, lineage_marker_scores(a_norm))
-        sites = cn["teratoma_risk_sites"]
-        n_high = sum(1 for s in sites if s["risk_level"] == "HIGH")
-        n_mod = sum(1 for s in sites if s["risk_level"] == "MODERATE")
-        n_low = sum(1 for s in sites if s["risk_level"] == "LOW")
-        n_neg = sum(1 for s in sites if s["risk_level"] == "NEGLIGIBLE")
-        disease_site_probabilities = {
-            "sites": sites,
-            "total_sites_evaluated": len(SITE_MAP["ectoderm"]) + len(SITE_MAP["mesoderm"])
-            + len(SITE_MAP["endoderm"]) + len(SITE_MAP["pluripotent"]),
-            "high_risk_sites": n_high,
-            "moderate_risk_sites": n_mod,
-            "low_risk_sites": n_low,
-            "negligible_risk_sites": n_neg,
-            "formula": "absolute_risk = mean(model probability of lineage cells) x literature site prior",
-            "priors_source": LITERATURE_CITATIONS,
-        }
-
-        # --- QC flags -------------------------------------------------------------
-        qc_flags: List[Dict[str, Any]] = []
-        if n < 200:
-            qc_flags.append({"severity": "critical", "category": "sample_size",
-                             "message": f"Only {n} cells — fraction estimate has wide confidence interval",
-                             "action": "Increase sequenced cells before relying on the estimate"})
-        elif n < 500:
-            qc_flags.append({"severity": "warning", "category": "sample_size",
-                             "message": f"Modest sample size ({n} cells)",
-                             "action": "Interpret fraction with caution"})
-        if n_model_only > max(5, 0.02 * n):
-            qc_flags.append({"severity": "warning", "category": "batch_effect",
-                             "message": f"{n_model_only} model-only PSC calls suggest batch-effect contribution",
-                             "action": "Run Harmony/batch correction and re-score"})
-        if core["psc_probability_max"] is not None and core["psc_probability_max"] > 0.98:
-            qc_flags.append({"severity": "info", "category": "outlier",
-                             "message": "At least one cell has near-certain PSC probability (>0.98)",
-                             "action": "Inspect top-scoring cells in the per-cell table"})
-        if amb > 0.1 * n:
-            qc_flags.append({"severity": "warning", "category": "model_uncertainty",
-                             "message": f"{amb} cells ({100.0*amb/max(1,n):.1f}%) in the ambiguous probability band",
-                             "action": "Consider deeper sequencing or orthogonal markers"})
-        if m_only + b_only > 0.15 * n:
-            qc_flags.append({"severity": "info", "category": "ambiguity",
-                             "message": "Notable model/biomarker disagreement",
-                             "action": "Manual review of discordant cells"})
-        if not qc_flags:
-            qc_flags.append({"severity": "info", "category": "subsample",
-                             "message": "No QC anomalies detected",
-                             "action": "Proceed with standard review"})
-        sev_rank = {"critical": 0, "warning": 1, "info": 2}
-        qc_flags.sort(key=lambda f: sev_rank.get(f["severity"], 3))
-
-        # --- disclaimer -------------------------------------------------------------
-        disclaimer = {
-            "primary": (
-                "Research Use Only — NOT FDA-cleared. This report is a computational "
-                "inference from single-cell RNA-seq data and does not constitute a "
-                "clinical release test."
-            ),
-            "limitations": [
-                "Model trained on a hybrid corpus (simulated multi-site data + real PBMC reference); clinical performance on therapeutic manufacturing batches is not yet established.",
-                "Detection limits below 0.001% PSC depend on sequenced cell count and depth; bootstrap CIs quantify this uncertainty.",
-                "Lineage assignment and teratoma site priors are literature-derived estimates, not patient-level predictions.",
-                "Batch effects, ambient RNA and doublets can inflate apparent PSC fractions; the biomarker cross-check mitigates but does not eliminate this.",
-                "No wet-lab orthogonal validation (HEC, ddPCR, lncRNA flow) has been performed for this build.",
-            ],
-            "wet_lab_confirmation": (
-                "Confirm any non-RELEASE disposition with an orthogonal assay: ddPCR for "
-                "LIN28A/ESRG, immunostaining for OCT4/TRA-1-60, or the histological "
-                "embryoid-body assay, per EMEA/CHMP/410869/2006."
-            ),
-            "decision_authority": (
-                "The disposition code is a recommendation. Release authority rests with the "
-                "Qualified Person under EMA rules or the responsible QA officer under FDA rules."
-            ),
-            "audit_trail": "All model inputs, outputs and decisions are recorded in the append-only audit trail (db/audit.db).",
-            "citation": citation_block["citation_text"],
-            "license": "MIT (code); CC-BY-4.0 (figures)",
-            "version": f"resipsc {SOFTWARE_VERSION} / report v2.1",
-        }
-
-        # --- cell projection (PCA, 500 cells) ----------------------------------
-        proj_method = "pca"
-        n_proj = min(500, n)
-        sel = np.sort(np.random.default_rng(0).choice(n, size=n_proj, replace=False))
-        Xs = X[sel] if X.shape[0] == n else X
-        try:
-            from sklearn.decomposition import PCA as _PCA
-
-            emb = _PCA(n_components=2, random_state=0).fit_transform(Xs)
-        except Exception:  # noqa: BLE001
-            rng2 = np.random.default_rng(0)
-            emb = rng2.normal(0, 1, size=(n_proj, 2))
-            proj_method = "random"
-
-        def _cls(pi: float, bio_flag: bool) -> str:
-            if pi >= 0.5 and bio_flag:
-                return "high_confidence_psc"
-            if pi >= 0.5:
-                return "model_only_psc"
-            if bio_flag:
-                return "biomarker_only_psc"
-            if pi >= 0.35:
-                return "ambiguous"
-            return "high_confidence_negative"
-
-        cell_id_arr = np.array([str(c) for c in cell_ids], dtype=object)
-        p_sel = p[sel]
-        points = [
-            {
-                "x": _f(emb[k, 0]),
-                "y": _f(emb[k, 1]),
-                "p": _f(p_sel[k]),
-                "cell_id": str(cell_id_arr[sel][k]) if sel[k] < len(cell_id_arr) else f"cell_{sel[k]}",
-                "class": _cls(p_sel[k], bool(bio_pos[sel][k])),
-            }
-            for k in range(n_proj)
-        ]
-        cell_projection = {
-            "points": points,
-            "method": proj_method,
-            "n_cells_total": int(n),
-            "n_cells_projected": int(n_proj),
-            "x_range": [_f(emb[:, 0].min()), _f(emb[:, 0].max())],
-            "y_range": [_f(emb[:, 1].min()), _f(emb[:, 1].max())],
-        }
-
-        # --- gene heatmap (8 markers x top/bottom 20 cells) ----------------------
-        import scipy.sparse as sp
-
-        M = a_norm.X
-        if sp.issparse(M):
-            M = np.asarray(M.todense())
-        M = np.asarray(M)
-        var_list = list(a_norm.var_names)
-        heat_genes = [g for g in ["POU5F1", "NANOG", "SOX2", "LIN28A", "KLF4", "MYC", "ZFP42", "ESRG"] if g in var_list]
-        if not heat_genes:
-            heat_genes = var_list[:8]
-        cols = [var_list.index(g) for g in heat_genes]
-        order = np.argsort(-p)
-        top_idx = order[: min(20, n)]
-        bot_idx = order[-min(20, n):]
-        def _rows(idx):
-            return [
-                {
-                    "cell_id": str(cell_ids[i]) if i < len(cell_ids) else f"cell_{i}",
-                    "p": _f(p[i]),
-                    "values": [_f(M[i, c]) for c in cols],
-                }
-                for i in idx
-            ]
-        gene_heatmap = {
-            "genes": heat_genes,
-            "top_cells": _rows(top_idx),
-            "bottom_cells": _rows(bot_idx),
-            "color_scale": "blue(0) -> white(median) -> red(max) on log-normalised expression",
-            "description": "Expression of the 8-gene pluripotency panel in the 20 highest- and 20 lowest-scoring cells.",
-        }
-
-        # --- batch history ----------------------------------------------------------
-        prev = (prev_batches or [])[-20:]
-        if len(prev) >= 2:
-            fr = [b.get("estimated_psc_fraction", 0) for b in prev]
-            trend = "increasing" if fr[-1] > fr[0] else "decreasing" if fr[-1] < fr[0] else "stable"
-        else:
-            trend = "insufficient history"
-        batch_history = {
-            "batches": [
-                {
-                    "batch_id": b.get("batch_id", "?"),
-                    "generated_at_utc": b.get("report_metadata", {}).get("generated_at_utc", b.get("generated_at_utc", "?")),
-                    "decision": b.get("decision", "?"),
-                    "n_cells": b.get("n_cells", 0),
-                    "estimated_psc_fraction": b.get("estimated_psc_fraction"),
-                    "biomarker_model_agreement": b.get("biomarker_model_agreement"),
-                }
-                for b in prev
-            ],
-            "n_previous_batches": len(prev),
-            "trend": trend,
-            "current_batch_id": batch_id,
-        }
-
-        # --- assemble -------------------------------------------------------------
-        report: Dict[str, Any] = {
-            **core,
-            "biomarker_model_agreement": _f(agree),
-            "biomarker_model_disagreement": _f(disagreement),
-            "cross_check_warning": cross_warn,
-            "clinical_notification": cn,
-            "model_credentials": self._get_model_credentials(),
-            "executive_summary": exec_summary,
-            "risk_tier": {
-                "tier": tier,
-                "label": tier_label,
-                "color": {"T1": "emerald", "T2": "teal", "T3": "amber", "T4": "rose"}[tier],
-                "fda_rationale": fda_r,
-                "ema_rationale": ema_r,
-                "numerical_threshold": {
-                    "T1": "<= 0.001%", "T2": "0.001-0.1%", "T3": "0.1-1%", "T4": "> 1%"
-                }[tier],
-            },
-            "methodology": methodology,
-            "statistical_confidence": {
-                "bootstrap_ci_95": {
-                    "lower": _f(np.percentile(boot_fracs, 2.5)),
-                    "upper": _f(np.percentile(boot_fracs, 97.5)),
-                    "mean": _f(boot_fracs.mean()),
-                    "std": _f(boot_fracs.std()),
-                    "n_iterations": n_boot,
-                },
-                "binomial_test": {
-                    "null_hypothesis": f"true PSC fraction = release threshold ({self.config.release_max_pct}%)",
-                    "alternative": "true PSC fraction exceeds release threshold",
-                    "p_value": _f(p_value),
-                    "significant_at_alpha_0_05": bool(p_value < 0.05),
-                    "observed_count": int(above.sum()),
-                    "expected_under_null": _f(expected_under_null),
-                },
-                "post_hoc_power": {
-                    "value": _f(post_power),
-                    "interpretation": (
-                        "adequate (>= 0.8) to detect the observed deviation at alpha=0.05"
-                        if post_power >= 0.8
-                        else "limited (< 0.8) — a larger cell number is needed for robust detection"
-                    ),
-                    "assumed_effect_size": _f(eff) if n >= 30 else None,
-                    "alpha": 0.05,
-                    "sample_size": int(n),
-                },
-            },
-            "probability_distribution": {
-                "bins": bins,
-                "n_cells": int(n),
-                "p50": _f(np.percentile(p, 50)),
-                "p95": _f(np.percentile(p, 95)),
-                "p99": _f(np.percentile(p, 99)),
-                "mean": _f(p.mean()),
-                "max": _f(p.max()),
-            },
-            "calibration_metrics": {
-                "brier_score_vs_biomarker": _f(brier),
-                "brier_interpretation": brier_interp,
-                "ece_surrogate_vs_biomarker": _f(ece),
-                "ece_interpretation": ece_interp,
-                "biomarker_model_agreement": _f(agree),
-            },
-            "recommendations": recs,
-            "citation_block": citation_block,
-            "regulatory_context": regulatory_context,
-            "report_metadata": report_metadata,
-            "threshold_sensitivity": threshold_sensitivity,
-            "per_cell_classification": per_cell_classification,
-            "disease_site_probabilities": disease_site_probabilities,
-            "qc_flags": qc_flags,
-            "disclaimer": disclaimer,
-            "cell_projection": cell_projection,
-            "gene_heatmap": gene_heatmap,
-            "batch_history": batch_history,
-            "input_file": str(input_file),
-        }
-        return report
 
 
 LINEAGE_MARKERS_SHORT: Dict[str, List[str]] = {

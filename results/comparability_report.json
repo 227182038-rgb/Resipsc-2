@@ -1,39 +1,39 @@
 {
   "title": "ICH Q5E Comparability Report \u2014 model promotion",
-  "generated_at_utc": "2026-11-09 12:25:29 UTC",
+  "generated_at_utc": "2026-11-28 11:16:42 UTC",
   "standard": "ICH Q5E Comparability of Biotechnological/Biological Products",
-  "old_version": "resipsc@1794226690",
-  "new_version": "candidate@1794227128",
+  "old_version": "resipsc@1795788614",
+  "new_version": "candidate@1795864077",
   "n_samples": 3580,
   "metrics": {
     "old": {
-      "sensitivity": 0.8219971056439942,
-      "specificity": 0.9394254067151263,
-      "tp": 568,
-      "fn": 123,
-      "tn": 2714,
-      "fp": 175
+      "sensitivity": 0.0,
+      "specificity": 0.9996538594669436,
+      "tp": 0,
+      "fn": 691,
+      "tn": 2888,
+      "fp": 1
     },
     "new": {
-      "sensitivity": 0.7250361794500724,
-      "specificity": 0.9442713741779163,
-      "tp": 501,
-      "fn": 190,
-      "tn": 2728,
-      "fp": 161
+      "sensitivity": 0.7004341534008683,
+      "specificity": 0.8923502942194531,
+      "tp": 484,
+      "fn": 207,
+      "tn": 2578,
+      "fp": 311
     },
-    "sensitivity_delta": -0.09696092619392183,
-    "specificity_delta": 0.00484596746278998,
-    "decision_concordance": 0.9550279329608938,
-    "cohens_kappa": 0.8575491675086155,
+    "sensitivity_delta": 0.7004341534008683,
+    "specificity_delta": -0.10730356524749052,
+    "decision_concordance": 0.7782122905027933,
+    "cohens_kappa": 0.0019556966247554763,
     "bland_altman": {
-      "mean_difference": -0.009095562421386413,
-      "std_difference": 0.06020050146550899,
+      "mean_difference": 0.05085842341090963,
+      "std_difference": 0.25821943436485617,
       "limits_of_agreement": [
-        -0.12708854529378405,
-        0.10889742045101121
+        -0.45525166794420846,
+        0.5569685147660277
       ],
-      "mean_of_means": 0.24481698383164605
+      "mean_of_means": 0.19482028956431374
     }
   },
   "acceptance_criteria": {

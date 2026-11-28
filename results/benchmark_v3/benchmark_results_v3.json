@@ -1,0 +1,166 @@
+{
+  "model_version": "resipsc-v3.0.0",
+  "resipsc_v3": {
+    "accuracy": 0.8667,
+    "precision": 0.8785,
+    "recall": 0.6506,
+    "f1": 0.7476,
+    "specificity": 0.9608,
+    "confusion_matrix": [
+      [
+        4218,
+        172
+      ],
+      [
+        668,
+        1244
+      ]
+    ],
+    "roc_auc": 0.8663,
+    "pr_auc": 0.7783
+  },
+  "kuroda_3gene": {
+    "accuracy": 0.8137,
+    "precision": 0.8901,
+    "recall": 0.4404,
+    "f1": 0.5892,
+    "specificity": 0.9763,
+    "confusion_matrix": [
+      [
+        4286,
+        104
+      ],
+      [
+        1070,
+        842
+      ]
+    ],
+    "roc_auc": 0.8119,
+    "pr_auc": 0.7781
+  },
+  "celltypist_l2": {
+    "accuracy": 0.8619,
+    "precision": 0.822,
+    "recall": 0.6956,
+    "f1": 0.7535,
+    "specificity": 0.9344,
+    "confusion_matrix": [
+      [
+        4102,
+        288
+      ],
+      [
+        582,
+        1330
+      ]
+    ],
+    "roc_auc": 0.8981,
+    "pr_auc": 0.738
+  },
+  "singler_spearman": {
+    "accuracy": 0.6323,
+    "precision": 0.444,
+    "recall": 0.8394,
+    "f1": 0.5808,
+    "specificity": 0.5421,
+    "confusion_matrix": [
+      [
+        2380,
+        2010
+      ],
+      [
+        307,
+        1605
+      ]
+    ],
+    "roc_auc": 0.8131,
+    "pr_auc": 0.7686
+  },
+  "delong_tests": {
+    "kuroda_3gene": {
+      "auc1": 0.8663,
+      "auc2": 0.8119,
+      "delta_auc": 0.0544,
+      "z_score": 8.989,
+      "p_value": 0.0,
+      "significant": true
+    },
+    "celltypist_l2": {
+      "auc1": 0.8663,
+      "auc2": 0.8981,
+      "delta_auc": -0.0318,
+      "z_score": -6.005,
+      "p_value": 1.917e-09,
+      "significant": true
+    },
+    "singler_spearman": {
+      "auc1": 0.8663,
+      "auc2": 0.8131,
+      "delta_auc": 0.0532,
+      "z_score": 8.802,
+      "p_value": 0.0,
+      "significant": true
+    }
+  },
+  "spikein_titration": {
+    "ratio_0.0001": {
+      "mean_recall": 1.0,
+      "std_recall": 0.0,
+      "precision_mean": 0.1625,
+      "estimated_fraction_pct": 0.0,
+      "typical_decision": "HOLD"
+    },
+    "ratio_0.001": {
+      "mean_recall": 1.0,
+      "std_recall": 0.0,
+      "precision_mean": 0.2679,
+      "estimated_fraction_pct": 0.0,
+      "typical_decision": "HOLD"
+    },
+    "ratio_0.01": {
+      "mean_recall": 0.9237,
+      "std_recall": 0.0237,
+      "precision_mean": 0.72,
+      "estimated_fraction_pct": 0.0,
+      "typical_decision": "HOLD"
+    },
+    "ratio_0.1": {
+      "mean_recall": 0.9719,
+      "std_recall": 0.0027,
+      "precision_mean": 0.9724,
+      "estimated_fraction_pct": 10.31235,
+      "typical_decision": "QUARANTINE"
+    },
+    "ratio_1.0": {
+      "mean_recall": 0.9698,
+      "std_recall": 0.0002,
+      "precision_mean": 0.9964,
+      "estimated_fraction_pct": 68.71785,
+      "typical_decision": "QUARANTINE"
+    }
+  },
+  "multi_seed": {
+    "seeds": [
+      42,
+      123,
+      456
+    ],
+    "per_seed": [
+      {
+        "seed": 42,
+        "roc_auc": 0.8614
+      },
+      {
+        "seed": 123,
+        "roc_auc": 0.8402
+      },
+      {
+        "seed": 456,
+        "roc_auc": 0.8528
+      }
+    ],
+    "mean_auc": 0.8515,
+    "std_auc": 0.0087
+  },
+  "runtime_seconds": 222.83
+}
