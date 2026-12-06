@@ -13,6 +13,7 @@ import {
   runPython,
   safeStr,
 } from "@/lib/resipsc-server";
+import { requireRole, ROLES } from "@/lib/auth";
 
 function sanitizePathUnderRoot(rawPath: string): string | null {
   if (!rawPath || rawPath.includes("..") || rawPath.includes("\0")) return null;
@@ -24,6 +25,10 @@ function sanitizePathUnderRoot(rawPath: string): string | null {
 }
 
 export async function GET(req: NextRequest) {
+  // Authentication required
+  const authResult = await requireRole(req, [ROLES.OPERATOR]);
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const limit = Math.min(100, Math.max(1, Number(req.nextUrl.searchParams.get("limit") || 25)));
     const res = await runPython(
@@ -35,29 +40,33 @@ export async function GET(req: NextRequest) {
       return NextResponse.json(parsed, { status: 200 });
     }
     return NextResponse.json(
-      { status: "error", message: "Failed to list QC jobs", detail: res.stderr.slice(-500) },
+      { error: { code: "INTERNAL_ERROR", message: "Failed to list QC jobs", id: "JOBS_GET_001" }, detail: res.stderr.slice(-500) },
       { status: 500 },
     );
   } catch (err) {
     return NextResponse.json(
-      { status: "error", message: err instanceof Error ? err.message : String(err) },
+      { error: { code: "INTERNAL_ERROR", message: "Internal server error", id: "JOBS_GET_002" }, message: err instanceof Error ? err.message : String(err) },
       { status: 500 },
     );
   }
 }
 
 export async function POST(req: NextRequest) {
+  // Authentication required
+  const authResult = await requireRole(req, [ROLES.OPERATOR, ROLES.REVIEWER, ROLES.ADMIN]);
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     assertMemory();
     const body = (await req.json()) as Record<string, unknown>;
     const rawFilePath = safeStr(body?.file_path, 400).trim();
     if (!rawFilePath) {
-      return NextResponse.json({ status: "error", message: "file_path is required" }, { status: 400 });
+      return NextResponse.json({ error: { code: "VALIDATION_ERROR", message: "file_path is required" } }, { status: 400 });
     }
     const absPath = sanitizePathUnderRoot(rawFilePath);
     if (!absPath || !existsSync(absPath)) {
       return NextResponse.json(
-        { status: "error", message: `Invalid or missing file_path under project root: ${rawFilePath}` },
+        { error: { code: "VALIDATION_ERROR", message: `Invalid or missing file_path under project root: ${rawFilePath}` } },
         { status: 400 },
       );
     }
@@ -81,7 +90,7 @@ export async function POST(req: NextRequest) {
     const parsed = parseLastJsonLine<{ status: string; job?: { job_id: string } }>(enq.stdout);
     if (!enq.ok || !parsed?.job?.job_id) {
       return NextResponse.json(
-        { status: "error", message: "Failed to enqueue QC job", detail: enq.stderr.slice(-500) },
+        { error: { code: "INTERNAL_ERROR", message: "Failed to enqueue QC job", id: "JOBS_POST_001" }, detail: enq.stderr.slice(-500) },
         { status: 500 },
       );
     }
@@ -126,10 +135,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ status: "ok", job: parsed.job }, { status: 202 });
   } catch (err) {
     if (err instanceof LowMemoryError) {
-      return NextResponse.json({ status: "error", message: err.message }, { status: 507 });
+      return NextResponse.json({ error: { code: "INSUFFICIENT_MEMORY", message: err.message } }, { status: 507 });
     }
     return NextResponse.json(
-      { status: "error", message: err instanceof Error ? err.message : String(err) },
+      { error: { code: "INTERNAL_ERROR", message: "Internal server error", id: "JOBS_POST_002" }, message: err instanceof Error ? err.message : String(err) },
       { status: 500 },
     );
   }

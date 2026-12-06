@@ -5,6 +5,7 @@ import path from "path";
 import { freemem } from "os";
 
 import { PROJECT_ROOT, parseLastJsonLine, pythonBin } from "@/lib/resipsc-server";
+import { requireRole, ROLES } from "@/lib/auth";
 
 function readJsonSafe(filePath: string): unknown {
   try {
@@ -42,11 +43,15 @@ function sanitizeFilePath(filePath: string): string | null {
   if (filePath.includes("..")) {
     return null;
   }
-  // 2. Resolve against PROJECT_ROOT
+  // 2. Reject null bytes (another traversal technique)
+  if (filePath.includes("\0")) {
+    return null;
+  }
+  // 3. Resolve against PROJECT_ROOT
   const abs = path.isAbsolute(filePath)
     ? filePath
     : path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, filePath);
-  // 3. Verify the resolved path starts with PROJECT_ROOT
+  // 4. Verify the resolved path starts with PROJECT_ROOT
   //    (path.normalize handles platform-specific separators)
   const normalizedProjRoot = path.normalize(PROJECT_ROOT);
   const normalizedAbs = path.normalize(abs);
@@ -54,56 +59,6 @@ function sanitizeFilePath(filePath: string): string | null {
     return null;
   }
   return abs;
-}
-
-/** GET: benchmark results + model status for the dashboard. */
-export async function GET() {
-  try {
-    const R = (f: string) =>
-      readJsonSafe(path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, "results", f));
-
-    const multisite = R("multisite_results.json");
-    const spikein = R("spikein_results.json");
-    const lineage = R("lineage_results.json");
-    const gaps = R("gap_fix_summary.json");
-    const card = R("model_card.json");
-
-    let registry: Array<Record<string, unknown>> = [];
-    try {
-      const csv = (await import("fs")).readFileSync(
-        path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, "results", "dataset_registry.csv"),
-        "utf-8",
-      );
-      const lines = csv.trim().split("\n");
-      const header = lines[0].split(",");
-      registry = lines.slice(1).map((line) => {
-        const cells = line.split(",");
-        const row: Record<string, unknown> = {};
-        header.forEach((h, i) => (row[h] = cells[i] ?? ""));
-        return row;
-      });
-    } catch {
-      registry = [];
-    }
-
-    const trainingCorpus = (card as Record<string, Record<string, unknown>> | null)
-      ?.training_data_summary;
-
-    return NextResponse.json({
-      status: "ok",
-      software: "resipsc v2.0.0",
-      model: modelStatus(),
-      benchmarks: { multisite, spikein, lineage, gap_summary: gaps },
-      model_card: card,
-      dataset_registry: registry,
-      training: trainingCorpus ?? null,
-    });
-  } catch (err) {
-    return NextResponse.json(
-      { status: "error", message: err instanceof Error ? err.message : String(err) },
-      { status: 500 },
-    );
-  }
 }
 
 /** Spawn the QC python and parse its report. */
@@ -172,13 +127,71 @@ async function runQc(
   });
 }
 
+/** GET: benchmark results + model status for the dashboard. */
+export async function GET(req: NextRequest) {
+  // Authentication required
+  const authResult = await requireRole(req, [ROLES.OPERATOR, ROLES.REVIEWER, ROLES.ADMIN]);
+  if (authResult instanceof NextResponse) return authResult;
+
+  try {
+    const R = (f: string) =>
+      readJsonSafe(path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, "results", f));
+
+    const multisite = R("multisite_results.json");
+    const spikein = R("spikein_results.json");
+    const lineage = R("lineage_results.json");
+    const gaps = R("gap_fix_summary.json");
+    const card = R("model_card.json");
+
+    let registry: Array<Record<string, unknown>> = [];
+    try {
+      const csv = (await import("fs")).readFileSync(
+        path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, "results", "dataset_registry.csv"),
+        "utf-8",
+      );
+      const lines = csv.trim().split("\n");
+      const header = lines[0].split(",");
+      registry = lines.slice(1).map((line) => {
+        const cells = line.split(",");
+        const row: Record<string, unknown> = {};
+        header.forEach((h, i) => (row[h] = cells[i] ?? ""));
+        return row;
+      });
+    } catch {
+      registry = [];
+    }
+
+    const trainingCorpus = (card as Record<string, Record<string, unknown>> | null)
+      ?.training_data_summary;
+
+    return NextResponse.json({
+      status: "ok",
+      software: "resipsc v2.0.0",
+      model: modelStatus(),
+      benchmarks: { multisite, spikein, lineage, gap_summary: gaps },
+      model_card: card,
+      dataset_registry: registry,
+      training: trainingCorpus ?? null,
+    });
+  } catch (err) {
+    return NextResponse.json(
+      { error: { code: "INTERNAL_ERROR", message: "Internal server error", id: "GET_001" }, message: err instanceof Error ? err.message : String(err) },
+      { status: 500 },
+    );
+  }
+}
+
 /** POST: file-path QC (JSON) or direct upload QC (multipart, < 5 MB). */
 export async function POST(req: NextRequest) {
+  // Authentication required
+  const authResult = await requireRole(req, [ROLES.OPERATOR, ROLES.REVIEWER, ROLES.ADMIN]);
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const freeMb = freemem() / 1e6;
     if (freeMb < 400) {
       return NextResponse.json(
-        { status: "error", message: `Insufficient RAM: ${Math.round(freeMb)} MB free (< 400 MB)` },
+        { error: { code: "INSUFFICIENT_MEMORY", message: `Insufficient RAM: ${Math.round(freeMb)} MB free (< 400 MB)` } },
         { status: 507 },
       );
     }
@@ -194,18 +207,18 @@ export async function POST(req: NextRequest) {
       const filePath = (body.filePath ?? "").trim();
       const batchId = (body.batchId ?? "").trim() || "BATCH-000";
 
-      // --- Path sanitization (was previously just existsSync check) ---
+      // --- Path sanitization ---
       const safePath = sanitizeFilePath(filePath);
       if (!safePath) {
         return NextResponse.json(
-          { status: "error", message: "Invalid file path: path traversal or outside allowed directory detected" },
+          { error: { code: "INVALID_PATH", message: "Invalid file path: path traversal or outside allowed directory detected" } },
           { status: 400 },
         );
       }
 
       if (!filePath) {
         return NextResponse.json(
-          { status: "error", message: "filePath is required" },
+          { error: { code: "VALIDATION_ERROR", message: "filePath is required" } },
           { status: 400 },
         );
       }
@@ -213,7 +226,7 @@ export async function POST(req: NextRequest) {
       const abs = safePath;
       if (!existsSync(abs)) {
         return NextResponse.json(
-          { status: "error", message: `file not found: ${filePath}` },
+          { error: { code: "FILE_NOT_FOUND", message: `file not found: ${filePath}` } },
           { status: 404 },
         );
       }
@@ -228,15 +241,17 @@ export async function POST(req: NextRequest) {
       const batchId = String(form.get("batchId") ?? "").trim() || "BATCH-UPLOAD";
       if (!(file instanceof File)) {
         return NextResponse.json(
-          { status: "error", message: "file field is required" },
+          { error: { code: "VALIDATION_ERROR", message: "file field is required" } },
           { status: 400 },
         );
       }
       if (file.size > 5 * 1024 * 1024) {
         return NextResponse.json(
           {
-            status: "error",
-            message: `File too large for direct upload (${(file.size / 1e6).toFixed(1)} MB > 5 MB). Use chunked upload.`,
+            error: {
+              code: "PAYLOAD_TOO_LARGE",
+              message: `File too large for direct upload (${(file.size / 1e6).toFixed(1)} MB > 5 MB). Use chunked upload.`,
+            },
           },
           { status: 413 },
         );
@@ -252,12 +267,12 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json(
-      { status: "error", message: "unsupported content type (use JSON or multipart)" },
+      { error: { code: "UNSUPPORTED_MEDIA_TYPE", message: "unsupported content type (use JSON or multipart)" } },
       { status: 400 },
     );
   } catch (err) {
     return NextResponse.json(
-      { status: "error", message: err instanceof Error ? err.message : String(err) },
+      { error: { code: "INTERNAL_ERROR", message: "Internal server error", id: "POST_001" }, message: err instanceof Error ? err.message : String(err) },
       { status: 500 },
     );
   }
