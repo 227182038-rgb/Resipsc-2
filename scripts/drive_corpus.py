@@ -76,12 +76,12 @@ def _clean_symbol(s: str) -> str:
     return s
 
 
-def _normalize_csr_rows(
+def _normalize_csr_rows_with_mask(
     X_csr: sparse.csr_matrix,
     genes: List[str],
     target_sum: float = 1e4,
-) -> Tuple[sparse.csr_matrix, List[str]]:
-    """Deduplicate gene symbols, filter empty cells, normalize to log1p(CP10k)."""
+) -> Tuple[sparse.csr_matrix, List[str], np.ndarray]:
+    """Deduplicate gene symbols, filter empty cells, normalize to log1p(CP10k), and return kept row mask."""
     X_csr = X_csr.tocsr().astype(np.float32)
     X_csr.data = np.nan_to_num(X_csr.data, nan=0.0, posinf=0.0, neginf=0.0)
     X_csr.data = np.clip(X_csr.data, 0.0, None)
@@ -110,23 +110,36 @@ def _normalize_csr_rows(
         if (not is_int) and (0.0 < xmax <= 16.0):
             X_csr.data = np.expm1(np.clip(X_csr.data, 0.0, 16.0)).astype(np.float32)
 
-    # Filter cells with >= 10 detected genes (unless very small dataset < 20 cells)
+    # Filter cells with >= 10 detected genes after gene dedup (unless < 20 cells or < 10 survivors)
+    n_in = X_csr.shape[0]
     nnz_per_row = np.diff(X_csr.indptr)
-    if X_csr.shape[0] >= 20:
-        keep_rows = nnz_per_row >= 10
-        if keep_rows.sum() >= 10 and keep_rows.sum() < X_csr.shape[0]:
-            X_csr = X_csr[keep_rows].tocsr()
+    if n_in >= 20:
+        cand = nnz_per_row >= 10
+        if cand.sum() >= 10 and cand.sum() < n_in:
+            applied_mask = cand
+            X_csr = X_csr[applied_mask].tocsr()
+        else:
+            applied_mask = np.ones(n_in, dtype=bool)
     else:
-        keep_rows = np.ones(X_csr.shape[0], dtype=bool)
+        applied_mask = np.ones(n_in, dtype=bool)
 
     # Library-size normalization -> target_sum -> log1p on nonzero entries
     row_sums = np.asarray(X_csr.sum(axis=1)).ravel()
     row_sums[row_sums == 0.0] = 1.0
     scale = (target_sum / row_sums).astype(np.float32)
-    # Multiply each row's CSR data in-place
     row_idx = np.repeat(np.arange(X_csr.shape[0]), np.diff(X_csr.indptr))
     X_csr.data = np.log1p(X_csr.data * scale[row_idx]).astype(np.float32)
     X_csr.eliminate_zeros()
+    return X_csr, out_genes, applied_mask
+
+
+def _normalize_csr_rows(
+    X_csr: sparse.csr_matrix,
+    genes: List[str],
+    target_sum: float = 1e4,
+) -> Tuple[sparse.csr_matrix, List[str]]:
+    """Deduplicate gene symbols, filter empty cells, normalize to log1p(CP10k)."""
+    X_csr, out_genes, _ = _normalize_csr_rows_with_mask(X_csr, genes, target_sum=target_sum)
     return X_csr, out_genes
 
 
@@ -312,15 +325,9 @@ def _process_h5ad(task: DatasetTask, seed: int = 42) -> Tuple[sparse.csr_matrix,
             y_sel = np.ones(len(rows_idx), dtype=int) if task.psc_mode == "pos" else np.zeros(len(rows_idx), dtype=int)
 
         X_csr = _extract_h5_rows(mat_node, rows_idx, n_vars)
-        # Keep only rows that survived normalization filtering
-        nnz_before = np.diff(X_csr.indptr)
-        if X_csr.shape[0] >= 20:
-            keep = nnz_before >= 10
-            if keep.sum() >= 10 and keep.sum() < X_csr.shape[0]:
-                y_sel = y_sel[keep]
-        X_norm, genes_out = _normalize_csr_rows(X_csr, genes)
-        if len(y_sel) != X_norm.shape[0]:
-            y_sel = y_sel[: X_norm.shape[0]]
+        X_norm, genes_out, keep_rows = _normalize_csr_rows_with_mask(X_csr, genes)
+        y_sel = np.asarray(y_sel, dtype=int)[keep_rows]
+        assert len(y_sel) == X_norm.shape[0], f"Label/row mismatch: {len(y_sel)} vs {X_norm.shape[0]}"
         return X_norm, genes_out, y_sel
 
 
@@ -437,20 +444,23 @@ def _process_csv_gxc(task: DatasetTask, seed: int = 42) -> Tuple[sparse.csr_matr
             sel_idx = pos_i + neg_i
             sel_y = [1] * len(pos_i) + [0] * len(neg_i)
         elif task.psc_mode == "mixed_timecourse":
-            pos_i = [i for i, c in enumerate(cell_cols) if re.match(r"^H9\.(00h|12h)", c)]
+            # Exclude H9.12h (99% EOMES+, 57% CER1+ primitive streak onset) and H9.24h as ambiguous early diff;
+            # keep only clean Day-0 H9.00h (n=92) as POS and H9.36h/72h/96h endoderm (n=350) as NEG.
+            pos_i = [i for i, c in enumerate(cell_cols) if re.match(r"^H9\.00h", c)]
             neg_i = [i for i, c in enumerate(cell_cols) if re.match(r"^H9\.(36h|72h|96h)", c)]
             if len(neg_i) > 350:
                 neg_i = list(np.sort(rng.choice(neg_i, size=350, replace=False)))
             sel_idx = pos_i + neg_i
             sel_y = [1] * len(pos_i) + [0] * len(neg_i)
         elif task.psc_mode == "mixed_hesc":
+            # SCI-04 fix: Exclude ESC-77h as ambiguous (77h late timepoint shows primed pluripotency
+            # POU5F1=2.99/SOX2=0.91/SFRP2=0.65 alongside incipient SOX11/POU3F1/TNNT2/AFP noise,
+            # so neither is_psc=0 nor unambiguous is_psc=1 is appropriate); retain clean ESC-0h only.
             pos_i = [i for i, c in enumerate(cell_cols) if c.startswith("ESC-0h_")]
-            late_i = [i for i, c in enumerate(cell_cols) if c.startswith("ESC-77h_")]
-            if len(pos_i) > 250:
-                pos_i = list(np.sort(rng.choice(pos_i, size=250, replace=False)))
-            if len(late_i) > 250:
-                late_i = list(np.sort(rng.choice(late_i, size=250, replace=False)))
-            sel_idx = pos_i + late_i
+            n_keep = min(int(task.max_cells), len(pos_i))
+            if len(pos_i) > n_keep:
+                pos_i = list(np.sort(rng.choice(pos_i, size=n_keep, replace=False)))
+            sel_idx = pos_i
             sel_y = [1] * len(sel_idx)
         else:
             all_i = np.arange(len(cell_cols))
@@ -499,13 +509,10 @@ def _process_csv_gxc(task: DatasetTask, seed: int = 42) -> Tuple[sparse.csr_matr
     ).tocsr()
 
     y_arr = np.array(sel_y, dtype=int)
-    nnz_before = np.diff(M.indptr)
-    if M.shape[0] >= 20:
-        keep = nnz_before >= 10
-        if keep.sum() >= 10 and keep.sum() < M.shape[0]:
-            y_arr = y_arr[keep]
-    X_norm, genes_out = _normalize_csr_rows(M, genes)
-    return X_norm, genes_out, y_arr[: X_norm.shape[0]]
+    X_norm, genes_out, keep_rows = _normalize_csr_rows_with_mask(M, genes)
+    y_out = y_arr[keep_rows]
+    assert len(y_out) == X_norm.shape[0], f"Label/row mismatch: {len(y_out)} vs {X_norm.shape[0]}"
+    return X_norm, genes_out, y_out
 
 
 def _process_cxg_stream(fh, max_cells: int, meta_cols: int, sep: Optional[str], seed: int = 42) -> Tuple[sparse.csr_matrix, List[str], np.ndarray]:
@@ -775,7 +782,7 @@ def build_all_tasks() -> Tuple[List[DatasetTask], List[Dict[str, Any]]]:
         max_cells=600,
         extra={"sep": ","},
     ))
-    manifest.append({"file": os.path.relpath(p_tc, r"G:\My Drive"), "folder": "P&N Positive", "unit_id": "PN_POS_GSE75748_timecourse", "disposition": "ACTIVE_MIXED", "reason": "H9.00h/12h=POS, H9.36h/72h/96h=NEG"})
+    manifest.append({"file": os.path.relpath(p_tc, r"G:\My Drive"), "folder": "P&N Positive", "unit_id": "PN_POS_GSE75748_timecourse", "disposition": "ACTIVE_MIXED", "reason": "H9.00h=POS (92); H9.12h/24h excluded as ambiguous early endoderm induction; H9.36h/72h/96h=NEG (350)"})
 
     # 1e. P7 GSE226228 HSC\hESC_counts.txt
     p_hesc = os.path.join(PN_POS_ROOT, "P7 GSE226228 HSC", "hESC_counts.txt")
@@ -788,10 +795,10 @@ def build_all_tasks() -> Tuple[List[DatasetTask], List[Dict[str, Any]]]:
         lineage="pluripotent",
         protocol="10x Chromium",
         psc_mode="mixed_hesc",
-        max_cells=500,
+        max_cells=250,
         extra={"sep": "\t"},
     ))
-    manifest.append({"file": os.path.relpath(p_hesc, r"G:\My Drive"), "folder": "P&N Positive", "unit_id": "PN_POS_GSE226228_hESC", "disposition": "ACTIVE_POS", "reason": "GSE226228 undifferentiated hESC (ESC-0h + ESC-77h POU5F1+/NANOG+/SOX2+)"})
+    manifest.append({"file": os.path.relpath(p_hesc, r"G:\My Drive"), "folder": "P&N Positive", "unit_id": "PN_POS_GSE226228_hESC", "disposition": "ACTIVE_POS", "reason": "GSE226228 Day-0 naive hESC (ESC-0h=250 POS); ESC-77h excluded as ambiguous timecourse state [SCI-04]"})
 
     # === 2. P&N NEGATIVE (67 files) ===
     # 2a. Adult Heart
@@ -990,3 +997,202 @@ def build_all_tasks() -> Tuple[List[DatasetTask], List[Dict[str, Any]]]:
                 manifest.append({"file": os.path.relpath(fp, r"G:\My Drive"), "folder": f"Resipsc/{folder}", "unit_id": uid, "disposition": "ACTIVE_NEG", "reason": f"GEO UMI matrix ({folder})"})
 
     return tasks, manifest
+
+
+def discover_datasets_from_catalog(catalog_path: str, config_max_cells: int = 120) -> List[DatasetTask]:
+    """Discover datasets from a catalog CSV file.
+
+    This enables scaling beyond the ~229 hardcoded datasets in build_all_tasks().
+    Expected CSV columns: dataset_id, source_path, study_id, folder_group, lineage, protocol, psc_mode, max_cells (optional)
+
+    Args:
+        catalog_path: Path to CSV catalog file
+        config_max_cells: Default max_cells per dataset if not specified in catalog
+
+    Returns:
+        List of DatasetTask objects
+    """
+    import pandas as pd
+
+    tasks: List[DatasetTask] = []
+    df = pd.read_csv(catalog_path)
+
+    for _, row in df.iterrows():
+        source_path = str(row['source_path'])
+        if not os.path.exists(source_path):
+            continue
+
+        uid = str(row['dataset_id'])
+        study_id = str(row.get('study_id', uid))
+        folder_group = str(row.get('folder_group', 'Catalog'))
+        lineage = str(row.get('lineage', 'unknown'))
+        protocol = str(row.get('protocol', 'scRNA-seq'))
+        psc_mode = str(row.get('psc_mode', 'neg'))
+        max_cells = int(row.get('max_cells', config_max_cells))
+
+        # Determine format from extension
+        ext = os.path.splitext(source_path)[1].lower()
+        if ext in ['.h5', '.h5ad'] or '.ann' in source_path.lower():
+            kind = 'h5ad'
+        elif ext in ['.gz', '.mtx'] or '.mtx.gz' in source_path:
+            kind = 'mtx_triplet'
+        elif ext in ['.csv', '.tsv'] and '.spliced' not in source_path:
+            kind = 'csv_gxc'
+        else:
+            kind = 'csv_gxc'
+
+        tasks.append(DatasetTask(
+            unit_id=uid,
+            kind=kind,
+            source_paths=[source_path],
+            study_id=study_id,
+            folder_group=folder_group,
+            lineage=lineage,
+            protocol=protocol,
+            psc_mode=psc_mode,
+            max_cells=max_cells,
+        ))
+
+    return tasks
+
+
+def discover_datasets_from_cellxgene(
+    output_dir: str = "data/cellxgene_catalog",
+    max_datasets: int = 2000,
+    sample_rate: float = 0.1
+) -> str:
+    """Download dataset catalog from CellxGene mosaic API.
+
+    This function downloads the public CellxGene mosaic API to discover datasets.
+    Returns path to the downloaded catalog CSV.
+
+    Args:
+        output_dir: Directory to save catalog
+        max_datasets: Stop after this many datasets
+        sample_rate: Sample rate of datasets to include (0.0-1.0)
+
+    Returns:
+        Path to downloaded catalog CSV
+    """
+    import requests
+    import json
+    import random
+
+    os.makedirs(output_dir, exist_ok=True)
+    catalog_path = os.path.join(output_dir, "cellxgene_catalog.csv")
+
+    # CellxGene mosaic API endpoint
+    mosaic_url = "https://api.cellxgene.czbi.im/v1/published/datasets"
+
+    try:
+        response = requests.get(mosaic_url, timeout=60)
+        response.raise_for_status()
+        datasets = response.json()
+    except Exception:
+        # Return empty catalog if API unavailable
+        import csv
+        with open(catalog_path, 'w', newline='') as f:
+            writer = csv.writer(f)
+            writer.writerow(['dataset_id', 'source_path', 'study_id', 'folder_group', 'lineage', 'protocol', 'psc_mode', 'max_cells'])
+        return catalog_path
+
+    # Filter and sample datasets
+    sampled = []
+    for ds in datasets:
+        if len(sampled) >= max_datasets:
+            break
+        if random.random() > sample_rate:
+            continue
+
+        # Extract relevant fields
+        dataset_id = ds.get('id', ds.get('dataset_id', 'unknown'))
+        asset_url = ds.get('asset_url', '')
+
+        if not asset_url:
+            continue
+
+        sampled.append({
+            'dataset_id': dataset_id,
+            'source_path': asset_url,  # URL or local path
+            'study_id': ds.get('organism', 'human') + '_' + dataset_id[:8],
+            'folder_group': 'CellxGene',
+            'lineage': ds.get('tissue', 'unknown'),
+            'protocol': ds.get('technology', 'scRNA-seq'),
+            'psc_mode': 'neg',  # Default to negative (adult tissues)
+            'max_cells': 110,  # Default max cells
+        })
+
+    # Write catalog
+    import csv
+    with open(catalog_path, 'w', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=['dataset_id', 'source_path', 'study_id', 'folder_group', 'lineage', 'protocol', 'psc_mode', 'max_cells'])
+        writer.writeheader()
+        writer.writerows(sampled)
+
+    return catalog_path
+
+
+def build_extended_task_list(
+    config_max_cells: int = 120,
+    catalog_files: list = None,
+    cellxgene_sample_rate: float = 0.1,
+    target_datasets: int = 2000,
+) -> Tuple[List[DatasetTask], List[Dict[str, Any]]]:
+    """Build an extended task list from multiple sources.
+
+    Combines:
+    1. Hardcoded datasets from build_all_tasks()
+    2. Dataset catalogs (CSV files)
+    3. CellxGene mosaic API
+
+    This enables scaling beyond the ~229 hardcoded datasets.
+    """
+    tasks: List[DatasetTask] = []
+    manifest: List[Dict[str, Any]] = []
+
+    # 1. Add hardcoded datasets (existing ones)
+    hardcoded_tasks, hardcoded_manifest = build_all_tasks()
+    tasks.extend(hardcoded_tasks)
+    manifest.extend(hardcoded_manifest)
+
+    # 2. Add datasets from catalog files
+    if catalog_files:
+        for catalog_path in catalog_files:
+            if os.path.exists(catalog_path):
+                catalog_tasks = discover_datasets_from_catalog(catalog_path, config_max_cells)
+                tasks.extend(catalog_tasks)
+
+                # Add manifest entries for catalog datasets
+                for t in catalog_tasks:
+                    manifest.append({
+                        "file": t.source_paths[0] if t.source_paths else "unknown",
+                        "folder": t.folder_group,
+                        "unit_id": t.unit_id,
+                        "disposition": "ACTIVE_CATALOG",
+                        "reason": f"From catalog: {catalog_path}",
+                    })
+
+    # 3. Add datasets from CellxGene API (if needed to reach target)
+    if len(tasks) < target_datasets:
+        # Download CellxGene catalog
+        cx_catalog = discover_datasets_from_cellxgene(
+            max_datasets=target_datasets - len(tasks) + 500,
+            sample_rate=cellxgene_sample_rate
+        )
+
+        cx_tasks = discover_datasets_from_catalog(cx_catalog, config_max_cells)
+        for ct in cx_tasks:
+            if len(tasks) >= target_datasets:
+                break
+            # Avoid duplicates
+            if not any(t.unit_id == ct.unit_id for t in tasks):
+                tasks.append(ct)
+                manifest.append({
+                    "file": ct.source_paths[0] if ct.source_paths else "unknown",
+                    "folder": ct.folder_group,
+                    "unit_id": ct.unit_id,
+                    "disposition": "ACTIVE_CELLXGENE",
+                    "reason": f"CellxGene public dataset",
+                })
+
+    return tasks[:target_datasets], manifest[:target_datasets]

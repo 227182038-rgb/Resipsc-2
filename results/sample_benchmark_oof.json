@@ -4,22 +4,22 @@
   "evt_cutoff": 0.65,
   "n_sample_cells_per_replicate": 10000,
   "n_replicates": 50,
-  "n_held_out_psc_pool": 4180,
+  "n_held_out_psc_pool": 3828,
   "n_held_out_psc_studies": 6,
   "per_lineage": {
     "ectoderm": {
       "n_held_out_negatives": 5170,
       "n_studies": 20,
       "rule_of_three_fpr_bound": 0.00058,
-      "cell_fpr_at_0.65": 0.024952,
+      "cell_fpr_at_0.65": 0.021663,
       "cell_fpr_at_0.65_ci95": [
-        0.02104,
-        0.029569
+        0.018036,
+        0.026001
       ],
-      "cell_fpr_at_0.50": 0.030948,
+      "cell_fpr_at_0.50": 0.02882,
       "cell_fpr_at_0.50_ci95": [
-        0.026564,
-        0.036028
+        0.024598,
+        0.033742
       ],
       "levels": {
         "pct_0.0": {
@@ -38,15 +38,15 @@
             0.9287,
             1.0
           ],
-          "sample_quarantine_rate": 0.16,
-          "mean_fp_per_sample": 247.9,
+          "sample_quarantine_rate": 0.0,
+          "mean_fp_per_sample": 215.2,
           "mean_tp_per_sample": 0.0,
           "false_alarm_rate": 1.0,
           "false_alarm_ci95": [
             0.9287,
             1.0
           ],
-          "cell_fpr_in_batches": 0.02479
+          "cell_fpr_in_batches": 0.02152
         },
         "pct_10.0": {
           "target_pct": 10.0,
@@ -65,15 +65,15 @@
             1.0
           ],
           "sample_quarantine_rate": 1.0,
-          "mean_fp_per_sample": 228.62,
-          "mean_tp_per_sample": 691.82,
+          "mean_fp_per_sample": 198.18,
+          "mean_tp_per_sample": 610.28,
           "detection_rate": 1.0,
           "detection_rate_ci95": [
             0.9287,
             1.0
           ],
-          "mean_psc_cell_recall": 0.6918,
-          "mean_precision": 0.7517
+          "mean_psc_cell_recall": 0.6103,
+          "mean_precision": 0.755
         },
         "pct_1.0": {
           "target_pct": 1.0,
@@ -91,16 +91,16 @@
             0.9287,
             1.0
           ],
-          "sample_quarantine_rate": 1.0,
-          "mean_fp_per_sample": 250.24,
-          "mean_tp_per_sample": 69.12,
+          "sample_quarantine_rate": 0.86,
+          "mean_fp_per_sample": 216.22,
+          "mean_tp_per_sample": 61.72,
           "detection_rate": 1.0,
           "detection_rate_ci95": [
             0.9287,
             1.0
           ],
-          "mean_psc_cell_recall": 0.6912,
-          "mean_precision": 0.2167
+          "mean_psc_cell_recall": 0.6172,
+          "mean_precision": 0.2224
         },
         "pct_0.1": {
           "target_pct": 0.1,
@@ -118,16 +118,16 @@
             0.9287,
             1.0
           ],
-          "sample_quarantine_rate": 0.38,
-          "mean_fp_per_sample": 247.94,
-          "mean_tp_per_sample": 6.98,
+          "sample_quarantine_rate": 0.0,
+          "mean_fp_per_sample": 215.1,
+          "mean_tp_per_sample": 6.36,
           "detection_rate": 1.0,
           "detection_rate_ci95": [
             0.9287,
             1.0
           ],
-          "mean_psc_cell_recall": 0.698,
-          "mean_precision": 0.0274
+          "mean_psc_cell_recall": 0.636,
+          "mean_precision": 0.0289
         },
         "pct_0.01": {
           "target_pct": 0.01,
@@ -145,16 +145,16 @@
             0.9287,
             1.0
           ],
-          "sample_quarantine_rate": 0.16,
-          "mean_fp_per_sample": 247.12,
-          "mean_tp_per_sample": 0.76,
+          "sample_quarantine_rate": 0.0,
+          "mean_fp_per_sample": 215.56,
+          "mean_tp_per_sample": 0.72,
           "detection_rate": 1.0,
           "detection_rate_ci95": [
             0.9287,
             1.0
           ],
-          "mean_psc_cell_recall": 0.76,
-          "mean_precision": 0.0031
+          "mean_psc_cell_recall": 0.72,
+          "mean_precision": 0.0033
         }
       }
     },
@@ -167,10 +167,10 @@
         0.0,
         0.001046
       ],
-      "cell_fpr_at_0.50": 0.000272,
+      "cell_fpr_at_0.50": 0.0,
       "cell_fpr_at_0.50_ci95": [
-        4.8e-05,
-        0.001542
+        0.0,
+        0.001046
       ],
       "levels": {
         "pct_0.0": {
@@ -217,13 +217,13 @@
           ],
           "sample_quarantine_rate": 1.0,
           "mean_fp_per_sample": 0.0,
-          "mean_tp_per_sample": 696.6,
+          "mean_tp_per_sample": 615.66,
           "detection_rate": 1.0,
           "detection_rate_ci95": [
             0.9287,
             1.0
           ],
-          "mean_psc_cell_recall": 0.6966,
+          "mean_psc_cell_recall": 0.6157,
           "mean_precision": 1.0
         },
         "pct_1.0": {
@@ -244,13 +244,13 @@
           ],
           "sample_quarantine_rate": 0.0,
           "mean_fp_per_sample": 0.0,
-          "mean_tp_per_sample": 68.08,
+          "mean_tp_per_sample": 61.8,
           "detection_rate": 1.0,
           "detection_rate_ci95": [
             0.9287,
             1.0
           ],
-          "mean_psc_cell_recall": 0.6808,
+          "mean_psc_cell_recall": 0.618,
           "mean_precision": 1.0
         },
         "pct_0.1": {
@@ -271,13 +271,13 @@
           ],
           "sample_quarantine_rate": 0.0,
           "mean_fp_per_sample": 0.0,
-          "mean_tp_per_sample": 7.1,
+          "mean_tp_per_sample": 6.26,
           "detection_rate": 1.0,
           "detection_rate_ci95": [
             0.9287,
             1.0
           ],
-          "mean_psc_cell_recall": 0.71,
+          "mean_psc_cell_recall": 0.626,
           "mean_precision": 1.0
         },
         "pct_0.01": {
@@ -286,26 +286,26 @@
           "n_sample_cells": 10000,
           "n_psc_spiked": 1,
           "n_replicates": 50,
-          "sample_non_release_rate": 0.68,
+          "sample_non_release_rate": 0.62,
           "sample_non_release_ci95": [
-            0.5419,
-            0.7924
+            0.4815,
+            0.7414
           ],
-          "sample_any_flagged_rate": 0.68,
+          "sample_any_flagged_rate": 0.62,
           "sample_any_flagged_ci95": [
-            0.5419,
-            0.7924
+            0.4815,
+            0.7414
           ],
           "sample_quarantine_rate": 0.0,
           "mean_fp_per_sample": 0.0,
-          "mean_tp_per_sample": 0.68,
-          "detection_rate": 0.68,
+          "mean_tp_per_sample": 0.62,
+          "detection_rate": 0.62,
           "detection_rate_ci95": [
-            0.5419,
-            0.7924
+            0.4815,
+            0.7414
           ],
-          "mean_psc_cell_recall": 0.68,
-          "mean_precision": 0.68
+          "mean_psc_cell_recall": 0.62,
+          "mean_precision": 0.62
         }
       }
     },
@@ -313,15 +313,15 @@
       "n_held_out_negatives": 3468,
       "n_studies": 24,
       "rule_of_three_fpr_bound": 0.000865,
-      "cell_fpr_at_0.65": 0.047578,
+      "cell_fpr_at_0.65": 0.042099,
       "cell_fpr_at_0.65_ci95": [
-        0.04098,
-        0.055177
+        0.035907,
+        0.049305
       ],
-      "cell_fpr_at_0.50": 0.051903,
+      "cell_fpr_at_0.50": 0.049596,
       "cell_fpr_at_0.50_ci95": [
-        0.045003,
-        0.059794
+        0.042856,
+        0.057334
       ],
       "levels": {
         "pct_0.0": {
@@ -341,14 +341,14 @@
             1.0
           ],
           "sample_quarantine_rate": 1.0,
-          "mean_fp_per_sample": 484.7,
+          "mean_fp_per_sample": 428.38,
           "mean_tp_per_sample": 0.0,
           "false_alarm_rate": 1.0,
           "false_alarm_ci95": [
             0.9287,
             1.0
           ],
-          "cell_fpr_in_batches": 0.04847
+          "cell_fpr_in_batches": 0.042838
         },
         "pct_10.0": {
           "target_pct": 10.0,
@@ -367,15 +367,15 @@
             1.0
           ],
           "sample_quarantine_rate": 1.0,
-          "mean_fp_per_sample": 429.18,
-          "mean_tp_per_sample": 696.06,
+          "mean_fp_per_sample": 381.64,
+          "mean_tp_per_sample": 615.46,
           "detection_rate": 1.0,
           "detection_rate_ci95": [
             0.9287,
             1.0
           ],
-          "mean_psc_cell_recall": 0.6961,
-          "mean_precision": 0.6187
+          "mean_psc_cell_recall": 0.6155,
+          "mean_precision": 0.6174
         },
         "pct_1.0": {
           "target_pct": 1.0,
@@ -394,15 +394,15 @@
             1.0
           ],
           "sample_quarantine_rate": 1.0,
-          "mean_fp_per_sample": 475.06,
-          "mean_tp_per_sample": 68.66,
+          "mean_fp_per_sample": 418.74,
+          "mean_tp_per_sample": 61.86,
           "detection_rate": 1.0,
           "detection_rate_ci95": [
             0.9287,
             1.0
           ],
-          "mean_psc_cell_recall": 0.6866,
-          "mean_precision": 0.1265
+          "mean_psc_cell_recall": 0.6186,
+          "mean_precision": 0.1289
         },
         "pct_0.1": {
           "target_pct": 0.1,
@@ -421,15 +421,15 @@
             1.0
           ],
           "sample_quarantine_rate": 1.0,
-          "mean_fp_per_sample": 473.2,
-          "mean_tp_per_sample": 6.68,
+          "mean_fp_per_sample": 417.7,
+          "mean_tp_per_sample": 6.12,
           "detection_rate": 1.0,
           "detection_rate_ci95": [
             0.9287,
             1.0
           ],
-          "mean_psc_cell_recall": 0.668,
-          "mean_precision": 0.014
+          "mean_psc_cell_recall": 0.612,
+          "mean_precision": 0.0145
         },
         "pct_0.01": {
           "target_pct": 0.01,
@@ -448,15 +448,15 @@
             1.0
           ],
           "sample_quarantine_rate": 1.0,
-          "mean_fp_per_sample": 475.68,
-          "mean_tp_per_sample": 0.56,
+          "mean_fp_per_sample": 419.68,
+          "mean_tp_per_sample": 0.64,
           "detection_rate": 1.0,
           "detection_rate_ci95": [
             0.9287,
             1.0
           ],
-          "mean_psc_cell_recall": 0.56,
-          "mean_precision": 0.0012
+          "mean_psc_cell_recall": 0.64,
+          "mean_precision": 0.0015
         }
       }
     },
@@ -469,10 +469,10 @@
         0.0,
         0.002094
       ],
-      "cell_fpr_at_0.50": 0.0,
+      "cell_fpr_at_0.50": 0.001638,
       "cell_fpr_at_0.50_ci95": [
-        0.0,
-        0.002094
+        0.000557,
+        0.004806
       ],
       "levels": {
         "pct_0.0": {
@@ -519,13 +519,13 @@
           ],
           "sample_quarantine_rate": 1.0,
           "mean_fp_per_sample": 0.0,
-          "mean_tp_per_sample": 692.0,
+          "mean_tp_per_sample": 611.5,
           "detection_rate": 1.0,
           "detection_rate_ci95": [
             0.9287,
             1.0
           ],
-          "mean_psc_cell_recall": 0.692,
+          "mean_psc_cell_recall": 0.6115,
           "mean_precision": 1.0
         },
         "pct_1.0": {
@@ -546,13 +546,13 @@
           ],
           "sample_quarantine_rate": 0.0,
           "mean_fp_per_sample": 0.0,
-          "mean_tp_per_sample": 69.58,
+          "mean_tp_per_sample": 61.22,
           "detection_rate": 1.0,
           "detection_rate_ci95": [
             0.9287,
             1.0
           ],
-          "mean_psc_cell_recall": 0.6958,
+          "mean_psc_cell_recall": 0.6122,
           "mean_precision": 1.0
         },
         "pct_0.1": {
@@ -573,13 +573,13 @@
           ],
           "sample_quarantine_rate": 0.0,
           "mean_fp_per_sample": 0.0,
-          "mean_tp_per_sample": 6.72,
+          "mean_tp_per_sample": 6.02,
           "detection_rate": 1.0,
           "detection_rate_ci95": [
             0.9287,
             1.0
           ],
-          "mean_psc_cell_recall": 0.672,
+          "mean_psc_cell_recall": 0.602,
           "mean_precision": 1.0
         },
         "pct_0.01": {
@@ -588,26 +588,26 @@
           "n_sample_cells": 10000,
           "n_psc_spiked": 1,
           "n_replicates": 50,
-          "sample_non_release_rate": 0.7,
+          "sample_non_release_rate": 0.56,
           "sample_non_release_ci95": [
-            0.5625,
-            0.809
+            0.4231,
+            0.6884
           ],
-          "sample_any_flagged_rate": 0.7,
+          "sample_any_flagged_rate": 0.56,
           "sample_any_flagged_ci95": [
-            0.5625,
-            0.809
+            0.4231,
+            0.6884
           ],
           "sample_quarantine_rate": 0.0,
           "mean_fp_per_sample": 0.0,
-          "mean_tp_per_sample": 0.7,
-          "detection_rate": 0.7,
+          "mean_tp_per_sample": 0.56,
+          "detection_rate": 0.56,
           "detection_rate_ci95": [
-            0.5625,
-            0.809
+            0.4231,
+            0.6884
           ],
-          "mean_psc_cell_recall": 0.7,
-          "mean_precision": 0.7
+          "mean_psc_cell_recall": 0.56,
+          "mean_precision": 0.56
         }
       }
     },
@@ -615,15 +615,15 @@
       "n_held_out_negatives": 3930,
       "n_studies": 32,
       "rule_of_three_fpr_bound": 0.000763,
-      "cell_fpr_at_0.65": 0.0,
+      "cell_fpr_at_0.65": 0.000254,
       "cell_fpr_at_0.65_ci95": [
-        0.0,
-        0.000977
-      ],
-      "cell_fpr_at_0.50": 0.000254,
-      "cell_fpr_at_0.50_ci95": [
         4.5e-05,
         0.00144
+      ],
+      "cell_fpr_at_0.50": 0.000509,
+      "cell_fpr_at_0.50_ci95": [
+        0.00014,
+        0.001854
       ],
       "levels": {
         "pct_0.0": {
@@ -632,25 +632,25 @@
           "n_sample_cells": 10000,
           "n_psc_spiked": 0,
           "n_replicates": 50,
-          "sample_non_release_rate": 0.0,
+          "sample_non_release_rate": 0.9,
           "sample_non_release_ci95": [
-            0.0,
-            0.0713
+            0.7864,
+            0.9565
           ],
-          "sample_any_flagged_rate": 0.0,
+          "sample_any_flagged_rate": 0.9,
           "sample_any_flagged_ci95": [
-            0.0,
-            0.0713
+            0.7864,
+            0.9565
           ],
           "sample_quarantine_rate": 0.0,
-          "mean_fp_per_sample": 0.0,
+          "mean_fp_per_sample": 2.66,
           "mean_tp_per_sample": 0.0,
-          "false_alarm_rate": 0.0,
+          "false_alarm_rate": 0.9,
           "false_alarm_ci95": [
-            0.0,
-            0.0713
+            0.7864,
+            0.9565
           ],
-          "cell_fpr_in_batches": 0.0
+          "cell_fpr_in_batches": 0.000266
         },
         "pct_10.0": {
           "target_pct": 10.0,
@@ -669,15 +669,15 @@
             1.0
           ],
           "sample_quarantine_rate": 1.0,
-          "mean_fp_per_sample": 0.0,
-          "mean_tp_per_sample": 694.42,
+          "mean_fp_per_sample": 2.38,
+          "mean_tp_per_sample": 611.2,
           "detection_rate": 1.0,
           "detection_rate_ci95": [
             0.9287,
             1.0
           ],
-          "mean_psc_cell_recall": 0.6944,
-          "mean_precision": 1.0
+          "mean_psc_cell_recall": 0.6112,
+          "mean_precision": 0.9961
         },
         "pct_1.0": {
           "target_pct": 1.0,
@@ -696,15 +696,15 @@
             1.0
           ],
           "sample_quarantine_rate": 0.0,
-          "mean_fp_per_sample": 0.0,
-          "mean_tp_per_sample": 69.48,
+          "mean_fp_per_sample": 2.74,
+          "mean_tp_per_sample": 62.34,
           "detection_rate": 1.0,
           "detection_rate_ci95": [
             0.9287,
             1.0
           ],
-          "mean_psc_cell_recall": 0.6948,
-          "mean_precision": 1.0
+          "mean_psc_cell_recall": 0.6234,
+          "mean_precision": 0.9587
         },
         "pct_0.1": {
           "target_pct": 0.1,
@@ -723,15 +723,15 @@
             1.0
           ],
           "sample_quarantine_rate": 0.0,
-          "mean_fp_per_sample": 0.0,
-          "mean_tp_per_sample": 6.92,
+          "mean_fp_per_sample": 2.82,
+          "mean_tp_per_sample": 6.06,
           "detection_rate": 1.0,
           "detection_rate_ci95": [
             0.9287,
             1.0
           ],
-          "mean_psc_cell_recall": 0.692,
-          "mean_precision": 1.0
+          "mean_psc_cell_recall": 0.606,
+          "mean_precision": 0.6935
         },
         "pct_0.01": {
           "target_pct": 0.01,
@@ -739,26 +739,26 @@
           "n_sample_cells": 10000,
           "n_psc_spiked": 1,
           "n_replicates": 50,
-          "sample_non_release_rate": 0.6,
+          "sample_non_release_rate": 0.94,
           "sample_non_release_ci95": [
-            0.4618,
-            0.7239
+            0.8378,
+            0.9794
           ],
-          "sample_any_flagged_rate": 0.6,
+          "sample_any_flagged_rate": 0.94,
           "sample_any_flagged_ci95": [
-            0.4618,
-            0.7239
+            0.8378,
+            0.9794
           ],
           "sample_quarantine_rate": 0.0,
-          "mean_fp_per_sample": 0.0,
-          "mean_tp_per_sample": 0.6,
-          "detection_rate": 0.6,
+          "mean_fp_per_sample": 2.5,
+          "mean_tp_per_sample": 0.64,
+          "detection_rate": 0.94,
           "detection_rate_ci95": [
-            0.4618,
-            0.7239
+            0.8378,
+            0.9794
           ],
-          "mean_psc_cell_recall": 0.6,
-          "mean_precision": 0.6
+          "mean_psc_cell_recall": 0.64,
+          "mean_precision": 0.2345
         }
       }
     },
@@ -766,15 +766,15 @@
       "n_held_out_negatives": 14399,
       "n_studies": 87,
       "rule_of_three_fpr_bound": 0.000208,
-      "cell_fpr_at_0.65": 0.020418,
+      "cell_fpr_at_0.65": 0.017987,
       "cell_fpr_at_0.65_ci95": [
-        0.018233,
-        0.022859
+        0.015942,
+        0.02029
       ],
-      "cell_fpr_at_0.50": 0.023682,
+      "cell_fpr_at_0.50": 0.02264,
       "cell_fpr_at_0.50_ci95": [
-        0.021323,
-        0.026296
+        0.020335,
+        0.0252
       ],
       "levels": {
         "pct_0.0": {
@@ -794,14 +794,14 @@
             1.0
           ],
           "sample_quarantine_rate": 0.0,
-          "mean_fp_per_sample": 205.62,
+          "mean_fp_per_sample": 180.12,
           "mean_tp_per_sample": 0.0,
           "false_alarm_rate": 1.0,
           "false_alarm_ci95": [
             0.9287,
             1.0
           ],
-          "cell_fpr_in_batches": 0.020562
+          "cell_fpr_in_batches": 0.018012
         },
         "pct_10.0": {
           "target_pct": 10.0,
@@ -820,15 +820,15 @@
             1.0
           ],
           "sample_quarantine_rate": 1.0,
-          "mean_fp_per_sample": 182.96,
-          "mean_tp_per_sample": 695.1,
+          "mean_fp_per_sample": 161.66,
+          "mean_tp_per_sample": 613.02,
           "detection_rate": 1.0,
           "detection_rate_ci95": [
             0.9287,
             1.0
           ],
-          "mean_psc_cell_recall": 0.6951,
-          "mean_precision": 0.7918
+          "mean_psc_cell_recall": 0.613,
+          "mean_precision": 0.7915
         },
         "pct_1.0": {
           "target_pct": 1.0,
@@ -846,16 +846,16 @@
             0.9287,
             1.0
           ],
-          "sample_quarantine_rate": 0.74,
-          "mean_fp_per_sample": 203.18,
-          "mean_tp_per_sample": 69.94,
+          "sample_quarantine_rate": 0.06,
+          "mean_fp_per_sample": 178.94,
+          "mean_tp_per_sample": 61.14,
           "detection_rate": 1.0,
           "detection_rate_ci95": [
             0.9287,
             1.0
           ],
-          "mean_psc_cell_recall": 0.6994,
-          "mean_precision": 0.2566
+          "mean_psc_cell_recall": 0.6114,
+          "mean_precision": 0.255
         },
         "pct_0.1": {
           "target_pct": 0.1,
@@ -874,15 +874,15 @@
             1.0
           ],
           "sample_quarantine_rate": 0.0,
-          "mean_fp_per_sample": 201.62,
-          "mean_tp_per_sample": 7.18,
+          "mean_fp_per_sample": 178.28,
+          "mean_tp_per_sample": 6.22,
           "detection_rate": 1.0,
           "detection_rate_ci95": [
             0.9287,
             1.0
           ],
-          "mean_psc_cell_recall": 0.718,
-          "mean_precision": 0.0344
+          "mean_psc_cell_recall": 0.622,
+          "mean_precision": 0.0337
         },
         "pct_0.01": {
           "target_pct": 0.01,
@@ -901,15 +901,15 @@
             1.0
           ],
           "sample_quarantine_rate": 0.0,
-          "mean_fp_per_sample": 202.4,
-          "mean_tp_per_sample": 0.54,
+          "mean_fp_per_sample": 178.9,
+          "mean_tp_per_sample": 0.52,
           "detection_rate": 1.0,
           "detection_rate_ci95": [
             0.9287,
             1.0
           ],
-          "mean_psc_cell_recall": 0.54,
-          "mean_precision": 0.0026
+          "mean_psc_cell_recall": 0.52,
+          "mean_precision": 0.0029
         }
       }
     }

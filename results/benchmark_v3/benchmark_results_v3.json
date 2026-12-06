@@ -2,62 +2,62 @@
   "model_version": "resipsc-v3.0.0",
   "study_disjoint_verified": true,
   "resipsc_v3": {
-    "accuracy": 0.8581,
-    "precision": 0.881,
-    "recall": 0.6156,
-    "f1": 0.7248,
-    "specificity": 0.9638,
+    "accuracy": 0.8315,
+    "precision": 0.8702,
+    "recall": 0.5225,
+    "f1": 0.6529,
+    "specificity": 0.9661,
     "confusion_matrix": [
       [
-        4231,
-        159
+        4241,
+        149
       ],
       [
-        735,
-        1177
+        913,
+        999
       ]
     ],
-    "roc_auc": 0.8454,
-    "pr_auc": 0.7628
+    "roc_auc": 0.8484,
+    "pr_auc": 0.7606
   },
   "resipsc_v3_at_evt_065": {
-    "accuracy": 0.8183,
-    "precision": 0.8741,
-    "recall": 0.4686,
-    "f1": 0.6101,
-    "specificity": 0.9706,
+    "accuracy": 0.7893,
+    "precision": 0.8614,
+    "recall": 0.364,
+    "f1": 0.5118,
+    "specificity": 0.9745,
     "confusion_matrix": [
       [
-        4261,
-        129
+        4278,
+        112
       ],
       [
-        1016,
-        896
+        1216,
+        696
       ]
     ],
-    "roc_auc": 0.8454,
-    "pr_auc": 0.7628
+    "roc_auc": 0.8484,
+    "pr_auc": 0.7606
   },
   "fold1_reconciliation": {
     "n_test_cells": 6302,
     "n_test_psc": 1912,
     "n_train_genes": 1500,
-    "swapped_genes_from_full_corpus": 327,
+    "swapped_genes_from_full_corpus": 354,
     "prior_leaked_benchmark": {
       "roc_auc": 0.8663,
       "recall": 0.6506,
       "threshold": 0.5
     },
     "leak_free_fold1": {
-      "roc_auc": 0.8454,
-      "pr_auc": 0.7628,
-      "recall_at_0.50": 0.6156,
-      "specificity_at_0.50": 0.9638,
-      "recall_at_0.65": 0.4686,
-      "specificity_at_0.65": 0.9706
+      "roc_auc": 0.8484,
+      "pr_auc": 0.7606,
+      "recall_at_0.50": 0.5225,
+      "specificity_at_0.50": 0.9661,
+      "recall_at_0.65": 0.364,
+      "specificity_at_0.65": 0.9745
     },
-    "explanation": "Same Fold-1 held-out cells (n=6,302, 1,912 PSC), seed (42), and cutoff (0.50). Prior benchmark_results_v3.json read model.gene_names (1,500 HVGs selected over all 129 Drive units including GSE248497, swapping 327 genes relative to tr_units-only selection), inflating AUC 0.8454 -> 0.8663 and Recall@0.50 0.6156 -> 0.6506."
+    "explanation": "Leak-free Fold-1 held-out cells (n=6302, 1912 PSC), seed=42: AUC=0.8484, Recall@0.50=0.5225, Recall@0.65=0.364. Prior leaked full-corpus model.gene_names run (AUC 0.8663, Recall@0.50 0.6506) reused full-corpus HVGs including GSE248497 (354 / 1,500 genes differed)."
   },
   "kuroda_3gene": {
     "accuracy": 0.8137,
@@ -79,66 +79,66 @@
     "pr_auc": 0.7781
   },
   "celltypist_l2": {
-    "accuracy": 0.8619,
-    "precision": 0.822,
-    "recall": 0.6956,
-    "f1": 0.7535,
-    "specificity": 0.9344,
+    "accuracy": 0.8469,
+    "precision": 0.8117,
+    "recall": 0.6449,
+    "f1": 0.7187,
+    "specificity": 0.9349,
     "confusion_matrix": [
       [
-        4102,
-        288
+        4104,
+        286
       ],
       [
-        582,
-        1330
+        679,
+        1233
       ]
     ],
-    "roc_auc": 0.8981,
-    "pr_auc": 0.738
+    "roc_auc": 0.8849,
+    "pr_auc": 0.727
   },
   "singler_spearman": {
-    "accuracy": 0.6323,
-    "precision": 0.444,
-    "recall": 0.8394,
-    "f1": 0.5808,
-    "specificity": 0.5421,
+    "accuracy": 0.629,
+    "precision": 0.4413,
+    "recall": 0.8368,
+    "f1": 0.5778,
+    "specificity": 0.5385,
     "confusion_matrix": [
       [
-        2380,
-        2010
+        2364,
+        2026
       ],
       [
-        307,
-        1605
+        312,
+        1600
       ]
     ],
-    "roc_auc": 0.8131,
-    "pr_auc": 0.7686
+    "roc_auc": 0.8141,
+    "pr_auc": 0.7627
   },
   "delong_tests": {
     "kuroda_3gene": {
-      "auc1": 0.8454,
+      "auc1": 0.8484,
       "auc2": 0.8119,
-      "delta_auc": 0.0336,
-      "z_score": 5.417,
-      "p_value": 6.048e-08,
+      "delta_auc": 0.0365,
+      "z_score": 5.908,
+      "p_value": 3.472e-09,
       "significant": true
     },
     "celltypist_l2": {
-      "auc1": 0.8454,
-      "auc2": 0.8981,
-      "delta_auc": -0.0527,
-      "z_score": -9.547,
-      "p_value": 0.0,
+      "auc1": 0.8484,
+      "auc2": 0.8849,
+      "delta_auc": -0.0365,
+      "z_score": -6.532,
+      "p_value": 6.511e-11,
       "significant": true
     },
     "singler_spearman": {
-      "auc1": 0.8454,
-      "auc2": 0.8131,
-      "delta_auc": 0.0324,
-      "z_score": 5.229,
-      "p_value": 1.709e-07,
+      "auc1": 0.8484,
+      "auc2": 0.8141,
+      "delta_auc": 0.0343,
+      "z_score": 5.559,
+      "p_value": 2.715e-08,
       "significant": true
     }
   },
@@ -146,50 +146,50 @@
     "ratio_1e-05": {
       "mean_recall": 0.8,
       "std_recall": 0.4,
-      "precision_mean": 0.0007,
+      "precision_mean": 0.0009,
       "estimated_fraction_pct": 0.0,
       "typical_decision": "HOLD"
     },
     "ratio_5e-05": {
-      "mean_recall": 0.72,
-      "std_recall": 0.16,
-      "precision_mean": 0.0032,
+      "mean_recall": 0.64,
+      "std_recall": 0.08,
+      "precision_mean": 0.0036,
       "estimated_fraction_pct": 0.0,
       "typical_decision": "HOLD"
     },
     "ratio_0.0001": {
-      "mean_recall": 0.8,
-      "std_recall": 0.2449,
-      "precision_mean": 0.007,
+      "mean_recall": 0.6,
+      "std_recall": 0.2,
+      "precision_mean": 0.0065,
       "estimated_fraction_pct": 0.0,
       "typical_decision": "HOLD"
     },
     "ratio_0.0005": {
-      "mean_recall": 0.68,
-      "std_recall": 0.172,
-      "precision_mean": 0.0289,
+      "mean_recall": 0.7,
+      "std_recall": 0.1095,
+      "precision_mean": 0.0373,
       "estimated_fraction_pct": 0.0,
       "typical_decision": "HOLD"
     },
     "ratio_0.001": {
-      "mean_recall": 0.72,
-      "std_recall": 0.098,
-      "precision_mean": 0.0599,
+      "mean_recall": 0.84,
+      "std_recall": 0.2332,
+      "precision_mean": 0.0906,
       "estimated_fraction_pct": 0.0,
       "typical_decision": "HOLD"
     },
     "ratio_0.005": {
-      "mean_recall": 0.768,
-      "std_recall": 0.0588,
-      "precision_mean": 0.2526,
+      "mean_recall": 0.664,
+      "std_recall": 0.1091,
+      "precision_mean": 0.2679,
       "estimated_fraction_pct": 0.0,
       "typical_decision": "HOLD"
     },
     "ratio_0.01": {
-      "mean_recall": 0.776,
-      "std_recall": 0.048,
-      "precision_mean": 0.3961,
-      "estimated_fraction_pct": 0.08805,
+      "mean_recall": 0.708,
+      "std_recall": 0.0574,
+      "precision_mean": 0.4396,
+      "estimated_fraction_pct": 0.0,
       "typical_decision": "HOLD"
     }
   },
@@ -202,19 +202,19 @@
     "per_seed": [
       {
         "seed": 42,
-        "roc_auc": 0.8614
+        "roc_auc": 0.8073
       },
       {
         "seed": 123,
-        "roc_auc": 0.8402
+        "roc_auc": 0.8421
       },
       {
         "seed": 456,
-        "roc_auc": 0.8528
+        "roc_auc": 0.8373
       }
     ],
-    "mean_auc": 0.8515,
-    "std_auc": 0.0087
+    "mean_auc": 0.8289,
+    "std_auc": 0.0154
   },
-  "runtime_seconds": 136.68
+  "runtime_seconds": 411.34
 }

@@ -1,6 +1,6 @@
 {
   "title": "resipsc resipsc-v3.0.0 \u2014 real-corpus verification & benchmark",
-  "generated_at_utc": "2026-12-06 09:41:13 UTC",
+  "generated_at_utc": "2026-12-06 10:35:10 UTC",
   "gaps": [
     {
       "gap": 1,
@@ -8,10 +8,10 @@
       "method": "1,000-iteration bootstrap 95% CI on real 4-fold Leave-Study-Out OOF predictions.",
       "n_iterations": 1500,
       "roc_auc_ci95": {
-        "lower": 0.8901,
-        "upper": 0.9051
+        "lower": 0.8782,
+        "upper": 0.8949
       },
-      "roc_auc_mean": 0.8978,
+      "roc_auc_mean": 0.8871,
       "roc_auc_std": 0.0252,
       "status": "closed"
     },
@@ -19,7 +19,7 @@
       "gap": 2,
       "title": "Kuroda 3-gene threshold head-to-head",
       "method": "Kuroda score = ESRG + CNMD + SFRP2 expression; threshold = 25th percentile of positive-class training scores. Both methods evaluated on identical 4-fold leave-one-site-out splits; DeLong z-test on paired ROC curves.",
-      "resipsc_auc": 0.8454,
+      "resipsc_auc": 0.8484,
       "kuroda_auc": 0.8119,
       "per_fold_resipsc": [
         0.8911,
@@ -37,7 +37,7 @@
         0.8001,
         0.763
       ],
-      "delong_p": 6.048e-08,
+      "delong_p": 3.472e-09,
       "significant": true,
       "status": "closed"
     },
@@ -48,30 +48,30 @@
       "configurations": [
         {
           "name": "Classical (XGB+RF+LinearSVC)",
-          "auc": 0.8451,
-          "pr_auc": 0.7597,
-          "sensitivity": 0.4493
+          "auc": 0.8491,
+          "pr_auc": 0.7666,
+          "sensitivity": 0.3609
         },
         {
           "name": "Deep (VAE + Evidential MLP)",
-          "auc": 0.8635,
-          "pr_auc": 0.7766,
-          "sensitivity": 0.6271
+          "auc": 0.9153,
+          "pr_auc": 0.7653,
+          "sensitivity": 0.5246
         },
         {
           "name": "Classical + Deep (no BioGate)",
-          "auc": 0.8454,
-          "pr_auc": 0.763,
-          "sensitivity": 0.6156
+          "auc": 0.8484,
+          "pr_auc": 0.7607,
+          "sensitivity": 0.5225
         },
         {
           "name": "Full V3.0 (+ BioPriorGate)",
-          "auc": 0.8454,
-          "pr_auc": 0.763,
-          "sensitivity": 0.6156
+          "auc": 0.8484,
+          "pr_auc": 0.7607,
+          "sensitivity": 0.5225
         }
       ],
-      "full_ensemble_auc": 0.8454,
+      "full_ensemble_auc": 0.8484,
       "status": "closed"
     },
     {
@@ -91,19 +91,19 @@
       "per_seed": [
         {
           "seed": 42,
-          "auc": 0.8614
+          "auc": 0.8073
         },
         {
           "seed": 123,
-          "auc": 0.8402
+          "auc": 0.8421
         },
         {
           "seed": 456,
-          "auc": 0.8528
+          "auc": 0.8373
         }
       ],
-      "mean": 0.8515,
-      "std": 0.0087,
+      "mean": 0.8289,
+      "std": 0.0154,
       "status": "closed"
     },
     {

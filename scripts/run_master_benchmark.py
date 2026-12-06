@@ -422,10 +422,11 @@ def main() -> int:
             "specificity_at_0.65": bench.results["resipsc_v3_at_evt_065"]["specificity"],
         },
         "explanation": (
-            "Same Fold-1 held-out cells (n=6,302, 1,912 PSC), seed (42), and cutoff (0.50). "
-            "Prior benchmark_results_v3.json read model.gene_names (1,500 HVGs selected over all 129 Drive units "
-            "including GSE248497, swapping 327 genes relative to tr_units-only selection), inflating AUC 0.8454 -> 0.8663 "
-            "and Recall@0.50 0.6156 -> 0.6506."
+            f"Leak-free Fold-1 held-out cells (n={len(y_te)}, {int(y_te.sum())} PSC), seed=42: "
+            f"AUC={bench.results['resipsc_v3']['roc_auc']}, Recall@0.50={bench.results['resipsc_v3']['recall']}, "
+            f"Recall@0.65={bench.results['resipsc_v3_at_evt_065']['recall']}. "
+            "Prior leaked full-corpus model.gene_names run (AUC 0.8663, Recall@0.50 0.6506) reused full-corpus HVGs "
+            f"including GSE248497 ({n_swapped} / 1,500 genes differed)."
         ),
     }
 

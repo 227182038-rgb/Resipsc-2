@@ -386,6 +386,7 @@ def run_100k_spikein_titration(
     neg_mature_mask_parts: List[np.ndarray] = []
     psc_probs_parts: List[np.ndarray] = []
     psc_epis_parts: List[np.ndarray] = []
+    fold_cv_meta: Dict[int, Dict[str, Any]] = {}
 
     n_total_cells = sum(int(u["X"].shape[0]) for u in units)
     epi_oof_re = np.zeros(n_total_cells, dtype=np.float32)
@@ -423,6 +424,10 @@ def run_100k_spikein_titration(
         gres_te = mf.bio_gate.evaluate_matrix(X_te, genes_f, ev_te["prob"])
         p_te_raw = np.asarray(gres_te["gated_probs"], dtype=np.float32)
         epi_te = np.asarray(ev_te["epistemic"], dtype=np.float32)
+        fold_cv_meta[fold] = {
+            "biogate_suppressed": int(gres_te["n_suppressed"]),
+            "mean_epistemic": round(float(np.mean(epi_te)), 4),
+        }
         pos = 0
         for ui in te_idx:
             s0, s1 = unit_offsets[ui]
@@ -612,13 +617,19 @@ def run_100k_spikein_titration(
             agg_entry["precision_mean"], agg_entry["raw_pct_mean"], typ_dec,
         )
 
-    # Use canonical saved OOF predictions if aligned (from Nov 28 CV run), alongside OOF epistemic
+    # Sync OOF predictions archive cleanly when corpus/labels updated (without retraining final_model.pkl)
     y_all = np.concatenate([u["y"] for u in units])
     p_oof_for_sample = p_oof_re
+    oof_aligned = False
     if os.path.exists("results/oof_predictions.npz"):
         d_oof = np.load("results/oof_predictions.npz")
         if len(d_oof["p_oof"]) == len(y_all) and np.array_equal(d_oof["y_all"], y_all):
             p_oof_for_sample = np.asarray(d_oof["p_oof"], dtype=np.float32)
+            oof_aligned = True
+    if not oof_aligned:
+        LOGGER.info("Refreshing results/oof_predictions.npz (%d cells, %d PSC) from 4-fold LSO OOF evaluation", len(y_all), int(y_all.sum()))
+        np.savez_compressed("results/oof_predictions.npz", p_oof=p_oof_re, y_all=y_all)
+        p_oof_for_sample = p_oof_re
 
     sample_bench = run_held_out_sample_benchmark(
         units=units,
@@ -653,6 +664,7 @@ def run_100k_spikein_titration(
         "aggregated": [a for a in agg_rows if a["ratio"] > 0],
         "aggregated_all": agg_rows,
         "sample_level_benchmark_oof": sample_bench,
+        "fold_cv_meta": {str(k + 1): v for k, v in fold_cv_meta.items()},
         "limit_of_detection_fraction": 0.00001 if bg_fp_rate < 0.0005 else "precision-limited_by_day2_day5_mesoderm_FPs",
         "headline": "Strictly OOF 100k-cell real-cohort spike-in sweep (SCI-01 fix; never evaluates final_model.pkl on training cells)",
         "wet_lab_reference_lines": [
@@ -837,8 +849,57 @@ def generate_v3_publication_figures(
     LOGGER.info("Saved 300-DPI V3.0 figures to paper/figures/figure_main(.png/.pdf) & figure_main_v3(.png/.pdf)")
 
 
-def enrich_drive_cv_from_oof(units: List[Dict[str, Any]], cv_path: str = "results/drive_cv_results.json") -> Dict[str, Any]:
-    """Verify study-disjoint folds and enrich drive_cv_results.json from saved OOF predictions (zero retraining)."""
+def _sync_corpus_tables_from_units(units: List[Dict[str, Any]]) -> None:
+    """Refresh dataset_registry.csv and drive_ingestion_manifest.csv cell counts without modifying models."""
+    import pandas as pd
+    from scripts.drive_corpus import build_all_tasks
+
+    tasks, manifest = build_all_tasks()
+    task_by_id = {t.unit_id: t for t in tasks}
+    unit_by_id = {u["unit_id"]: u for u in units}
+
+    reg_rows = []
+    for u in units:
+        uid = u["unit_id"]
+        tmeta = task_by_id.get(uid)
+        n_c = int(u["X"].shape[0])
+        n_p = int(u["y"].sum())
+        reg_rows.append({
+            "dataset_id": uid,
+            "study_id": str(u["study_ids"][0]),
+            "publication": tmeta.folder_group if tmeta else "Google Drive",
+            "country": "Multi-center public",
+            "protocol": u["protocol"],
+            "lineage": u["lineage"],
+            "n_cells": n_c,
+            "n_psc": n_p,
+            "psc_pct": round(100.0 * n_p / max(1, n_c), 3),
+            "source": "real (Google Drive corpus)",
+        })
+    pd.DataFrame(reg_rows).to_csv("results/dataset_registry.csv", index=False)
+
+    for row in manifest:
+        uid = row["unit_id"]
+        u = unit_by_id.get(uid)
+        if u is not None:
+            row["extraction_status"] = "CACHED"
+            row["cells_extracted"] = int(u["X"].shape[0])
+            row["psc_cells"] = int(u["y"].sum())
+            row["genes"] = int(len(u["genes"]))
+        else:
+            row["extraction_status"] = row["disposition"]
+            row["cells_extracted"] = 0
+            row["psc_cells"] = 0
+            row["genes"] = 0
+    pd.DataFrame(manifest).to_csv("results/drive_ingestion_manifest.csv", index=False)
+
+
+def enrich_drive_cv_from_oof(
+    units: List[Dict[str, Any]],
+    cv_path: str = "results/drive_cv_results.json",
+    fold_cv_meta: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Verify study-disjoint folds and enrich drive_cv_results.json from saved OOF predictions (zero model change)."""
     drive_cv = load_json(cv_path)
     d_oof = np.load("results/oof_predictions.npz")
     p_oof = np.asarray(d_oof["p_oof"], dtype=np.float32)
@@ -871,8 +932,9 @@ def enrich_drive_cv_from_oof(units: List[Dict[str, Any]], cv_path: str = "result
         te_bd = compute_study_and_lineage_breakdown(te_units, p_f, y_f, germ_layer_of, evt_cutoff=evt_cutoff)
         m50 = binary_metrics_block(y_f, p_f, thr=0.50)
         mevt = binary_metrics_block(y_f, p_f, thr=evt_cutoff)
+        fmeta = (fold_cv_meta or {}).get(str(fold + 1)) or {}
         prev = next((r for r in drive_cv.get("per_fold", []) if r.get("fold") == fold + 1), {})
-        new_per_fold.append({
+        fold_out = {
             **prev,
             "fold": fold + 1,
             "held_out_pos_studies": sorted({str(u["study_ids"][0]) for u in te_units if (u["y"] == 1).any()}),
@@ -893,7 +955,11 @@ def enrich_drive_cv_from_oof(units: List[Dict[str, Any]], cv_path: str = "result
             "metrics_at_0.50": m50,
             f"metrics_at_{evt_cutoff}": mevt,
             "per_study": te_bd["per_study"],
-        })
+        }
+        if fmeta:
+            fold_out["biogate_suppressed"] = fmeta.get("biogate_suppressed", prev.get("biogate_suppressed"))
+            fold_out["mean_epistemic"] = fmeta.get("mean_epistemic", prev.get("mean_epistemic"))
+        new_per_fold.append(fold_out)
 
     oof_bd = compute_study_and_lineage_breakdown(
         units, p_oof, y_all, germ_layer_of, fold_ids=fold_ids, evt_cutoff=evt_cutoff
@@ -908,14 +974,51 @@ def enrich_drive_cv_from_oof(units: List[Dict[str, Any]], cv_path: str = "result
         f"spec_{evt_cutoff}_mean": round(float(np.mean([f[f"metrics_at_{evt_cutoff}"]["specificity"] for f in new_per_fold])), 4),
     }
 
+    rng_b = np.random.default_rng(42)
+    boot_aucs = []
+    n_tot = len(y_all)
+    for _ in range(1000):
+        idx = rng_b.integers(0, n_tot, size=n_tot)
+        yb = y_all[idx]
+        if len(np.unique(yb)) == 2:
+            boot_aucs.append(roc_auc_score(yb, p_oof[idx]))
+    ci_lo = float(np.percentile(boot_aucs, 2.5))
+    ci_hi = float(np.percentile(boot_aucs, 97.5))
+
+    pooled_50 = binary_metrics_block(y_all, p_oof, thr=0.50)
+    pooled_evt = binary_metrics_block(y_all, p_oof, thr=evt_cutoff)
     pooled_block = {
         "label": "pooled (dominated by largest study)",
         **(drive_cv.get("oof_metrics") or {}),
+        "decision_threshold_used": evt_cutoff,
+        "roc_auc": pooled_50["roc_auc"],
+        "pr_auc": pooled_50["pr_auc"],
+        "roc_auc_ci95": [round(ci_lo, 4), round(ci_hi, 4)],
+        "roc_auc_ci95_bootstrap": [round(ci_lo, 4), round(ci_hi, 4)],
+        "sensitivity": pooled_evt["sensitivity"],
+        "specificity": pooled_evt["specificity"],
+        "fpr": round(1.0 - float(pooled_evt["specificity"]), 4),
+        "sensitivity_at_evt": pooled_evt["sensitivity"],
+        "specificity_at_evt": pooled_evt["specificity"],
+        "fpr_at_evt": round(1.0 - float(pooled_evt["specificity"]), 4),
+        "sensitivity_at_0.5": pooled_50["sensitivity"],
+        "specificity_at_0.5": pooled_50["specificity"],
         "n_cells": int(len(y_all)),
         "n_pos": int((y_all == 1).sum()),
         "n_neg": int((y_all == 0).sum()),
-        "at_0.50": binary_metrics_block(y_all, p_oof, thr=0.50),
-        f"at_{evt_cutoff}": binary_metrics_block(y_all, p_oof, thr=evt_cutoff),
+        "at_0.50": pooled_50,
+        f"at_{evt_cutoff}": pooled_evt,
+    }
+    n_pos_tot = int((y_all == 1).sum())
+    n_tot_c = int(len(y_all))
+    drive_cv["corpus"] = {
+        **(drive_cv.get("corpus") or {}),
+        "n_units": len(units),
+        "n_cells": n_tot_c,
+        "n_psc": n_pos_tot,
+        "n_neg": n_tot_c - n_pos_tot,
+        "psc_pct": round(100.0 * n_pos_tot / max(1, n_tot_c), 2),
+        "n_studies": len({str(u["study_ids"][0]) for u in units}),
     }
     drive_cv["study_disjoint_verified"] = study_meta["study_disjoint_verified"]
     drive_cv["study_to_fold"] = study_meta["study_to_fold"]
@@ -960,10 +1063,13 @@ def main() -> int:
     units = [load_unit_npz(os.path.join(CACHE_DIR, f)) for f in sorted(os.listdir(CACHE_DIR)) if f.endswith(".npz")]
     units = [u for u in units if u["X"].shape[0] > 0]
 
-    drive_cv = enrich_drive_cv_from_oof(units, "results/drive_cv_results.json")
+    lod_dict, spikein_dash = run_100k_spikein_titration(model, units)
+    drive_cv = enrich_drive_cv_from_oof(
+        units, "results/drive_cv_results.json", fold_cv_meta=spikein_dash.get("fold_cv_meta")
+    )
+    _sync_corpus_tables_from_units(units)
     lineage_res = run_cross_lineage_lolo(units)
     ablation_res = run_ablation_fold1(units, list(model.gene_names))
-    lod_dict, spikein_dash = run_100k_spikein_titration(model, units)
 
     bench_v3 = load_json("results/benchmark_v3/benchmark_results_v3.json")
 
