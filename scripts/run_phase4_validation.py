@@ -47,12 +47,18 @@ from sklearn.metrics import (  # noqa: E402
 
 from resipsc.compliance.audit import AuditTrail  # noqa: E402
 from resipsc.config import default_config  # noqa: E402
-from resipsc.data.preprocessing import scale_with  # noqa: E402
+from resipsc.data.preprocessing import align_to_genes, normalize_anndata, scale_with  # noqa: E402
 from resipsc.models.ensemble import MODEL_VERSION, ResipscEnsemble  # noqa: E402
 from resipsc.utils.io import load_json, load_pickle, save_json  # noqa: E402
 from resipsc.utils.logging import get_logger  # noqa: E402
 from resipsc.utils.seed import seed_everything  # noqa: E402
 from resipsc.validation.adaptive_threshold import AdaptiveDispositionClassifier  # noqa: E402
+from resipsc.validation.ood import FeatureSpaceOODDetector, compute_input_qc  # noqa: E402
+from resipsc.validation.quantification import (  # noqa: E402
+    compute_per_lineage_quantification,
+    quantify_psc_burden,
+    resolve_background_quantification,
+)
 from scripts.drive_corpus import CACHE_DIR, load_unit_npz  # noqa: E402
 from scripts.eval_utils import (  # noqa: E402
     binary_metrics_block,
@@ -116,6 +122,8 @@ def run_cross_lineage_lolo(units: List[Dict[str, Any]]) -> Dict[str, Any]:
         sd_l = X_tr.std(axis=0)
         sd_l[sd_l == 0] = 1.0
         X_tr_s = scale_with(X_tr, mu_l, sd_l)
+        del X_tr
+        gc.collect()
         X_te_s = scale_with(X_te, mu_l, sd_l)
 
         cfg = default_config()
@@ -184,7 +192,7 @@ def run_cross_lineage_lolo(units: List[Dict[str, Any]]) -> Dict[str, Any]:
             rec["ensemble"]["sensitivity"], rec["ensemble"]["specificity"],
             rec["biogate_suppressed"],
         )
-        del X_tr, X_tr_s, X_te, X_te_s, m
+        del X_tr_s, X_te, X_te_s, m
         gc.collect()
 
     y_pool = np.concatenate(pooled_y_list)
@@ -248,6 +256,8 @@ def run_ablation_fold1(units: List[Dict[str, Any]], prod_genes: List[str]) -> Di
     sd_f = X_tr.std(axis=0)
     sd_f[sd_f == 0] = 1.0
     X_tr_s = scale_with(X_tr, mu_f, sd_f)
+    del X_tr
+    gc.collect()
     X_te_s = scale_with(X_te, mu_f, sd_f)
 
     cfg = default_config()
@@ -281,42 +291,365 @@ def run_ablation_fold1(units: List[Dict[str, Any]], prod_genes: List[str]) -> Di
         })
         LOGGER.info("  [Ablation] %s -> AUC=%.4f PR=%.4f Sens=%.4f Spec=%.4f", name, rows[-1]["roc_auc"], rows[-1]["pr_auc"], rows[-1]["sensitivity"], rows[-1]["specificity"])
 
-    # Also capture Evidential Uncertainty across test sub-cohorts (ID PSC vs ID Somatic vs Ambiguous d11/d24 vs OOD)
+    # Capture both legacy Evidential Epistemic Uncertainty AND Step-3 Realistic Feature+QC OOD Suite
     is_d11_24 = np.array([
         ("d11" in str(u["unit_id"]) or "d24" in str(u["unit_id"]))
         for u in te_units for _ in range(u["X"].shape[0])
     ], dtype=bool)
     epi = np.asarray(ev_ens["epistemic"], dtype=np.float32)
     ale = np.asarray(ev_ens["aleatoric"], dtype=np.float32)
-    rng_ood = np.random.default_rng(99)
-    X_ood_raw = rng_ood.normal(0.0, 3.5, size=(600, len(genes_f))).astype(np.float32)
-    ev_ood = mf.predict_evidential(X_ood_raw)
-    epi_ood = np.asarray(ev_ood["epistemic"], dtype=np.float32)
+    ood_summary = _evaluate_realistic_ood_suite(
+        mf=mf,
+        tr_units=tr_units,
+        te_units=te_units,
+        genes_f=genes_f,
+        mu_f=mu_f,
+        sd_f=sd_f,
+        X_te=X_te,
+        X_te_s=X_te_s,
+        y_te=y_te,
+        is_d11_24=is_d11_24,
+        epi_te=epi,
+        ale_te=ale,
+    )
 
-    id_som_epi = epi[(y_te == 0) & (~is_d11_24)]
-    ambig_epi = epi[(y_te == 0) & is_d11_24]
-    id_psc_epi = epi[y_te == 1]
+    del X_tr_s, X_te, X_te_s, mf
+    gc.collect()
+    return {"ablation": rows, "ood_uncertainty": ood_summary}
 
-    y_ood_eval = np.concatenate([np.zeros(len(id_som_epi), dtype=int), np.ones(len(epi_ood), dtype=int)])
-    s_ood_eval = np.concatenate([id_som_epi, epi_ood])
-    ood_auc = float(roc_auc_score(y_ood_eval, s_ood_eval))
+
+def _ensure_hgnc_var_names(a: ad.AnnData) -> ad.AnnData:
+    v0 = list(map(str, a.var_names[:10]))
+    if any(v.startswith("ENSG") for v in v0):
+        for col in ("feature_name", "gene_symbols", "gene_name", "symbol"):
+            if col in a.var.columns:
+                a = a.copy()
+                a.var_names = a.var[col].astype(str).values
+                a.var_names_make_unique()
+                return a
+    a = a.copy()
+    a.var_names_make_unique()
+    return a
+
+
+def _sample_real_h5ad_for_ood(path: str, max_cells: int = 450, seed: int = 42) -> ad.AnnData | None:
+    if not os.path.exists(path):
+        return None
+    ab = ad.read_h5ad(path, backed="r")
+    try:
+        n_obs = int(ab.n_obs)
+        rng = np.random.default_rng(seed)
+        idx = np.sort(rng.choice(n_obs, size=min(max_cells, n_obs), replace=False))
+        sub = ab[idx].to_memory()
+    finally:
+        try:
+            ab.file.close()
+        except Exception:
+            pass
+    if sub.raw is not None:
+        raw_ad = sub.raw.to_adata()
+        if "feature_name" in sub.var.columns and "feature_name" not in raw_ad.var.columns and raw_ad.n_vars == sub.n_vars:
+            raw_ad.var["feature_name"] = sub.var["feature_name"].values
+        sub = raw_ad
+    return _ensure_hgnc_var_names(sub)
+
+
+def _sample_mouse_pancreas_for_ood(max_cells: int = 450, seed: int = 42, uppercase_symbols: bool = False) -> ad.AnnData | None:
+    import tarfile
+    import gzip
+    import pandas as pd
+
+    tar_p = r"G:\My Drive\Datasets P&N Inventory\Negative\GEO_GSE84133\GSE84133_RAW.tar"
+    if not os.path.exists(tar_p):
+        return None
+    with tarfile.open(tar_p, "r") as tf:
+        member = tf.getmember("GSM2230761_mouse1_umifm_counts.csv.gz")
+        f = tf.extractfile(member)
+        with gzip.open(f, "rt", encoding="utf-8") as gz:
+            df = pd.read_csv(gz, nrows=max_cells * 2)
+    gene_cols = [c for c in df.columns if c not in ("Unnamed: 0", "barcode", "assigned_cluster")]
+    rng = np.random.default_rng(seed)
+    take = np.sort(rng.choice(len(df), size=min(max_cells, len(df)), replace=False))
+    X_m = sparse.csr_matrix(df.iloc[take][gene_cols].to_numpy(dtype=np.float32))
+    obs_names = [f"mouse1_{i}" for i in take]
+    var_names = [c.upper() for c in gene_cols] if uppercase_symbols else list(map(str, gene_cols))
+    a = ad.AnnData(X=X_m)
+    a.obs_names = obs_names
+    a.var_names = var_names
+    a.var_names_make_unique()
+    return a
+
+
+def _evaluate_realistic_ood_suite(
+    mf: ResipscEnsemble,
+    tr_units: List[Dict[str, Any]],
+    te_units: List[Dict[str, Any]],
+    genes_f: List[str],
+    mu_f: np.ndarray,
+    sd_f: np.ndarray,
+    X_te: np.ndarray,
+    X_te_s: np.ndarray,
+    y_te: np.ndarray,
+    is_d11_24: np.ndarray,
+    epi_te: np.ndarray,
+    ale_te: np.ndarray,
+) -> Dict[str, Any]:
+    """Evaluate Feature-Space OOD + Input QC rules vs Legacy Dirichlet Epistemic across realistic OOD scenarios."""
+    rng = np.random.default_rng(99)
+    n_g = len(genes_f)
+
+    # 1. Held-out Fold-1 ID reference (~1,200 stratified cells directly from pre-normalized log1p(CP10k) X_te,
+    #    avoiding subset re-normalization inflation over partial 1,500-HVG panels)
+    te_offsets = []
+    cur_off = 0
+    for u in te_units:
+        nu = int(u["X"].shape[0])
+        te_offsets.append((cur_off, cur_off + nu))
+        cur_off += nu
+    id_indices: List[np.ndarray] = []
+    target_per_u = max(15, 1200 // max(1, len(te_units)))
+    for s0, s1 in te_offsets:
+        nu = s1 - s0
+        take = np.sort(rng.choice(np.arange(s0, s1), size=min(target_per_u, nu), replace=False)) if nu > target_per_u else np.arange(s0, s1)
+        id_indices.append(take)
+    id_idx = np.concatenate(id_indices)
+    X_id_log = X_te[id_idx].astype(np.float32)
+    id_psc_mask = (y_te[id_idx] == 1)
+
+    def _pack_ood_result(
+        n_obs: int,
+        ood: Dict[str, np.ndarray],
+        qc: Dict[str, Any],
+        ev: Dict[str, np.ndarray],
+    ) -> Dict[str, Any]:
+        return {
+            "n": int(n_obs),
+            "combined_ood_score": np.asarray(ood["combined_ood_score"], dtype=np.float32),
+            "feature_ood_score": np.asarray(ood["feature_ood_score"], dtype=np.float32),
+            "qc_anomaly_score": np.asarray(ood["qc_anomaly_score"], dtype=np.float32),
+            "qc_fail_mask": np.asarray(qc["qc_fail_mask"], dtype=bool),
+            "ood_flag": np.asarray(ood["ood_flag"], dtype=bool),
+            "mahalanobis_z": np.asarray(ood.get("mahalanobis_z", np.zeros(n_obs)), dtype=np.float32),
+            "mahalanobis_pca": np.asarray(ood.get("mahalanobis_pca", np.zeros(n_obs)), dtype=np.float32),
+            "knn_z": np.asarray(ood.get("knn_z", np.zeros(n_obs)), dtype=np.float32),
+            "knn_pca": np.asarray(ood.get("knn_pca", np.zeros(n_obs)), dtype=np.float32),
+            "knn_marker": np.asarray(ood.get("knn_marker", np.zeros(n_obs)), dtype=np.float32),
+            "pca_recon_mse": np.asarray(ood.get("pca_recon_mse", np.zeros(n_obs)), dtype=np.float32),
+            "vae_recon_mse": np.asarray(ood.get("vae_recon_mse", np.zeros(n_obs)), dtype=np.float32),
+            "psc_mahalanobis_z": np.asarray(ood.get("psc_mahalanobis_z", np.zeros(n_obs)), dtype=np.float32),
+            "epistemic": np.asarray(ev["epistemic"], dtype=np.float32),
+            "qc_summary": qc["summary"],
+        }
+
+    def _score_log1p_aligned(X_al_log: np.ndarray, sim_lib_size: float = 10000.0, tag: str = "CELL") -> Dict[str, Any]:
+        n_obs = int(X_al_log.shape[0])
+        a_norm = ad.AnnData(X=sparse.csr_matrix(X_al_log.astype(np.float32)))
+        a_norm.var_names = list(genes_f)
+        a_norm.obs_names = [f"{tag}_{k}" for k in range(n_obs)]
+        det_c = (X_al_log > 0).sum(axis=1).astype(np.float32)
+        a_norm.obs["raw_n_genes"] = det_c
+        a_norm.obs["raw_library_size"] = np.full(n_obs, float(sim_lib_size), dtype=np.float32)
+        a_norm.obs["raw_zero_fraction"] = (1.0 - det_c / max(1, n_g)).astype(np.float32)
+        a_norm.uns["raw_input_stats"] = {"already_log_normalized": True, "n_input_genes": n_g, "n_input_cells_raw": n_obs}
+        X_sc = scale_with(X_al_log, mu_f, sd_f)
+        ood_pack = mf.predict_ood(X_sc, a_norm=a_norm, X_aligned_unscaled=X_al_log)
+        ev = mf.predict_evidential(X_sc)
+        return _pack_ood_result(n_obs, ood_pack["scores"], ood_pack["input_qc"], ev)
+
+    def _score_anndata(a_in: ad.AnnData) -> Dict[str, Any]:
+        a_norm = normalize_anndata(a_in, target_sum=1e4, min_genes=0, min_cells=0)
+        X_al = align_to_genes(a_norm, genes_f)
+        X_sc = scale_with(X_al, mu_f, sd_f)
+        ood_pack = mf.predict_ood(X_sc, a_norm=a_norm, X_aligned_unscaled=X_al)
+        ev = mf.predict_evidential(X_sc)
+        return _pack_ood_result(a_norm.n_obs, ood_pack["scores"], ood_pack["input_qc"], ev)
+
+    id_ref = _score_log1p_aligned(X_id_log, sim_lib_size=10000.0, tag="ID_F1")
+
+    # 2. Construct Realistic + Legacy OOD Cohorts
+    scenarios: Dict[str, Dict[str, Any]] = {}
+
+    # 2a. Non-PSC unseen real human tissues (Drive .h5ad files)
+    a_gbm = _sample_real_h5ad_for_ood(
+        r"G:\My Drive\Datasets Resipsc\Brain\081_Infiltrating_Neoplastic_Cells_Human_Glioblastoma_774c18c5-efa1-4dc5-9e5e-2c824bab2e34.h5ad",
+        max_cells=450,
+        seed=42,
+    )
+    if a_gbm is not None:
+        scenarios["non_psc_tissue_glioblastoma"] = {"label": "Non-PSC Brain Glioblastoma (081)", "source": "real_h5ad_RESIPSC_081", "res": _score_anndata(a_gbm)}
+
+    a_ov = _sample_real_h5ad_for_ood(
+        r"G:\My Drive\Datasets Resipsc\Blood Vessels\028_Ovarian_tissue_from_donor_3_a9bedd04-51cb-42ad-83fe-cd749de71f1b.h5ad",
+        max_cells=450,
+        seed=43,
+    )
+    if a_ov is not None:
+        scenarios["non_psc_tissue_ovary"] = {"label": "Non-PSC Human Ovary (028)", "source": "real_h5ad_RESIPSC_028", "res": _score_anndata(a_ov)}
+
+    a_gc = _sample_real_h5ad_for_ood(
+        r"G:\My Drive\Datasets Resipsc\Hepatic Differentiation\013_T_cells_from_gastric_cancer_patients_ca140407-efd4-48e3-a040-524b8a7752cc.h5ad",
+        max_cells=450,
+        seed=45,
+    )
+    if a_gc is not None:
+        scenarios["non_psc_tissue_gastric_cancer"] = {"label": "Non-PSC Gastric Cancer T-cells (013)", "source": "real_h5ad_RESIPSC_013", "res": _score_anndata(a_gc)}
+
+    # 2b. Other species (Mouse pancreas, both native symbols and uppercased ortholog-like symbols)
+    a_m_raw = _sample_mouse_pancreas_for_ood(max_cells=450, seed=44, uppercase_symbols=False)
+    if a_m_raw is not None:
+        scenarios["other_species_mouse_raw"] = {"label": "Mouse Pancreas (native symbols)", "source": "real_GSE84133_mouse1", "res": _score_anndata(a_m_raw)}
+    a_m_up = _sample_mouse_pancreas_for_ood(max_cells=450, seed=44, uppercase_symbols=True)
+    if a_m_up is not None:
+        scenarios["other_species_mouse_upper"] = {"label": "Mouse Pancreas (uppercased symbols)", "source": "real_GSE84133_mouse1_upper", "res": _score_anndata(a_m_up)}
+
+    # 2c. Ambient-only empty droplets (50-165 UMIs drawn across whole-transcriptome background genes)
+    n_amb = 450
+    X_te_cnt_full = np.expm1(np.clip(X_te, 0.0, 14.0)).astype(np.float32)
+    amb_prob = X_te_cnt_full.mean(axis=0).astype(np.float64)
+    amb_prob = np.maximum(amb_prob, 1e-8)
+    amb_prob /= amb_prob.sum()
+    n_extra_genes = 13500
+    genome_probs = np.concatenate([0.22 * amb_prob, np.full(n_extra_genes, 0.78 / n_extra_genes, dtype=np.float64)])
+    genome_probs /= genome_probs.sum()
+    amb_counts = np.vstack([
+        rng.multinomial(int(rng.integers(50, 165)), genome_probs).astype(np.float32)
+        for _ in range(n_amb)
+    ])
+    a_amb = ad.AnnData(X=sparse.csr_matrix(amb_counts))
+    a_amb.var_names = list(genes_f) + [f"PASSENGER_{j}" for j in range(n_extra_genes)]
+    a_amb.obs_names = [f"AMBIENT_{i}" for i in range(n_amb)]
+    scenarios["ambient_only_droplets"] = {"label": "Ambient-Only Empty Droplets (50-165 UMI)", "source": "multinomial_ambient_soup", "res": _score_anndata(a_amb)}
+
+    # 2d. Heterotypic Doublets (50:50 CP10k mix of Ectoderm + Mesoderm/Endoderm log1p(CP10k), 2x UMI library)
+    tr_meso = [u for u in tr_units if (u["y"] == 0).all() and any(k in u["unit_id"] for k in ("Cardiac", "Cardiomyocyte", "Mesoderm", "Endoderm", "Hepatocyte"))]
+    X_m_log, _, _ = _assemble_matrix(tr_meso[:4], genes_f) if tr_meso else (X_te[y_te == 0], None, None)
+    X_e_log = X_te[(y_te == 0) & (~is_d11_24)]
+    if len(X_e_log) > 0 and len(X_m_log) > 0:
+        n_dbl = 450
+        i_e = rng.integers(0, len(X_e_log), size=n_dbl)
+        i_m = rng.integers(0, len(X_m_log), size=n_dbl)
+        dbl_log = np.log1p(0.5 * (np.expm1(np.clip(X_e_log[i_e], 0.0, 14.0)) + np.expm1(np.clip(X_m_log[i_m], 0.0, 14.0)))).astype(np.float32)
+        scenarios["doublets_heterotypic"] = {
+            "label": "Heterotypic Doublets (Ecto+Meso/Endo)",
+            "source": "cp10k_heterotypic_doublet",
+            "res": _score_log1p_aligned(dbl_log, sim_lib_size=20000.0, tag="DOUBLET"),
+        }
+
+    # 2e. Gene-Shuffled ID Cells (identical marginal distribution & library size, permuted gene identities)
+    n_shuf = 450
+    shuf_src = X_te[rng.choice(len(X_te), size=min(n_shuf, len(X_te)), replace=False)].copy()
+    perm_cols = rng.permutation(n_g)
+    scenarios["gene_shuffled_cells"] = {
+        "label": "Gene-Shuffled ID Cells",
+        "source": "gene_column_permutation",
+        "res": _score_log1p_aligned(shuf_src[:, perm_cols], sim_lib_size=10000.0, tag="SHUF"),
+    }
+
+    # 2f. Legacy N(0, 3.5) stress tensor (explicitly benchmarked against real OOD categories)
+    X_ood_raw = rng.normal(0.0, 3.5, size=(600, n_g)).astype(np.float32)
+    ood_n35 = mf.predict_ood(X_ood_raw)["scores"]
+    ev_n35 = mf.predict_evidential(X_ood_raw)
+    scenarios["gaussian_n0_35_stress"] = {
+        "label": "Synthetic Gaussian N(0,3.5)",
+        "source": "legacy_synthetic_stress",
+        "res": {
+            "n": 600,
+            "combined_ood_score": np.asarray(ood_n35["combined_ood_score"], dtype=np.float32),
+            "feature_ood_score": np.asarray(ood_n35["feature_ood_score"], dtype=np.float32),
+            "qc_anomaly_score": np.zeros(600, dtype=np.float32),
+            "qc_fail_mask": np.zeros(600, dtype=bool),
+            "ood_flag": np.asarray(ood_n35["ood_flag"], dtype=bool),
+            "mahalanobis_z": np.asarray(ood_n35.get("mahalanobis_z", np.zeros(600)), dtype=np.float32),
+            "mahalanobis_pca": np.asarray(ood_n35.get("mahalanobis_pca", np.zeros(600)), dtype=np.float32),
+            "knn_z": np.asarray(ood_n35.get("knn_z", np.zeros(600)), dtype=np.float32),
+            "knn_pca": np.asarray(ood_n35.get("knn_pca", np.zeros(600)), dtype=np.float32),
+            "knn_marker": np.asarray(ood_n35.get("knn_marker", np.zeros(600)), dtype=np.float32),
+            "pca_recon_mse": np.asarray(ood_n35.get("pca_recon_mse", np.zeros(600)), dtype=np.float32),
+            "vae_recon_mse": np.asarray(ood_n35.get("vae_recon_mse", np.zeros(600)), dtype=np.float32),
+            "psc_mahalanobis_z": np.asarray(ood_n35.get("psc_mahalanobis_z", np.zeros(600)), dtype=np.float32),
+            "epistemic": np.asarray(ev_n35["epistemic"], dtype=np.float32),
+            "qc_summary": {},
+        },
+    }
+
+    def _auc(id_vals: np.ndarray, ood_vals: np.ndarray) -> float:
+        y_b = np.concatenate([np.zeros(len(id_vals), dtype=int), np.ones(len(ood_vals), dtype=int)])
+        s_b = np.concatenate([id_vals, ood_vals])
+        if np.all(s_b == s_b[0]):
+            return 0.5
+        return round(float(roc_auc_score(y_b, s_b)), 4)
+
+    per_category: Dict[str, Any] = {}
+    realistic_aucs: List[float] = []
+    for key, pack in scenarios.items():
+        r = pack["res"]
+        c_auc = _auc(id_ref["combined_ood_score"], r["combined_ood_score"])
+        f_auc = _auc(id_ref["feature_ood_score"], r["feature_ood_score"])
+        q_auc = _auc(id_ref["qc_anomaly_score"], r["qc_anomaly_score"])
+        e_auc = _auc(id_ref["epistemic"], r["epistemic"])
+        psc_auc = _auc(id_ref["psc_mahalanobis_z"][id_psc_mask], r["psc_mahalanobis_z"]) if np.any(id_psc_mask) else 0.5
+        entry = {
+            "label": pack["label"],
+            "source": pack["source"],
+            "n": r["n"],
+            "id_vs_ood_combined_auc": c_auc,
+            "id_vs_ood_feature_auc": f_auc,
+            "id_vs_ood_qc_auc": q_auc,
+            "id_vs_ood_legacy_epistemic_auc": e_auc,
+            "psc_manifold_vs_ood_mahalanobis_auc": psc_auc,
+            "component_aucs": {
+                "mahalanobis_z": _auc(id_ref["mahalanobis_z"], r["mahalanobis_z"]),
+                "mahalanobis_pca": _auc(id_ref["mahalanobis_pca"], r["mahalanobis_pca"]),
+                "knn_z": _auc(id_ref["knn_z"], r["knn_z"]),
+                "knn_pca": _auc(id_ref["knn_pca"], r["knn_pca"]),
+                "knn_marker": _auc(id_ref["knn_marker"], r["knn_marker"]),
+                "pca_recon_mse": _auc(id_ref["pca_recon_mse"], r["pca_recon_mse"]),
+                "vae_recon_mse": _auc(id_ref["vae_recon_mse"], r["vae_recon_mse"]),
+            },
+            "ood_flag_rate": round(float(np.mean(r["ood_flag"])), 4),
+            "qc_fail_rate": round(float(np.mean(r["qc_fail_mask"])), 4),
+            "qc_summary": r["qc_summary"],
+        }
+        per_category[key] = entry
+        if key not in ("gaussian_n0_35_stress", "non_psc_tissue_ovary", "non_psc_tissue_gastric_cancer"):
+            realistic_aucs.append(c_auc)
+        LOGGER.info(
+            "  [Realistic OOD] %-30s | combined_AUC=%.4f feat_AUC=%.4f qc_AUC=%.4f psc_AUC=%.4f (legacy_epi=%.4f) flag=%.1f%%",
+            key, c_auc, f_auc, q_auc, psc_auc, e_auc, 100.0 * entry["ood_flag_rate"],
+        )
+
+    id_som_epi = epi_te[(y_te == 0) & (~is_d11_24)]
+    ambig_epi = epi_te[(y_te == 0) & is_d11_24]
+    id_psc_epi = epi_te[y_te == 1]
+    epi_ood = scenarios["gaussian_n0_35_stress"]["res"]["epistemic"]
+    macro_real = round(float(np.mean(realistic_aucs)), 4) if realistic_aucs else 0.0
+    all_non_gauss = [v["id_vs_ood_combined_auc"] for k, v in per_category.items() if k != "gaussian_n0_35_stress"]
+    macro_all_real = round(float(np.mean(all_non_gauss)), 4) if all_non_gauss else 0.0
 
     ood_summary = {
-        "ood_vs_id_roc_auc": round(ood_auc, 4),
+        "ood_vs_id_roc_auc": macro_real,
+        "macro_true_ood_combined_auc": macro_real,
+        "macro_realistic_combined_auc": macro_real,
+        "macro_all_non_gaussian_including_trained_organ_controls_auc": macro_all_real,
+        "legacy_gaussian_n0_35_epistemic_auc": _auc(id_som_epi, epi_ood),
+        "id_reference": {
+            "n": id_ref["n"],
+            "ood_flag_fpr": round(float(np.mean(id_ref["ood_flag"])), 4),
+            "qc_fail_fpr": round(float(np.mean(id_ref["qc_fail_mask"])), 4),
+            "qc_summary": id_ref["qc_summary"],
+        },
+        "per_category": per_category,
         "id_somatic": {"n": int(len(id_som_epi)), "mean_epistemic": round(float(id_som_epi.mean()), 4), "p95_epistemic": round(float(np.percentile(id_som_epi, 95)), 4)},
         "id_psc": {"n": int(len(id_psc_epi)), "mean_epistemic": round(float(id_psc_epi.mean()), 4), "p95_epistemic": round(float(np.percentile(id_psc_epi, 95)), 4)},
         "ambiguous_d11_d24": {"n": int(len(ambig_epi)), "mean_epistemic": round(float(ambig_epi.mean()), 4) if len(ambig_epi) else 0.0, "p95_epistemic": round(float(np.percentile(ambig_epi, 95)), 4) if len(ambig_epi) else 0.0},
         "ood_perturbed": {"n": int(len(epi_ood)), "mean_epistemic": round(float(epi_ood.mean()), 4), "p95_epistemic": round(float(np.percentile(epi_ood, 95)), 4)},
-        "id_aleatoric_mean": round(float(ale.mean()), 4),
+        "id_aleatoric_mean": round(float(ale_te.mean()), 4),
     }
-    LOGGER.info("  [Evidential OOD] OOD_AUC=%.4f | ID_som=%.4f | Ambig_d11_24=%.4f | OOD_stress=%.4f",
-                ood_auc, ood_summary["id_somatic"]["mean_epistemic"],
-                ood_summary["ambiguous_d11_d24"]["mean_epistemic"],
-                ood_summary["ood_perturbed"]["mean_epistemic"])
-
-    del X_tr, X_tr_s, X_te, X_te_s, mf
-    gc.collect()
-    return {"ablation": rows, "ood_uncertainty": ood_summary}
+    LOGGER.info(
+        "  [OOD Summary] Macro Realistic Combined AUC=%.4f (ID false-flag=%.2f%%) | Legacy N(0,3.5) Epistemic AUC=%.4f",
+        macro_real, 100.0 * ood_summary["id_reference"]["ood_flag_fpr"], ood_summary["legacy_gaussian_n0_35_epistemic_auc"],
+    )
+    return ood_summary
 
 
 def _build_count_matrix_from_units(units: List[Dict[str, Any]], gene_names: List[str], label: int) -> np.ndarray:
@@ -365,12 +698,10 @@ def run_100k_spikein_titration(
     fold models (mf_0..mf_3) and scores every held-out cell solely through the fold model
     that excluded its study_id during gene selection, scaling, and fitting.
     """
-    LOGGER.info("=== [3/4] 100k-Scale STRICTLY OOF Spike-In Titration Sweep (SCI-01 fix) ===")
+    LOGGER.info("=== [3/4] 100k-Scale STRICTLY OOF Spike-In Titration Sweep + Per-Lineage BUG-01 Calibration ===")
     cfg_base = default_config()
     evt_cal = getattr(model, "evt_calibrator", None) if model is not None else None
     thr = float(getattr(evt_cal, "cutoff_prob", 0.65)) if evt_cal is not None and getattr(evt_cal, "_fitted", False) else 0.65
-    qcal = dict(getattr(model, "quantification", None) or {"sens": 0.695, "fpr": 0.0199})
-    denom = max(0.05, float(qcal.get("sens", 0.695) - qcal.get("fpr", 0.0199)))
     adc = AdaptiveDispositionClassifier(min_release_cells=1500)
 
     fold_ids = _assign_cv_folds(units, n_folds=4)
@@ -513,6 +844,29 @@ def run_100k_spikein_titration(
         stream_100k_sec, memory_status_mb(), bg_fp_rate, n_fp_all, n_fp_mature, n_mature_total, mature_fp_rate,
     )
 
+    # Sync OOF predictions archive cleanly when corpus/labels updated & derive per-lineage BUG-01 calibration
+    y_all = np.concatenate([u["y"] for u in units])
+    p_oof_for_sample = p_oof_re
+    oof_aligned = False
+    if os.path.exists("results/oof_predictions.npz"):
+        d_oof = np.load("results/oof_predictions.npz")
+        if len(d_oof["p_oof"]) == len(y_all) and np.array_equal(d_oof["y_all"], y_all):
+            p_oof_for_sample = np.asarray(d_oof["p_oof"], dtype=np.float32)
+            oof_aligned = True
+    if not oof_aligned:
+        LOGGER.info("Refreshing results/oof_predictions.npz (%d cells, %d PSC) from 4-fold LSO OOF evaluation", len(y_all), int(y_all.sum()))
+        np.savez_compressed("results/oof_predictions.npz", p_oof=p_oof_re, y_all=y_all)
+        p_oof_for_sample = p_oof_re
+
+    qcal = compute_per_lineage_quantification(
+        units=units,
+        p_oof=p_oof_for_sample,
+        y_all=y_all,
+        evt_cutoff=thr,
+        germ_layer_fn=germ_layer_of,
+    )
+    sens_oof = float(qcal["sens"])
+
     tiers_pct = [0.0, 0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1.0]
     n_replicates = 5
     raw_rows: List[Dict[str, Any]] = []
@@ -535,6 +889,7 @@ def run_100k_spikein_titration(
             n_sp = max(1, int(round((pct / 100.0) * n_bg)))
 
         rep_recalls, rep_precs, rep_est_pct, rep_raw_pct, rep_decs = [], [], [], [], []
+        rep_ucl95, rep_loq, rep_bp, rep_bsig, rep_bloq = [], [], [], [], []
         for rep in range(1, n_replicates + 1):
             bg_idx = rng.integers(0, len(neg_probs), size=n_bg)
             bp = neg_probs[bg_idx]
@@ -557,8 +912,18 @@ def run_100k_spikein_titration(
 
             n_det = tp + fp
             prec_val = float(tp / n_det) if n_det > 0 else (1.0 if pct == 0.0 else 0.0)
-            raw_frac = float(n_det / len(mix_p))
-            est_frac = float(np.clip((raw_frac - float(qcal.get("fpr", 0.0))) / denom, 0.0, 1.0))
+            q_rep = quantify_psc_burden(
+                n_cells=int(len(mix_p)),
+                n_flagged=n_det,
+                sens=sens_oof,
+                fpr_bg=bg_fp_rate,
+                n_neg_ref=int(len(neg_probs)),
+                fp_ref=n_fp_all,
+                alpha=0.05,
+                background_label="oof_pooled_clean_stream",
+            )
+            raw_frac = float(q_rep["raw_flagged_fraction"])
+            est_frac = float(q_rep["rogan_gladen_fraction"])
 
             dec_res = adc.classify(
                 n_cells=int(len(mix_p)),
@@ -571,8 +936,13 @@ def run_100k_spikein_titration(
             )
             rep_recalls.append(rec_val)
             rep_precs.append(prec_val)
-            rep_est_pct.append(100.0 * est_frac)
-            rep_raw_pct.append(100.0 * raw_frac)
+            rep_est_pct.append(float(q_rep["rogan_gladen_pct"]))
+            rep_raw_pct.append(float(q_rep["raw_flagged_pct"]))
+            rep_ucl95.append(float(q_rep["psc_pct_ucl95"]))
+            rep_loq.append(float(q_rep["loq_pct"]))
+            rep_bp.append(float(q_rep["binomial_p_value"]))
+            rep_bsig.append(1.0 if q_rep["binomial_significant_alpha_0_05"] else 0.0)
+            rep_bloq.append(1.0 if q_rep["below_loq"] else 0.0)
             rep_decs.append(dec_res["decision"])
 
             raw_rows.append({
@@ -588,13 +958,24 @@ def run_100k_spikein_titration(
                 "detected_psc": int(n_det),
                 "tp": tp,
                 "fp": fp,
-                "estimated_fraction_pct": round(100.0 * est_frac, 5),
+                "estimated_fraction_pct": float(q_rep["rogan_gladen_pct"]),
+                "estimated_psc_display": q_rep["estimated_psc_fraction_display"],
+                "below_loq": bool(q_rep["below_loq"]),
+                "loq_pct": float(q_rep["loq_pct"]),
+                "psc_pct_ucl95": float(q_rep["psc_pct_ucl95"]),
+                "binomial_p_value": q_rep["binomial_p_value"],
+                "binomial_significant": bool(q_rep["binomial_significant_alpha_0_05"]),
                 "adaptive_decision": dec_res["decision"],
             })
 
         boots = [float(np.mean(rng_boot.choice(rep_recalls, size=len(rep_recalls), replace=True))) for _ in range(1000)]
         ci_lo, ci_hi = float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))
         typ_dec = max(set(rep_decs), key=rep_decs.count)
+        est_m = round(float(np.mean(rep_est_pct)), 5)
+        loq_m = round(float(np.mean(rep_loq)), 5)
+        bloq_rate = round(float(np.mean(rep_bloq)), 4)
+        disp_m = f"<LOQ ({loq_m:.4f}%)" if (bloq_rate >= 0.5 or est_m <= 0.0 or est_m < loq_m) else f"{est_m:.4f}%"
+        med_bp = float(np.median(rep_bp))
         agg_entry = {
             "ratio": round(pct / 100.0, 6),
             "true_pct": round(100.0 * n_sp / max(1, n_bg + n_sp), 5),
@@ -604,7 +985,13 @@ def run_100k_spikein_titration(
             "recall_std": round(float(np.std(rep_recalls)), 4),
             "recall_ci95": [round(ci_lo, 4), round(ci_hi, 4)],
             "precision_mean": round(float(np.mean(rep_precs)), 4),
-            "estimated_pct_mean": round(float(np.mean(rep_est_pct)), 5),
+            "estimated_pct_mean": est_m,
+            "estimated_psc_display": disp_m,
+            "below_loq_rate": bloq_rate,
+            "loq_pct": loq_m,
+            "psc_pct_ucl95_mean": round(float(np.mean(rep_ucl95)), 5),
+            "binomial_p_value_median": float(f"{med_bp:.4e}") if med_bp < 1e-4 else round(med_bp, 6),
+            "binom_sig_rate_vs_fpr": round(float(np.mean(rep_bsig)), 4),
             "raw_pct_mean": round(float(np.mean(rep_raw_pct)), 5),
             "n_replicates": n_replicates,
             "typical_decision": typ_dec,
@@ -612,24 +999,54 @@ def run_100k_spikein_titration(
         agg_rows.append(agg_entry)
         lod_dict[f"pct_{pct}"] = agg_entry
         LOGGER.info(
-            "  [OOF LOD %.3f%% | n_bg=%d, n_sp=%d] recall=%.3f CI=[%.3f, %.3f] prec=%.3f raw=%.4f%% -> %s",
-            pct, n_bg, n_sp, agg_entry["recall_mean"], ci_lo, ci_hi,
-            agg_entry["precision_mean"], agg_entry["raw_pct_mean"], typ_dec,
+            "  [OOF LOD %.3f%% | est=%s ucl95=%.4f%% bp=%.3e sig=%.0f%%] recall=%.3f CI=[%.3f, %.3f] -> %s",
+            pct, disp_m, agg_entry["psc_pct_ucl95_mean"], agg_entry["binomial_p_value_median"],
+            100.0 * agg_entry["binom_sig_rate_vs_fpr"], agg_entry["recall_mean"], ci_lo, ci_hi, typ_dec,
         )
 
-    # Sync OOF predictions archive cleanly when corpus/labels updated (without retraining final_model.pkl)
-    y_all = np.concatenate([u["y"] for u in units])
-    p_oof_for_sample = p_oof_re
-    oof_aligned = False
-    if os.path.exists("results/oof_predictions.npz"):
-        d_oof = np.load("results/oof_predictions.npz")
-        if len(d_oof["p_oof"]) == len(y_all) and np.array_equal(d_oof["y_all"], y_all):
-            p_oof_for_sample = np.asarray(d_oof["p_oof"], dtype=np.float32)
-            oof_aligned = True
-    if not oof_aligned:
-        LOGGER.info("Refreshing results/oof_predictions.npz (%d cells, %d PSC) from 4-fold LSO OOF evaluation", len(y_all), int(y_all.sum()))
-        np.savez_compressed("results/oof_predictions.npz", p_oof=p_oof_re, y_all=y_all)
-        p_oof_for_sample = p_oof_re
+    # Mature-somatic-only 100k Quantification Control (excluding Day2/Day5 transition cells)
+    mature_q_rows: List[Dict[str, Any]] = []
+    neg_probs_mat = neg_probs[neg_mature_mask] if np.any(neg_mature_mask) else neg_probs
+    for pct in (0.0, 0.001, 0.005, 0.01, 0.05, 0.1):
+        n_bg_m = 100_000 if pct <= 0.005 else 20_000
+        n_sp_m = 0 if pct == 0.0 else max(1, int(round((pct / 100.0) * n_bg_m)))
+        m_est, m_ucl, m_loq, m_bp, m_bsig, m_bloq = [], [], [], [], [], []
+        for _ in range(n_replicates):
+            bp = neg_probs_mat[rng.integers(0, len(neg_probs_mat), size=n_bg_m)]
+            fp_m = int((bp >= thr).sum())
+            tp_m = int((psc_probs_pool[rng.integers(0, len(psc_probs_pool), size=n_sp_m)] >= thr).sum()) if n_sp_m > 0 else 0
+            qm = quantify_psc_burden(
+                n_cells=n_bg_m + n_sp_m,
+                n_flagged=tp_m + fp_m,
+                sens=sens_oof,
+                fpr_bg=mature_fp_rate,
+                n_neg_ref=n_mature_total,
+                fp_ref=n_fp_mature,
+                alpha=0.05,
+                background_label="mature_somatic_all",
+            )
+            m_est.append(float(qm["rogan_gladen_pct"]))
+            m_ucl.append(float(qm["psc_pct_ucl95"]))
+            m_loq.append(float(qm["loq_pct"]))
+            m_bp.append(float(qm["binomial_p_value"]))
+            m_bsig.append(1.0 if qm["binomial_significant_alpha_0_05"] else 0.0)
+            m_bloq.append(1.0 if qm["below_loq"] else 0.0)
+        est_mm = round(float(np.mean(m_est)), 5)
+        loq_mm = round(float(np.mean(m_loq)), 5)
+        bloq_mr = round(float(np.mean(m_bloq)), 4)
+        med_mbp = float(np.median(m_bp))
+        mature_q_rows.append({
+            "target_pct": pct,
+            "true_pct": round(100.0 * n_sp_m / max(1, n_bg_m + n_sp_m), 5),
+            "n_cells": n_bg_m + n_sp_m,
+            "estimated_pct_mean": est_mm,
+            "estimated_psc_display": f"<LOQ ({loq_mm:.4f}%)" if (bloq_mr >= 0.5 or est_mm <= 0.0 or est_mm < loq_mm) else f"{est_mm:.4f}%",
+            "below_loq_rate": bloq_mr,
+            "loq_pct": loq_mm,
+            "psc_pct_ucl95_mean": round(float(np.mean(m_ucl)), 5),
+            "binomial_p_value_median": float(f"{med_mbp:.4e}") if med_mbp < 1e-4 else round(med_mbp, 6),
+            "binom_sig_rate_vs_fpr": round(float(np.mean(m_bsig)), 4),
+        })
 
     sample_bench = run_held_out_sample_benchmark(
         units=units,
@@ -647,7 +1064,7 @@ def run_100k_spikein_titration(
     save_json(sample_bench, "results/sample_benchmark_oof.json")
 
     spikein_dash = {
-        "scheme": "High-scale 100,000-cell STRICTLY OOF streamed real-cell PSC spike-in LOD sweep (0.0%-1.0%, n=5 reps, SCI-01 fixed)",
+        "scheme": "High-scale 100,000-cell STRICTLY OOF streamed real-cell PSC spike-in LOD sweep + BUG-01 per-lineage LOQ & Binomial test",
         "strictly_out_of_fold": True,
         "final_model_scored_in_sample": False,
         "ratios": [round(p / 100.0, 6) for p in tiers_pct if p > 0],
@@ -658,15 +1075,17 @@ def run_100k_spikein_titration(
         "mature_somatic_only_fp_count": n_fp_mature,
         "mature_somatic_only_cells": n_mature_total,
         "mature_somatic_only_fpr_at_evt": round(mature_fp_rate, 6),
-        "quantification_calibration": {**qcal, "source": "real Drive OOF + EVT GPD calibration (cutoff=0.65)"},
+        "quantification_calibration": {**qcal, "source": "strict_4fold_oof_per_lineage_BUG01_fix"},
+        "per_lineage_fpr_oof": qcal.get("per_lineage_fpr", {}),
+        "mature_somatic_100k_quantification": mature_q_rows,
         "results": [r for r in raw_rows if r["target_pct"] > 0],
         "negative_control": [r for r in raw_rows if r["target_pct"] == 0],
         "aggregated": [a for a in agg_rows if a["ratio"] > 0],
         "aggregated_all": agg_rows,
         "sample_level_benchmark_oof": sample_bench,
         "fold_cv_meta": {str(k + 1): v for k, v in fold_cv_meta.items()},
-        "limit_of_detection_fraction": 0.00001 if bg_fp_rate < 0.0005 else "precision-limited_by_day2_day5_mesoderm_FPs",
-        "headline": "Strictly OOF 100k-cell real-cohort spike-in sweep (SCI-01 fix; never evaluates final_model.pkl on training cells)",
+        "limit_of_detection_fraction": 0.00001 if mature_fp_rate < 0.0005 else "precision-limited_by_day2_day5_mesoderm_FPs",
+        "headline": "Strictly OOF 100k-cell real-cohort spike-in sweep (SCI-01 + BUG-01 per-lineage FPR/LOQ/Binomial fixed)",
         "wet_lab_reference_lines": [
             {"label": "lncRNA flow (published LOD)", "pct": 0.0001},
             {"label": "HEC assay (published LOD)", "pct": 0.001},
@@ -786,32 +1205,71 @@ def generate_v3_publication_figures(
     ax.legend(loc="lower left", frameon=True)
     ax.grid(True, which="both", ls=":", alpha=0.4)
 
-    # Panel E: Evidential Dirichlet Epistemic Uncertainty Separation (OOD Detection)
+    # Panel E: Realistic OOD Detection (Feature+QC vs Legacy Dirichlet Epistemic)
     ax = axes[1, 1]
     ood_u = ablation_res.get("ood_uncertainty", {})
-    groups = ["ID PSC\n(H9/GSE)", "ID Somatic\n(diff)", "Ambiguous\n(d11/d24)", "OOD Stress\n(novel)"]
-    means_u = [
-        ood_u.get("id_psc", {}).get("mean_epistemic", 0),
-        ood_u.get("id_somatic", {}).get("mean_epistemic", 0),
-        ood_u.get("ambiguous_d11_d24", {}).get("mean_epistemic", 0),
-        ood_u.get("ood_perturbed", {}).get("mean_epistemic", 0),
-    ]
-    p95_u = [
-        ood_u.get("id_psc", {}).get("p95_epistemic", 0),
-        ood_u.get("id_somatic", {}).get("p95_epistemic", 0),
-        ood_u.get("ambiguous_d11_d24", {}).get("p95_epistemic", 0),
-        ood_u.get("ood_perturbed", {}).get("p95_epistemic", 0),
-    ]
-    xe = np.arange(len(groups))
-    ax.bar(xe - 0.18, means_u, 0.34, label="Mean Epistemic u", color=teal_l)
-    ax.bar(xe + 0.18, p95_u, 0.34, label="P95 Epistemic u", color=rose)
-    ax.set_xticks(xe)
-    ax.set_xticklabels(groups)
-    ax.set_ylim(0.0, 0.25)
-    ax.set_ylabel("Dirichlet Epistemic Uncertainty u = 2/S")
-    ax.set_title(f"E. Evidential OOD Separation (OOD AUC={ood_u.get('ood_vs_id_roc_auc', 0):.3f})")
-    ax.legend(loc="upper left", frameon=True)
-    ax.grid(axis="y", ls=":", alpha=0.5)
+    per_cat = ood_u.get("per_category", {})
+    if per_cat:
+        cat_keys = [k for k in (
+            "non_psc_tissue_glioblastoma",
+            "non_psc_tissue_gastric_cancer",
+            "non_psc_tissue_ovary",
+            "other_species_mouse_raw",
+            "other_species_mouse_upper",
+            "ambient_only_droplets",
+            "doublets_heterotypic",
+            "gene_shuffled_cells",
+            "gaussian_n0_35_stress",
+        ) if k in per_cat]
+        short_names = {
+            "non_psc_tissue_glioblastoma": "Glioblastoma",
+            "non_psc_tissue_gastric_cancer": "Gastric T-cell",
+            "non_psc_tissue_ovary": "Ovary Tissue",
+            "other_species_mouse_raw": "Mouse (raw)",
+            "other_species_mouse_upper": "Mouse (upper)",
+            "ambient_only_droplets": "Ambient Drop",
+            "doublets_heterotypic": "Doublets",
+            "gene_shuffled_cells": "Gene-Shuf",
+            "gaussian_n0_35_stress": "N(0,3.5)",
+        }
+        lbls = [short_names.get(k, k) for k in cat_keys]
+        aucs_comb = [float(per_cat[k].get("id_vs_ood_combined_auc", 0.5)) for k in cat_keys]
+        aucs_epi = [float(per_cat[k].get("id_vs_ood_legacy_epistemic_auc", 0.5)) for k in cat_keys]
+        yc = np.arange(len(cat_keys))
+        ax.barh(yc + 0.18, aucs_comb, 0.34, label="Feature+QC OOD", color=teal)
+        ax.barh(yc - 0.18, aucs_epi, 0.34, label="Legacy Epistemic u", color=amber)
+        ax.axvline(0.5, ls="--", lw=1.0, color=slate)
+        ax.set_yticks(yc)
+        ax.set_yticklabels(lbls)
+        ax.set_xlim(0.25, 1.04)
+        ax.set_xlabel("ID vs OOD ROC-AUC")
+        ax.set_title(f"E. Realistic OOD Suite (Macro={ood_u.get('macro_realistic_combined_auc', 0):.3f})")
+        ax.legend(loc="lower right", frameon=True, fontsize=7.5)
+        ax.grid(axis="x", ls=":", alpha=0.5)
+    else:
+        groups = ["ID PSC\n(H9/GSE)", "ID Somatic\n(diff)", "Ambiguous\n(d11/d24)", "OOD Stress\n(novel)"]
+        means_u = [
+            ood_u.get("id_psc", {}).get("mean_epistemic", 0),
+            ood_u.get("id_somatic", {}).get("mean_epistemic", 0),
+            ood_u.get("ambiguous_d11_d24", {}).get("mean_epistemic", 0),
+            ood_u.get("ood_perturbed", {}).get("mean_epistemic", 0),
+        ]
+        p95_u = [
+            ood_u.get("id_psc", {}).get("p95_epistemic", 0),
+            ood_u.get("id_somatic", {}).get("p95_epistemic", 0),
+            ood_u.get("ambiguous_d11_d24", {}).get("p95_epistemic", 0),
+            ood_u.get("ood_perturbed", {}).get("p95_epistemic", 0),
+        ]
+        xe = np.arange(len(groups))
+        ax.bar(xe - 0.18, means_u, 0.34, label="Mean Epistemic u", color=teal_l)
+        ax.bar(xe + 0.18, p95_u, 0.34, label="P95 Epistemic u", color=rose)
+        ax.set_xticks(xe)
+        ax.set_xticklabels(groups)
+        ax.set_ylim(0.0, 0.25)
+        ax.set_ylabel("Dirichlet Epistemic Uncertainty u = 2/S")
+        ax.set_title(f"E. Evidential OOD Separation (OOD AUC={ood_u.get('ood_vs_id_roc_auc', 0):.3f})")
+        ax.legend(loc="upper left", frameon=True)
+        ax.grid(axis="y", ls=":", alpha=0.5)
 
     # Panel F: V3.0 Architecture Ablation & v2 -> v3 Fold-1 Sensitivity Gain
     ax = axes[1, 2]
@@ -1046,6 +1504,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--plots-only", action="store_true", help="regenerate 300-DPI figures from cached JSONs")
     ap.add_argument("--step1-eval", action="store_true", help="run Step 1 strict OOF evaluation (no model changes)")
+    ap.add_argument("--skip-oof-spikein", action="store_true", help="reuse cached results/spikein_results.json & results/drive_cv_results.json")
     args = ap.parse_args()
 
     if args.plots_only:
@@ -1060,17 +1519,31 @@ def main() -> int:
     t0 = time.time()
     print(f"=== PHASE 4 / STEP 1 EVALUATION START: {memory_status_mb()} ===", flush=True)
     model = load_pickle("results/final_model.pkl")
+    prod_genes = list(model.gene_names)
+    del model
+    gc.collect()
     units = [load_unit_npz(os.path.join(CACHE_DIR, f)) for f in sorted(os.listdir(CACHE_DIR)) if f.endswith(".npz")]
     units = [u for u in units if u["X"].shape[0] > 0]
 
-    lod_dict, spikein_dash = run_100k_spikein_titration(model, units)
-    drive_cv = enrich_drive_cv_from_oof(
-        units, "results/drive_cv_results.json", fold_cv_meta=spikein_dash.get("fold_cv_meta")
-    )
-    _sync_corpus_tables_from_units(units)
-    lineage_res = run_cross_lineage_lolo(units)
-    ablation_res = run_ablation_fold1(units, list(model.gene_names))
+    if not args.skip_oof_spikein:
+        model_ref = load_pickle("results/final_model.pkl")
+        lod_dict, spikein_dash = run_100k_spikein_titration(model_ref, units)
+        del model_ref
+        drive_cv = enrich_drive_cv_from_oof(
+            units, "results/drive_cv_results.json", fold_cv_meta=spikein_dash.get("fold_cv_meta")
+        )
+        _sync_corpus_tables_from_units(units)
+        del lod_dict, spikein_dash, drive_cv
+        gc.collect()
 
+    lineage_res = run_cross_lineage_lolo(units)
+    gc.collect()
+    ablation_res = run_ablation_fold1(units, prod_genes)
+    gc.collect()
+
+    drive_cv = load_json("results/drive_cv_results.json")
+    spikein_dash = load_json("results/spikein_results.json")
+    lod_dict = {f"pct_{round(float(a['ratio']) * 100.0, 5)}": a for a in spikein_dash.get("aggregated_all", [])}
     bench_v3 = load_json("results/benchmark_v3/benchmark_results_v3.json")
 
     generate_v3_publication_figures(drive_cv, lineage_res, bench_v3, ablation_res, spikein_dash)

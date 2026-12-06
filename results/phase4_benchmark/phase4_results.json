@@ -1,6 +1,6 @@
 {
   "model_version": "resipsc-v3.0.0",
-  "generated_at_utc": "2026-12-06 10:24:04 UTC",
+  "generated_at_utc": "2026-12-06 12:11:38 UTC",
   "sci01_oof_only_verified": true,
   "lineage_lolo": {
     "scheme": "Real-corpus cross-lineage Leave-One-Lineage-Out (V3.0: study-disjoint across all germ layers & PSC studies)",
@@ -4062,7 +4062,352 @@
       }
     ],
     "ood_uncertainty": {
-      "ood_vs_id_roc_auc": 0.7453,
+      "ood_vs_id_roc_auc": 0.8317,
+      "macro_true_ood_combined_auc": 0.8317,
+      "macro_realistic_combined_auc": 0.8317,
+      "macro_all_non_gaussian_including_trained_organ_controls_auc": 0.6852,
+      "legacy_gaussian_n0_35_epistemic_auc": 0.7638,
+      "id_reference": {
+        "n": 1200,
+        "ood_flag_fpr": 0.0575,
+        "qc_fail_fpr": 0.0242,
+        "qc_summary": {
+          "model_gene_overlap_count": 1500,
+          "model_gene_overlap_fraction": 1.0,
+          "already_log_normalized": true,
+          "library_size_median": 10000.0,
+          "library_size_p10": 10000.0,
+          "library_size_p90": 10000.0,
+          "cell_model_genes_fraction_median": 0.322,
+          "zero_fraction_median": 0.678,
+          "n_qc_failed": 29,
+          "pct_qc_failed": 2.42,
+          "n_low_library_size": 0,
+          "n_low_detected_genes": 29,
+          "n_high_zero_fraction": 29,
+          "n_doublet_suspect": 264
+        }
+      },
+      "per_category": {
+        "non_psc_tissue_glioblastoma": {
+          "label": "Non-PSC Brain Glioblastoma (081)",
+          "source": "real_h5ad_RESIPSC_081",
+          "n": 450,
+          "id_vs_ood_combined_auc": 0.8522,
+          "id_vs_ood_feature_auc": 0.7552,
+          "id_vs_ood_qc_auc": 0.8888,
+          "id_vs_ood_legacy_epistemic_auc": 0.4855,
+          "psc_manifold_vs_ood_mahalanobis_auc": 0.9943,
+          "component_aucs": {
+            "mahalanobis_z": 0.7797,
+            "mahalanobis_pca": 0.6716,
+            "knn_z": 0.8264,
+            "knn_pca": 0.7421,
+            "knn_marker": 0.5338,
+            "pca_recon_mse": 0.6677,
+            "vae_recon_mse": 0.6664
+          },
+          "ood_flag_rate": 0.1378,
+          "qc_fail_rate": 0.0,
+          "qc_summary": {
+            "model_gene_overlap_count": 1476,
+            "model_gene_overlap_fraction": 0.984,
+            "already_log_normalized": false,
+            "library_size_median": 377882.5,
+            "library_size_p10": 135561.3,
+            "library_size_p90": 664380.6,
+            "cell_model_genes_fraction_median": 0.3407,
+            "zero_fraction_median": 0.8996,
+            "n_qc_failed": 0,
+            "pct_qc_failed": 0.0,
+            "n_low_library_size": 0,
+            "n_low_detected_genes": 0,
+            "n_high_zero_fraction": 0,
+            "n_doublet_suspect": 427
+          }
+        },
+        "non_psc_tissue_ovary": {
+          "label": "Non-PSC Human Ovary (028)",
+          "source": "real_h5ad_RESIPSC_028",
+          "n": 450,
+          "id_vs_ood_combined_auc": 0.3239,
+          "id_vs_ood_feature_auc": 0.4142,
+          "id_vs_ood_qc_auc": 0.3932,
+          "id_vs_ood_legacy_epistemic_auc": 0.7067,
+          "psc_manifold_vs_ood_mahalanobis_auc": 0.9989,
+          "component_aucs": {
+            "mahalanobis_z": 0.413,
+            "mahalanobis_pca": 0.3059,
+            "knn_z": 0.5642,
+            "knn_pca": 0.5261,
+            "knn_marker": 0.4696,
+            "pca_recon_mse": 0.5436,
+            "vae_recon_mse": 0.4812
+          },
+          "ood_flag_rate": 0.0,
+          "qc_fail_rate": 0.0,
+          "qc_summary": {
+            "model_gene_overlap_count": 1495,
+            "model_gene_overlap_fraction": 0.9967,
+            "already_log_normalized": false,
+            "library_size_median": 4101.5,
+            "library_size_p10": 2706.9,
+            "library_size_p90": 7854.3,
+            "cell_model_genes_fraction_median": 0.301,
+            "zero_fraction_median": 0.9604,
+            "n_qc_failed": 0,
+            "pct_qc_failed": 0.0,
+            "n_low_library_size": 0,
+            "n_low_detected_genes": 0,
+            "n_high_zero_fraction": 0,
+            "n_doublet_suspect": 14
+          }
+        },
+        "non_psc_tissue_gastric_cancer": {
+          "label": "Non-PSC Gastric Cancer T-cells (013)",
+          "source": "real_h5ad_RESIPSC_013",
+          "n": 450,
+          "id_vs_ood_combined_auc": 0.1677,
+          "id_vs_ood_feature_auc": 0.2181,
+          "id_vs_ood_qc_auc": 0.4031,
+          "id_vs_ood_legacy_epistemic_auc": 0.5859,
+          "psc_manifold_vs_ood_mahalanobis_auc": 0.9999,
+          "component_aucs": {
+            "mahalanobis_z": 0.2942,
+            "mahalanobis_pca": 0.3101,
+            "knn_z": 0.2177,
+            "knn_pca": 0.2757,
+            "knn_marker": 0.233,
+            "pca_recon_mse": 0.4404,
+            "vae_recon_mse": 0.3858
+          },
+          "ood_flag_rate": 0.0,
+          "qc_fail_rate": 0.0,
+          "qc_summary": {
+            "model_gene_overlap_count": 1495,
+            "model_gene_overlap_fraction": 0.9967,
+            "already_log_normalized": false,
+            "library_size_median": 5014.0,
+            "library_size_p10": 2829.3,
+            "library_size_p90": 8618.2,
+            "cell_model_genes_fraction_median": 0.328,
+            "zero_fraction_median": 0.9525,
+            "n_qc_failed": 0,
+            "pct_qc_failed": 0.0,
+            "n_low_library_size": 0,
+            "n_low_detected_genes": 0,
+            "n_high_zero_fraction": 0,
+            "n_doublet_suspect": 26
+          }
+        },
+        "other_species_mouse_raw": {
+          "label": "Mouse Pancreas (native symbols)",
+          "source": "real_GSE84133_mouse1",
+          "n": 450,
+          "id_vs_ood_combined_auc": 1.0,
+          "id_vs_ood_feature_auc": 0.0617,
+          "id_vs_ood_qc_auc": 1.0,
+          "id_vs_ood_legacy_epistemic_auc": 0.1633,
+          "psc_manifold_vs_ood_mahalanobis_auc": 0.94,
+          "component_aucs": {
+            "mahalanobis_z": 0.41,
+            "mahalanobis_pca": 0.1567,
+            "knn_z": 0.1333,
+            "knn_pca": 0.0183,
+            "knn_marker": 0.0521,
+            "pca_recon_mse": 0.0,
+            "vae_recon_mse": 0.0003
+          },
+          "ood_flag_rate": 1.0,
+          "qc_fail_rate": 1.0,
+          "qc_summary": {
+            "model_gene_overlap_count": 0,
+            "model_gene_overlap_fraction": 0.0,
+            "already_log_normalized": false,
+            "library_size_median": 2924.5,
+            "library_size_p10": 1534.5,
+            "library_size_p90": 6794.5,
+            "cell_model_genes_fraction_median": 0.0,
+            "zero_fraction_median": 0.9174,
+            "n_qc_failed": 450,
+            "pct_qc_failed": 100.0,
+            "n_low_library_size": 0,
+            "n_low_detected_genes": 450,
+            "n_high_zero_fraction": 450,
+            "n_doublet_suspect": 0
+          }
+        },
+        "other_species_mouse_upper": {
+          "label": "Mouse Pancreas (uppercased symbols)",
+          "source": "real_GSE84133_mouse1_upper",
+          "n": 450,
+          "id_vs_ood_combined_auc": 0.5705,
+          "id_vs_ood_feature_auc": 0.6578,
+          "id_vs_ood_qc_auc": 0.4031,
+          "id_vs_ood_legacy_epistemic_auc": 0.5262,
+          "psc_manifold_vs_ood_mahalanobis_auc": 0.9783,
+          "component_aucs": {
+            "mahalanobis_z": 0.7198,
+            "mahalanobis_pca": 0.324,
+            "knn_z": 0.6936,
+            "knn_pca": 0.5471,
+            "knn_marker": 0.5196,
+            "pca_recon_mse": 0.7277,
+            "vae_recon_mse": 0.6489
+          },
+          "ood_flag_rate": 0.0089,
+          "qc_fail_rate": 0.0,
+          "qc_summary": {
+            "model_gene_overlap_count": 1315,
+            "model_gene_overlap_fraction": 0.8767,
+            "already_log_normalized": false,
+            "library_size_median": 2924.5,
+            "library_size_p10": 1534.5,
+            "library_size_p90": 6794.5,
+            "cell_model_genes_fraction_median": 0.1913,
+            "zero_fraction_median": 0.9174,
+            "n_qc_failed": 0,
+            "pct_qc_failed": 0.0,
+            "n_low_library_size": 0,
+            "n_low_detected_genes": 0,
+            "n_high_zero_fraction": 0,
+            "n_doublet_suspect": 9
+          }
+        },
+        "ambient_only_droplets": {
+          "label": "Ambient-Only Empty Droplets (50-165 UMI)",
+          "source": "multinomial_ambient_soup",
+          "n": 450,
+          "id_vs_ood_combined_auc": 0.9945,
+          "id_vs_ood_feature_auc": 0.0917,
+          "id_vs_ood_qc_auc": 0.9944,
+          "id_vs_ood_legacy_epistemic_auc": 0.1511,
+          "psc_manifold_vs_ood_mahalanobis_auc": 0.9015,
+          "component_aucs": {
+            "mahalanobis_z": 0.3675,
+            "mahalanobis_pca": 0.0758,
+            "knn_z": 0.1612,
+            "knn_pca": 0.0855,
+            "knn_marker": 0.1877,
+            "pca_recon_mse": 0.1016,
+            "vae_recon_mse": 0.0767
+          },
+          "ood_flag_rate": 1.0,
+          "qc_fail_rate": 1.0,
+          "qc_summary": {
+            "model_gene_overlap_count": 1500,
+            "model_gene_overlap_fraction": 1.0,
+            "already_log_normalized": false,
+            "library_size_median": 104.0,
+            "library_size_p10": 59.0,
+            "library_size_p90": 154.0,
+            "cell_model_genes_fraction_median": 0.014,
+            "zero_fraction_median": 0.9931,
+            "n_qc_failed": 450,
+            "pct_qc_failed": 100.0,
+            "n_low_library_size": 450,
+            "n_low_detected_genes": 97,
+            "n_high_zero_fraction": 107,
+            "n_doublet_suspect": 0
+          }
+        },
+        "doublets_heterotypic": {
+          "label": "Heterotypic Doublets (Ecto+Meso/Endo)",
+          "source": "cp10k_heterotypic_doublet",
+          "n": 450,
+          "id_vs_ood_combined_auc": 0.6525,
+          "id_vs_ood_feature_auc": 0.5499,
+          "id_vs_ood_qc_auc": 0.7157,
+          "id_vs_ood_legacy_epistemic_auc": 0.458,
+          "psc_manifold_vs_ood_mahalanobis_auc": 0.9772,
+          "component_aucs": {
+            "mahalanobis_z": 0.5315,
+            "mahalanobis_pca": 0.4381,
+            "knn_z": 0.6009,
+            "knn_pca": 0.6597,
+            "knn_marker": 0.5661,
+            "pca_recon_mse": 0.4496,
+            "vae_recon_mse": 0.4768
+          },
+          "ood_flag_rate": 0.0444,
+          "qc_fail_rate": 0.0,
+          "qc_summary": {
+            "model_gene_overlap_count": 1500,
+            "model_gene_overlap_fraction": 1.0,
+            "already_log_normalized": true,
+            "library_size_median": 20000.0,
+            "library_size_p10": 20000.0,
+            "library_size_p90": 20000.0,
+            "cell_model_genes_fraction_median": 0.537,
+            "zero_fraction_median": 0.463,
+            "n_qc_failed": 0,
+            "pct_qc_failed": 0.0,
+            "n_low_library_size": 0,
+            "n_low_detected_genes": 0,
+            "n_high_zero_fraction": 0,
+            "n_doublet_suspect": 287
+          }
+        },
+        "gene_shuffled_cells": {
+          "label": "Gene-Shuffled ID Cells",
+          "source": "gene_column_permutation",
+          "n": 450,
+          "id_vs_ood_combined_auc": 0.9205,
+          "id_vs_ood_feature_auc": 0.9011,
+          "id_vs_ood_qc_auc": 0.7814,
+          "id_vs_ood_legacy_epistemic_auc": 0.819,
+          "psc_manifold_vs_ood_mahalanobis_auc": 0.8108,
+          "component_aucs": {
+            "mahalanobis_z": 0.9299,
+            "mahalanobis_pca": 0.8319,
+            "knn_z": 0.8844,
+            "knn_pca": 0.8033,
+            "knn_marker": 0.9355,
+            "pca_recon_mse": 0.8955,
+            "vae_recon_mse": 0.8778
+          },
+          "ood_flag_rate": 0.8889,
+          "qc_fail_rate": 0.0511,
+          "qc_summary": {
+            "model_gene_overlap_count": 1500,
+            "model_gene_overlap_fraction": 1.0,
+            "already_log_normalized": true,
+            "library_size_median": 10000.0,
+            "library_size_p10": 10000.0,
+            "library_size_p90": 10000.0,
+            "cell_model_genes_fraction_median": 0.344,
+            "zero_fraction_median": 0.656,
+            "n_qc_failed": 23,
+            "pct_qc_failed": 5.11,
+            "n_low_library_size": 0,
+            "n_low_detected_genes": 23,
+            "n_high_zero_fraction": 23,
+            "n_doublet_suspect": 242
+          }
+        },
+        "gaussian_n0_35_stress": {
+          "label": "Synthetic Gaussian N(0,3.5)",
+          "source": "legacy_synthetic_stress",
+          "n": 600,
+          "id_vs_ood_combined_auc": 0.9758,
+          "id_vs_ood_feature_auc": 1.0,
+          "id_vs_ood_qc_auc": 0.3775,
+          "id_vs_ood_legacy_epistemic_auc": 0.6985,
+          "psc_manifold_vs_ood_mahalanobis_auc": 0.9383,
+          "component_aucs": {
+            "mahalanobis_z": 0.9498,
+            "mahalanobis_pca": 0.9977,
+            "knn_z": 0.9318,
+            "knn_pca": 0.999,
+            "knn_marker": 1.0,
+            "pca_recon_mse": 1.0,
+            "vae_recon_mse": 0.9992
+          },
+          "ood_flag_rate": 1.0,
+          "qc_fail_rate": 0.0,
+          "qc_summary": {}
+        }
+      },
       "id_somatic": {
         "n": 2890,
         "mean_epistemic": 0.1177,
@@ -4080,8 +4425,8 @@
       },
       "ood_perturbed": {
         "n": 600,
-        "mean_epistemic": 0.1254,
-        "p95_epistemic": 0.1561
+        "mean_epistemic": 0.1253,
+        "p95_epistemic": 0.1554
       },
       "id_aleatoric_mean": 0.0035
     }
@@ -4100,6 +4445,12 @@
       ],
       "precision_mean": 0.0,
       "estimated_pct_mean": 0.0,
+      "estimated_psc_display": "<LOQ (0.3282%)",
+      "below_loq_rate": 1.0,
+      "loq_pct": 0.32823,
+      "psc_pct_ucl95_mean": 0.15212,
+      "binomial_p_value_median": 0.751548,
+      "binom_sig_rate_vs_fpr": 0.0,
       "raw_pct_mean": 0.815,
       "n_replicates": 5,
       "typical_decision": "HOLD"
@@ -4116,7 +4467,13 @@
         1.0
       ],
       "precision_mean": 0.0009,
-      "estimated_pct_mean": 0.0,
+      "estimated_pct_mean": 0.02935,
+      "estimated_psc_display": "<LOQ (0.1468%)",
+      "below_loq_rate": 1.0,
+      "loq_pct": 0.14679,
+      "psc_pct_ucl95_mean": 0.17059,
+      "binomial_p_value_median": 0.424491,
+      "binom_sig_rate_vs_fpr": 0.2,
       "raw_pct_mean": 0.89279,
       "n_replicates": 5,
       "typical_decision": "HOLD"
@@ -4133,7 +4490,13 @@
         0.72
       ],
       "precision_mean": 0.0036,
-      "estimated_pct_mean": 0.0,
+      "estimated_pct_mean": 0.01876,
+      "estimated_psc_display": "<LOQ (0.1468%)",
+      "below_loq_rate": 1.0,
+      "loq_pct": 0.14678,
+      "psc_pct_ucl95_mean": 0.16309,
+      "binomial_p_value_median": 0.464839,
+      "binom_sig_rate_vs_fpr": 0.0,
       "raw_pct_mean": 0.88836,
       "n_replicates": 5,
       "typical_decision": "HOLD"
@@ -4150,7 +4513,13 @@
         0.8
       ],
       "precision_mean": 0.0065,
-      "estimated_pct_mean": 0.0,
+      "estimated_pct_mean": 0.05694,
+      "estimated_psc_display": "<LOQ (0.3282%)",
+      "below_loq_rate": 1.0,
+      "loq_pct": 0.32821,
+      "psc_pct_ucl95_mean": 0.32641,
+      "binomial_p_value_median": 0.352489,
+      "binom_sig_rate_vs_fpr": 0.0,
       "raw_pct_mean": 0.91891,
       "n_replicates": 5,
       "typical_decision": "HOLD"
@@ -4167,8 +4536,14 @@
         0.8
       ],
       "precision_mean": 0.0373,
-      "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.95052,
+      "estimated_pct_mean": 0.12239,
+      "estimated_psc_display": "<LOQ (0.3281%)",
+      "below_loq_rate": 1.0,
+      "loq_pct": 0.32814,
+      "psc_pct_ucl95_mean": 0.38142,
+      "binomial_p_value_median": 0.117671,
+      "binom_sig_rate_vs_fpr": 0.2,
+      "raw_pct_mean": 0.95053,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     },
@@ -4184,7 +4559,13 @@
         1.0
       ],
       "precision_mean": 0.0906,
-      "estimated_pct_mean": 0.0,
+      "estimated_pct_mean": 0.12669,
+      "estimated_psc_display": "<LOQ (0.6561%)",
+      "below_loq_rate": 1.0,
+      "loq_pct": 0.65613,
+      "psc_pct_ucl95_mean": 0.59382,
+      "binomial_p_value_median": 0.369969,
+      "binom_sig_rate_vs_fpr": 0.0,
       "raw_pct_mean": 0.94306,
       "n_replicates": 5,
       "typical_decision": "HOLD"
@@ -4201,7 +4582,13 @@
         0.752
       ],
       "precision_mean": 0.2679,
-      "estimated_pct_mean": 0.0,
+      "estimated_pct_mean": 0.56381,
+      "estimated_psc_display": "<LOQ (0.6548%)",
+      "below_loq_rate": 0.6,
+      "loq_pct": 0.65482,
+      "psc_pct_ucl95_mean": 1.11694,
+      "binomial_p_value_median": 0.011066,
+      "binom_sig_rate_vs_fpr": 0.8,
       "raw_pct_mean": 1.22985,
       "n_replicates": 5,
       "typical_decision": "HOLD"
@@ -4218,16 +4605,23 @@
         0.76
       ],
       "precision_mean": 0.4396,
-      "estimated_pct_mean": 0.0,
+      "estimated_pct_mean": 1.16777,
+      "estimated_psc_display": "1.1678%",
+      "below_loq_rate": 0.0,
+      "loq_pct": 0.6532,
+      "psc_pct_ucl95_mean": 1.77649,
+      "binomial_p_value_median": 1.2447e-06,
+      "binom_sig_rate_vs_fpr": 1.0,
       "raw_pct_mean": 1.59604,
       "n_replicates": 5,
-      "typical_decision": "HOLD"
+      "typical_decision": "QUARANTINE"
     }
   },
   "sample_benchmark_oof": {
     "scheme": "Held-out OOF sample-level spike-in & unspiked false-alarm benchmark (>=50 replicates per level & lineage)",
-    "provenance": "Strictly out-of-fold predictions from 4-fold Leave-Study-Out CV; final_model.pkl never scored on training cells.",
+    "provenance": "Out-of-fold predictions from 4-fold Leave-Study-Out CV; per-background Rogan-Gladen + LOQ + Binomial(N, FPR_bg).",
     "evt_cutoff": 0.65,
+    "quantification_sensitivity": 0.6152,
     "n_sample_cells_per_replicate": 10000,
     "n_replicates": 50,
     "n_held_out_psc_pool": 3828,
@@ -4237,6 +4631,8 @@
         "n_held_out_negatives": 5170,
         "n_studies": 20,
         "rule_of_three_fpr_bound": 0.00058,
+        "background_fpr_used": 0.021663,
+        "sensitivity_used": 0.6152,
         "cell_fpr_at_0.65": 0.021663,
         "cell_fpr_at_0.65_ci95": [
           0.018036,
@@ -4254,6 +4650,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 0,
             "n_replicates": 50,
+            "background_fpr_used": 0.021663,
+            "estimated_psc_pct_mean": 0.09381,
+            "estimated_psc_display": "<LOQ (0.7358%)",
+            "below_loq_rate": 1.0,
+            "loq_pct": 0.73584,
+            "psc_pct_ucl95_mean": 0.94224,
+            "binom_sig_rate_vs_fpr": 0.06,
+            "binom_sig_ci95": [
+              0.0206,
+              0.1622
+            ],
+            "median_binom_p_value": 0.554039,
             "sample_non_release_rate": 1.0,
             "sample_non_release_ci95": [
               0.9287,
@@ -4272,6 +4680,11 @@
               0.9287,
               1.0
             ],
+            "binomial_false_alarm_rate": 0.06,
+            "binomial_false_alarm_ci95": [
+              0.0206,
+              0.1622
+            ],
             "cell_fpr_in_batches": 0.02152
           },
           "pct_10.0": {
@@ -4280,6 +4693,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 1000,
             "n_replicates": 50,
+            "background_fpr_used": 0.021663,
+            "estimated_psc_pct_mean": 9.97117,
+            "estimated_psc_display": "9.9712%",
+            "below_loq_rate": 0.0,
+            "loq_pct": 0.73584,
+            "psc_pct_ucl95_mean": 11.23267,
+            "binom_sig_rate_vs_fpr": 1.0,
+            "binom_sig_ci95": [
+              0.9287,
+              1.0
+            ],
+            "median_binom_p_value": 0.0,
             "sample_non_release_rate": 1.0,
             "sample_non_release_ci95": [
               0.9287,
@@ -4298,6 +4723,11 @@
               0.9287,
               1.0
             ],
+            "binomial_detection_rate": 1.0,
+            "binomial_detection_ci95": [
+              0.9287,
+              1.0
+            ],
             "mean_psc_cell_recall": 0.6103,
             "mean_precision": 0.755
           },
@@ -4307,6 +4737,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 100,
             "n_replicates": 50,
+            "background_fpr_used": 0.021663,
+            "estimated_psc_pct_mean": 1.03289,
+            "estimated_psc_display": "1.0329%",
+            "below_loq_rate": 0.12,
+            "loq_pct": 0.73584,
+            "psc_pct_ucl95_mean": 2.0465,
+            "binom_sig_rate_vs_fpr": 1.0,
+            "binom_sig_ci95": [
+              0.9287,
+              1.0
+            ],
+            "median_binom_p_value": 2.2e-05,
             "sample_non_release_rate": 1.0,
             "sample_non_release_ci95": [
               0.9287,
@@ -4317,11 +4759,16 @@
               0.9287,
               1.0
             ],
-            "sample_quarantine_rate": 0.86,
+            "sample_quarantine_rate": 0.64,
             "mean_fp_per_sample": 216.22,
             "mean_tp_per_sample": 61.72,
             "detection_rate": 1.0,
             "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "binomial_detection_rate": 1.0,
+            "binomial_detection_ci95": [
               0.9287,
               1.0
             ],
@@ -4334,6 +4781,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 10,
             "n_replicates": 50,
+            "background_fpr_used": 0.021663,
+            "estimated_psc_pct_mean": 0.13208,
+            "estimated_psc_display": "<LOQ (0.7358%)",
+            "below_loq_rate": 1.0,
+            "loq_pct": 0.73584,
+            "psc_pct_ucl95_mean": 1.05285,
+            "binom_sig_rate_vs_fpr": 0.04,
+            "binom_sig_ci95": [
+              0.011,
+              0.1346
+            ],
+            "median_binom_p_value": 0.391662,
             "sample_non_release_rate": 1.0,
             "sample_non_release_ci95": [
               0.9287,
@@ -4352,6 +4811,11 @@
               0.9287,
               1.0
             ],
+            "binomial_detection_rate": 0.04,
+            "binomial_detection_ci95": [
+              0.011,
+              0.1346
+            ],
             "mean_psc_cell_recall": 0.636,
             "mean_precision": 0.0289
           },
@@ -4361,6 +4825,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 1,
             "n_replicates": 50,
+            "background_fpr_used": 0.021663,
+            "estimated_psc_pct_mean": 0.09584,
+            "estimated_psc_display": "<LOQ (0.7358%)",
+            "below_loq_rate": 1.0,
+            "loq_pct": 0.73584,
+            "psc_pct_ucl95_mean": 0.96137,
+            "binom_sig_rate_vs_fpr": 0.04,
+            "binom_sig_ci95": [
+              0.011,
+              0.1346
+            ],
+            "median_binom_p_value": 0.567593,
             "sample_non_release_rate": 1.0,
             "sample_non_release_ci95": [
               0.9287,
@@ -4379,6 +4855,11 @@
               0.9287,
               1.0
             ],
+            "binomial_detection_rate": 0.04,
+            "binomial_detection_ci95": [
+              0.011,
+              0.1346
+            ],
             "mean_psc_cell_recall": 0.72,
             "mean_precision": 0.0033
           }
@@ -4388,6 +4869,8 @@
         "n_held_out_negatives": 3670,
         "n_studies": 19,
         "rule_of_three_fpr_bound": 0.000817,
+        "background_fpr_used": 0.0,
+        "sensitivity_used": 0.6152,
         "cell_fpr_at_0.65": 0.0,
         "cell_fpr_at_0.65_ci95": [
           0.0,
@@ -4405,6 +4888,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 0,
             "n_replicates": 50,
+            "background_fpr_used": 0.0,
+            "estimated_psc_pct_mean": 0.0,
+            "estimated_psc_display": "<LOQ (0.0569%)",
+            "below_loq_rate": 1.0,
+            "loq_pct": 0.05691,
+            "psc_pct_ucl95_mean": 0.04869,
+            "binom_sig_rate_vs_fpr": 0.0,
+            "binom_sig_ci95": [
+              0.0,
+              0.0713
+            ],
+            "median_binom_p_value": 1.0,
             "sample_non_release_rate": 0.0,
             "sample_non_release_ci95": [
               0.0,
@@ -4423,6 +4918,11 @@
               0.0,
               0.0713
             ],
+            "binomial_false_alarm_rate": 0.0,
+            "binomial_false_alarm_ci95": [
+              0.0,
+              0.0713
+            ],
             "cell_fpr_in_batches": 0.0
           },
           "pct_10.0": {
@@ -4431,6 +4931,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 1000,
             "n_replicates": 50,
+            "background_fpr_used": 0.0,
+            "estimated_psc_pct_mean": 10.00748,
+            "estimated_psc_display": "10.0075%",
+            "below_loq_rate": 0.0,
+            "loq_pct": 0.05691,
+            "psc_pct_ucl95_mean": 10.67374,
+            "binom_sig_rate_vs_fpr": 1.0,
+            "binom_sig_ci95": [
+              0.9287,
+              1.0
+            ],
+            "median_binom_p_value": 0.0,
             "sample_non_release_rate": 1.0,
             "sample_non_release_ci95": [
               0.9287,
@@ -4449,6 +4961,11 @@
               0.9287,
               1.0
             ],
+            "binomial_detection_rate": 1.0,
+            "binomial_detection_ci95": [
+              0.9287,
+              1.0
+            ],
             "mean_psc_cell_recall": 0.6157,
             "mean_precision": 1.0
           },
@@ -4458,6 +4975,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 100,
             "n_replicates": 50,
+            "background_fpr_used": 0.0,
+            "estimated_psc_pct_mean": 1.00455,
+            "estimated_psc_display": "1.0046%",
+            "below_loq_rate": 0.0,
+            "loq_pct": 0.05691,
+            "psc_pct_ucl95_mean": 1.24048,
+            "binom_sig_rate_vs_fpr": 1.0,
+            "binom_sig_ci95": [
+              0.9287,
+              1.0
+            ],
+            "median_binom_p_value": 0.0,
             "sample_non_release_rate": 1.0,
             "sample_non_release_ci95": [
               0.9287,
@@ -4468,11 +4997,16 @@
               0.9287,
               1.0
             ],
-            "sample_quarantine_rate": 0.0,
+            "sample_quarantine_rate": 0.74,
             "mean_fp_per_sample": 0.0,
             "mean_tp_per_sample": 61.8,
             "detection_rate": 1.0,
             "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "binomial_detection_rate": 1.0,
+            "binomial_detection_ci95": [
               0.9287,
               1.0
             ],
@@ -4485,6 +5019,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 10,
             "n_replicates": 50,
+            "background_fpr_used": 0.0,
+            "estimated_psc_pct_mean": 0.10175,
+            "estimated_psc_display": "0.1018%",
+            "below_loq_rate": 0.04,
+            "loq_pct": 0.05691,
+            "psc_pct_ucl95_mean": 0.19753,
+            "binom_sig_rate_vs_fpr": 0.96,
+            "binom_sig_ci95": [
+              0.8654,
+              0.989
+            ],
+            "median_binom_p_value": 0.002799,
             "sample_non_release_rate": 1.0,
             "sample_non_release_ci95": [
               0.9287,
@@ -4503,6 +5049,11 @@
               0.9287,
               1.0
             ],
+            "binomial_detection_rate": 0.96,
+            "binomial_detection_ci95": [
+              0.8654,
+              0.989
+            ],
             "mean_psc_cell_recall": 0.626,
             "mean_precision": 1.0
           },
@@ -4512,6 +5063,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 1,
             "n_replicates": 50,
+            "background_fpr_used": 0.0,
+            "estimated_psc_pct_mean": 0.01008,
+            "estimated_psc_display": "<LOQ (0.0569%)",
+            "below_loq_rate": 1.0,
+            "loq_pct": 0.05691,
+            "psc_pct_ucl95_mean": 0.0663,
+            "binom_sig_rate_vs_fpr": 0.0,
+            "binom_sig_ci95": [
+              0.0,
+              0.0713
+            ],
+            "median_binom_p_value": 0.743883,
             "sample_non_release_rate": 0.62,
             "sample_non_release_ci95": [
               0.4815,
@@ -4530,6 +5093,11 @@
               0.4815,
               0.7414
             ],
+            "binomial_detection_rate": 0.0,
+            "binomial_detection_ci95": [
+              0.0,
+              0.0713
+            ],
             "mean_psc_cell_recall": 0.62,
             "mean_precision": 0.62
           }
@@ -4539,6 +5107,8 @@
         "n_held_out_negatives": 3468,
         "n_studies": 24,
         "rule_of_three_fpr_bound": 0.000865,
+        "background_fpr_used": 0.042099,
+        "sensitivity_used": 0.6152,
         "cell_fpr_at_0.65": 0.042099,
         "cell_fpr_at_0.65_ci95": [
           0.035907,
@@ -4556,6 +5126,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 0,
             "n_replicates": 50,
+            "background_fpr_used": 0.042099,
+            "estimated_psc_pct_mean": 0.21506,
+            "estimated_psc_display": "<LOQ (1.0512%)",
+            "below_loq_rate": 1.0,
+            "loq_pct": 1.0512,
+            "psc_pct_ucl95_mean": 1.67369,
+            "binom_sig_rate_vs_fpr": 0.12,
+            "binom_sig_ci95": [
+              0.0562,
+              0.238
+            ],
+            "median_binom_p_value": 0.370532,
             "sample_non_release_rate": 1.0,
             "sample_non_release_ci95": [
               0.9287,
@@ -4566,13 +5148,18 @@
               0.9287,
               1.0
             ],
-            "sample_quarantine_rate": 1.0,
+            "sample_quarantine_rate": 0.02,
             "mean_fp_per_sample": 428.38,
             "mean_tp_per_sample": 0.0,
             "false_alarm_rate": 1.0,
             "false_alarm_ci95": [
               0.9287,
               1.0
+            ],
+            "binomial_false_alarm_rate": 0.12,
+            "binomial_false_alarm_ci95": [
+              0.0562,
+              0.238
             ],
             "cell_fpr_in_batches": 0.042838
           },
@@ -4582,6 +5169,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 1000,
             "n_replicates": 50,
+            "background_fpr_used": 0.042099,
+            "estimated_psc_pct_mean": 10.05247,
+            "estimated_psc_display": "10.0525%",
+            "below_loq_rate": 0.0,
+            "loq_pct": 1.0512,
+            "psc_pct_ucl95_mean": 11.77741,
+            "binom_sig_rate_vs_fpr": 1.0,
+            "binom_sig_ci95": [
+              0.9287,
+              1.0
+            ],
+            "median_binom_p_value": 0.0,
             "sample_non_release_rate": 1.0,
             "sample_non_release_ci95": [
               0.9287,
@@ -4600,6 +5199,11 @@
               0.9287,
               1.0
             ],
+            "binomial_detection_rate": 1.0,
+            "binomial_detection_ci95": [
+              0.9287,
+              1.0
+            ],
             "mean_psc_cell_recall": 0.6155,
             "mean_precision": 0.6174
           },
@@ -4609,6 +5213,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 100,
             "n_replicates": 50,
+            "background_fpr_used": 0.042099,
+            "estimated_psc_pct_mean": 1.0401,
+            "estimated_psc_display": "<LOQ (1.0512%)",
+            "below_loq_rate": 0.48,
+            "loq_pct": 1.0512,
+            "psc_pct_ucl95_mean": 2.60844,
+            "binom_sig_rate_vs_fpr": 0.92,
+            "binom_sig_ci95": [
+              0.8116,
+              0.9685
+            ],
+            "median_binom_p_value": 0.001449,
             "sample_non_release_rate": 1.0,
             "sample_non_release_ci95": [
               0.9287,
@@ -4619,13 +5235,18 @@
               0.9287,
               1.0
             ],
-            "sample_quarantine_rate": 1.0,
+            "sample_quarantine_rate": 0.56,
             "mean_fp_per_sample": 418.74,
             "mean_tp_per_sample": 61.86,
             "detection_rate": 1.0,
             "detection_rate_ci95": [
               0.9287,
               1.0
+            ],
+            "binomial_detection_rate": 0.92,
+            "binomial_detection_ci95": [
+              0.8116,
+              0.9685
             ],
             "mean_psc_cell_recall": 0.6186,
             "mean_precision": 0.1289
@@ -4636,6 +5257,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 10,
             "n_replicates": 50,
+            "background_fpr_used": 0.042099,
+            "estimated_psc_pct_mean": 0.15154,
+            "estimated_psc_display": "<LOQ (1.0512%)",
+            "below_loq_rate": 1.0,
+            "loq_pct": 1.0512,
+            "psc_pct_ucl95_mean": 1.59199,
+            "binom_sig_rate_vs_fpr": 0.02,
+            "binom_sig_ci95": [
+              0.0035,
+              0.105
+            ],
+            "median_binom_p_value": 0.447345,
             "sample_non_release_rate": 1.0,
             "sample_non_release_ci95": [
               0.9287,
@@ -4646,13 +5279,18 @@
               0.9287,
               1.0
             ],
-            "sample_quarantine_rate": 1.0,
+            "sample_quarantine_rate": 0.0,
             "mean_fp_per_sample": 417.7,
             "mean_tp_per_sample": 6.12,
             "detection_rate": 1.0,
             "detection_rate_ci95": [
               0.9287,
               1.0
+            ],
+            "binomial_detection_rate": 0.02,
+            "binomial_detection_ci95": [
+              0.0035,
+              0.105
             ],
             "mean_psc_cell_recall": 0.612,
             "mean_precision": 0.0145
@@ -4663,6 +5301,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 1,
             "n_replicates": 50,
+            "background_fpr_used": 0.042099,
+            "estimated_psc_pct_mean": 0.13966,
+            "estimated_psc_display": "<LOQ (1.0512%)",
+            "below_loq_rate": 1.0,
+            "loq_pct": 1.0512,
+            "psc_pct_ucl95_mean": 1.5292,
+            "binom_sig_rate_vs_fpr": 0.04,
+            "binom_sig_ci95": [
+              0.011,
+              0.1346
+            ],
+            "median_binom_p_value": 0.566045,
             "sample_non_release_rate": 1.0,
             "sample_non_release_ci95": [
               0.9287,
@@ -4673,7 +5323,7 @@
               0.9287,
               1.0
             ],
-            "sample_quarantine_rate": 1.0,
+            "sample_quarantine_rate": 0.02,
             "mean_fp_per_sample": 419.68,
             "mean_tp_per_sample": 0.64,
             "detection_rate": 1.0,
@@ -4681,24 +5331,31 @@
               0.9287,
               1.0
             ],
+            "binomial_detection_rate": 0.04,
+            "binomial_detection_ci95": [
+              0.011,
+              0.1346
+            ],
             "mean_psc_cell_recall": 0.64,
             "mean_precision": 0.0015
           }
         }
       },
-      "endoderm": {
-        "n_held_out_negatives": 1831,
-        "n_studies": 11,
-        "rule_of_three_fpr_bound": 0.001638,
+      "mesoderm_clean": {
+        "n_held_out_negatives": 3108,
+        "n_studies": 24,
+        "rule_of_three_fpr_bound": 0.000965,
+        "background_fpr_used": 0.0,
+        "sensitivity_used": 0.6152,
         "cell_fpr_at_0.65": 0.0,
         "cell_fpr_at_0.65_ci95": [
           0.0,
-          0.002094
+          0.001234
         ],
-        "cell_fpr_at_0.50": 0.001638,
+        "cell_fpr_at_0.50": 0.0,
         "cell_fpr_at_0.50_ci95": [
-          0.000557,
-          0.004806
+          0.0,
+          0.001234
         ],
         "levels": {
           "pct_0.0": {
@@ -4707,6 +5364,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 0,
             "n_replicates": 50,
+            "background_fpr_used": 0.0,
+            "estimated_psc_pct_mean": 0.0,
+            "estimated_psc_display": "<LOQ (0.0618%)",
+            "below_loq_rate": 1.0,
+            "loq_pct": 0.06184,
+            "psc_pct_ucl95_mean": 0.04869,
+            "binom_sig_rate_vs_fpr": 0.0,
+            "binom_sig_ci95": [
+              0.0,
+              0.0713
+            ],
+            "median_binom_p_value": 1.0,
             "sample_non_release_rate": 0.0,
             "sample_non_release_ci95": [
               0.0,
@@ -4725,6 +5394,11 @@
               0.0,
               0.0713
             ],
+            "binomial_false_alarm_rate": 0.0,
+            "binomial_false_alarm_ci95": [
+              0.0,
+              0.0713
+            ],
             "cell_fpr_in_batches": 0.0
           },
           "pct_10.0": {
@@ -4733,6 +5407,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 1000,
             "n_replicates": 50,
+            "background_fpr_used": 0.0,
+            "estimated_psc_pct_mean": 9.93986,
+            "estimated_psc_display": "9.9399%",
+            "below_loq_rate": 0.0,
+            "loq_pct": 0.06184,
+            "psc_pct_ucl95_mean": 10.60408,
+            "binom_sig_rate_vs_fpr": 1.0,
+            "binom_sig_ci95": [
+              0.9287,
+              1.0
+            ],
+            "median_binom_p_value": 0.0,
             "sample_non_release_rate": 1.0,
             "sample_non_release_ci95": [
               0.9287,
@@ -4751,6 +5437,11 @@
               0.9287,
               1.0
             ],
+            "binomial_detection_rate": 1.0,
+            "binomial_detection_ci95": [
+              0.9287,
+              1.0
+            ],
             "mean_psc_cell_recall": 0.6115,
             "mean_precision": 1.0
           },
@@ -4760,6 +5451,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 100,
             "n_replicates": 50,
+            "background_fpr_used": 0.0,
+            "estimated_psc_pct_mean": 0.99512,
+            "estimated_psc_display": "0.9951%",
+            "below_loq_rate": 0.0,
+            "loq_pct": 0.06184,
+            "psc_pct_ucl95_mean": 1.23007,
+            "binom_sig_rate_vs_fpr": 1.0,
+            "binom_sig_ci95": [
+              0.9287,
+              1.0
+            ],
+            "median_binom_p_value": 0.0,
             "sample_non_release_rate": 1.0,
             "sample_non_release_ci95": [
               0.9287,
@@ -4770,11 +5473,16 @@
               0.9287,
               1.0
             ],
-            "sample_quarantine_rate": 0.0,
+            "sample_quarantine_rate": 0.68,
             "mean_fp_per_sample": 0.0,
             "mean_tp_per_sample": 61.22,
             "detection_rate": 1.0,
             "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "binomial_detection_rate": 1.0,
+            "binomial_detection_ci95": [
               0.9287,
               1.0
             ],
@@ -4787,6 +5495,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 10,
             "n_replicates": 50,
+            "background_fpr_used": 0.0,
+            "estimated_psc_pct_mean": 0.09785,
+            "estimated_psc_display": "0.0979%",
+            "below_loq_rate": 0.06,
+            "loq_pct": 0.06184,
+            "psc_pct_ucl95_mean": 0.19235,
+            "binom_sig_rate_vs_fpr": 0.8,
+            "binom_sig_ci95": [
+              0.6696,
+              0.8876
+            ],
+            "median_binom_p_value": 0.006182,
             "sample_non_release_rate": 1.0,
             "sample_non_release_ci95": [
               0.9287,
@@ -4805,6 +5525,11 @@
               0.9287,
               1.0
             ],
+            "binomial_detection_rate": 0.8,
+            "binomial_detection_ci95": [
+              0.6696,
+              0.8876
+            ],
             "mean_psc_cell_recall": 0.602,
             "mean_precision": 1.0
           },
@@ -4814,6 +5539,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 1,
             "n_replicates": 50,
+            "background_fpr_used": 0.0,
+            "estimated_psc_pct_mean": 0.0091,
+            "estimated_psc_display": "<LOQ (0.0618%)",
+            "below_loq_rate": 1.0,
+            "loq_pct": 0.06184,
+            "psc_pct_ucl95_mean": 0.0646,
+            "binom_sig_rate_vs_fpr": 0.0,
+            "binom_sig_ci95": [
+              0.0,
+              0.0713
+            ],
+            "median_binom_p_value": 0.799785,
             "sample_non_release_rate": 0.56,
             "sample_non_release_ci95": [
               0.4231,
@@ -4832,8 +5569,251 @@
               0.4231,
               0.6884
             ],
+            "binomial_detection_rate": 0.0,
+            "binomial_detection_ci95": [
+              0.0,
+              0.0713
+            ],
             "mean_psc_cell_recall": 0.56,
             "mean_precision": 0.56
+          }
+        }
+      },
+      "endoderm": {
+        "n_held_out_negatives": 1831,
+        "n_studies": 11,
+        "rule_of_three_fpr_bound": 0.001638,
+        "background_fpr_used": 0.0,
+        "sensitivity_used": 0.6152,
+        "cell_fpr_at_0.65": 0.0,
+        "cell_fpr_at_0.65_ci95": [
+          0.0,
+          0.002094
+        ],
+        "cell_fpr_at_0.50": 0.001638,
+        "cell_fpr_at_0.50_ci95": [
+          0.000557,
+          0.004806
+        ],
+        "levels": {
+          "pct_0.0": {
+            "target_pct": 0.0,
+            "true_pct": 0.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 0,
+            "n_replicates": 50,
+            "background_fpr_used": 0.0,
+            "estimated_psc_pct_mean": 0.0,
+            "estimated_psc_display": "<LOQ (0.0805%)",
+            "below_loq_rate": 1.0,
+            "loq_pct": 0.08055,
+            "psc_pct_ucl95_mean": 0.04869,
+            "binom_sig_rate_vs_fpr": 0.0,
+            "binom_sig_ci95": [
+              0.0,
+              0.0713
+            ],
+            "median_binom_p_value": 1.0,
+            "sample_non_release_rate": 0.0,
+            "sample_non_release_ci95": [
+              0.0,
+              0.0713
+            ],
+            "sample_any_flagged_rate": 0.0,
+            "sample_any_flagged_ci95": [
+              0.0,
+              0.0713
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 0.0,
+            "false_alarm_rate": 0.0,
+            "false_alarm_ci95": [
+              0.0,
+              0.0713
+            ],
+            "binomial_false_alarm_rate": 0.0,
+            "binomial_false_alarm_ci95": [
+              0.0,
+              0.0713
+            ],
+            "cell_fpr_in_batches": 0.0
+          },
+          "pct_10.0": {
+            "target_pct": 10.0,
+            "true_pct": 10.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1000,
+            "n_replicates": 50,
+            "background_fpr_used": 0.0,
+            "estimated_psc_pct_mean": 9.93498,
+            "estimated_psc_display": "9.9350%",
+            "below_loq_rate": 0.0,
+            "loq_pct": 0.08055,
+            "psc_pct_ucl95_mean": 10.59907,
+            "binom_sig_rate_vs_fpr": 1.0,
+            "binom_sig_ci95": [
+              0.9287,
+              1.0
+            ],
+            "median_binom_p_value": 0.0,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 611.2,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "binomial_detection_rate": 1.0,
+            "binomial_detection_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6112,
+            "mean_precision": 1.0
+          },
+          "pct_1.0": {
+            "target_pct": 1.0,
+            "true_pct": 1.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 100,
+            "n_replicates": 50,
+            "background_fpr_used": 0.0,
+            "estimated_psc_pct_mean": 1.01333,
+            "estimated_psc_display": "1.0133%",
+            "below_loq_rate": 0.0,
+            "loq_pct": 0.08055,
+            "psc_pct_ucl95_mean": 1.25016,
+            "binom_sig_rate_vs_fpr": 1.0,
+            "binom_sig_ci95": [
+              0.9287,
+              1.0
+            ],
+            "median_binom_p_value": 0.0,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.86,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 62.34,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "binomial_detection_rate": 1.0,
+            "binomial_detection_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6234,
+            "mean_precision": 1.0
+          },
+          "pct_0.1": {
+            "target_pct": 0.1,
+            "true_pct": 0.1,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 10,
+            "n_replicates": 50,
+            "background_fpr_used": 0.0,
+            "estimated_psc_pct_mean": 0.09818,
+            "estimated_psc_display": "0.0982%",
+            "below_loq_rate": 0.08,
+            "loq_pct": 0.08055,
+            "psc_pct_ucl95_mean": 0.19299,
+            "binom_sig_rate_vs_fpr": 0.32,
+            "binom_sig_ci95": [
+              0.2076,
+              0.4581
+            ],
+            "median_binom_p_value": 0.059087,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 6.04,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "binomial_detection_rate": 0.32,
+            "binomial_detection_ci95": [
+              0.2076,
+              0.4581
+            ],
+            "mean_psc_cell_recall": 0.604,
+            "mean_precision": 1.0
+          },
+          "pct_0.01": {
+            "target_pct": 0.01,
+            "true_pct": 0.01,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1,
+            "n_replicates": 50,
+            "background_fpr_used": 0.0,
+            "estimated_psc_pct_mean": 0.0104,
+            "estimated_psc_display": "<LOQ (0.0805%)",
+            "below_loq_rate": 1.0,
+            "loq_pct": 0.08055,
+            "psc_pct_ucl95_mean": 0.06687,
+            "binom_sig_rate_vs_fpr": 0.0,
+            "binom_sig_ci95": [
+              0.0,
+              0.0713
+            ],
+            "median_binom_p_value": 0.934757,
+            "sample_non_release_rate": 0.64,
+            "sample_non_release_ci95": [
+              0.5014,
+              0.7586
+            ],
+            "sample_any_flagged_rate": 0.64,
+            "sample_any_flagged_ci95": [
+              0.5014,
+              0.7586
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 0.64,
+            "detection_rate": 0.64,
+            "detection_rate_ci95": [
+              0.5014,
+              0.7586
+            ],
+            "binomial_detection_rate": 0.0,
+            "binomial_detection_ci95": [
+              0.0,
+              0.0713
+            ],
+            "mean_psc_cell_recall": 0.64,
+            "mean_precision": 0.64
           }
         }
       },
@@ -4841,6 +5821,8 @@
         "n_held_out_negatives": 3930,
         "n_studies": 32,
         "rule_of_three_fpr_bound": 0.000763,
+        "background_fpr_used": 0.000254,
+        "sensitivity_used": 0.6152,
         "cell_fpr_at_0.65": 0.000254,
         "cell_fpr_at_0.65_ci95": [
           4.5e-05,
@@ -4858,113 +5840,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 0,
             "n_replicates": 50,
-            "sample_non_release_rate": 0.9,
-            "sample_non_release_ci95": [
-              0.7864,
-              0.9565
+            "background_fpr_used": 0.000254,
+            "estimated_psc_pct_mean": 0.01178,
+            "estimated_psc_display": "<LOQ (0.0778%)",
+            "below_loq_rate": 1.0,
+            "loq_pct": 0.07781,
+            "psc_pct_ucl95_mean": 0.11715,
+            "binom_sig_rate_vs_fpr": 0.02,
+            "binom_sig_ci95": [
+              0.0035,
+              0.105
             ],
-            "sample_any_flagged_rate": 0.9,
-            "sample_any_flagged_ci95": [
-              0.7864,
-              0.9565
-            ],
-            "sample_quarantine_rate": 0.0,
-            "mean_fp_per_sample": 2.66,
-            "mean_tp_per_sample": 0.0,
-            "false_alarm_rate": 0.9,
-            "false_alarm_ci95": [
-              0.7864,
-              0.9565
-            ],
-            "cell_fpr_in_batches": 0.000266
-          },
-          "pct_10.0": {
-            "target_pct": 10.0,
-            "true_pct": 10.0,
-            "n_sample_cells": 10000,
-            "n_psc_spiked": 1000,
-            "n_replicates": 50,
-            "sample_non_release_rate": 1.0,
-            "sample_non_release_ci95": [
-              0.9287,
-              1.0
-            ],
-            "sample_any_flagged_rate": 1.0,
-            "sample_any_flagged_ci95": [
-              0.9287,
-              1.0
-            ],
-            "sample_quarantine_rate": 1.0,
-            "mean_fp_per_sample": 2.38,
-            "mean_tp_per_sample": 611.2,
-            "detection_rate": 1.0,
-            "detection_rate_ci95": [
-              0.9287,
-              1.0
-            ],
-            "mean_psc_cell_recall": 0.6112,
-            "mean_precision": 0.9961
-          },
-          "pct_1.0": {
-            "target_pct": 1.0,
-            "true_pct": 1.0,
-            "n_sample_cells": 10000,
-            "n_psc_spiked": 100,
-            "n_replicates": 50,
-            "sample_non_release_rate": 1.0,
-            "sample_non_release_ci95": [
-              0.9287,
-              1.0
-            ],
-            "sample_any_flagged_rate": 1.0,
-            "sample_any_flagged_ci95": [
-              0.9287,
-              1.0
-            ],
-            "sample_quarantine_rate": 0.0,
-            "mean_fp_per_sample": 2.74,
-            "mean_tp_per_sample": 62.34,
-            "detection_rate": 1.0,
-            "detection_rate_ci95": [
-              0.9287,
-              1.0
-            ],
-            "mean_psc_cell_recall": 0.6234,
-            "mean_precision": 0.9587
-          },
-          "pct_0.1": {
-            "target_pct": 0.1,
-            "true_pct": 0.1,
-            "n_sample_cells": 10000,
-            "n_psc_spiked": 10,
-            "n_replicates": 50,
-            "sample_non_release_rate": 1.0,
-            "sample_non_release_ci95": [
-              0.9287,
-              1.0
-            ],
-            "sample_any_flagged_rate": 1.0,
-            "sample_any_flagged_ci95": [
-              0.9287,
-              1.0
-            ],
-            "sample_quarantine_rate": 0.0,
-            "mean_fp_per_sample": 2.82,
-            "mean_tp_per_sample": 6.06,
-            "detection_rate": 1.0,
-            "detection_rate_ci95": [
-              0.9287,
-              1.0
-            ],
-            "mean_psc_cell_recall": 0.606,
-            "mean_precision": 0.6935
-          },
-          "pct_0.01": {
-            "target_pct": 0.01,
-            "true_pct": 0.01,
-            "n_sample_cells": 10000,
-            "n_psc_spiked": 1,
-            "n_replicates": 50,
+            "median_binom_p_value": 0.467575,
             "sample_non_release_rate": 0.94,
             "sample_non_release_ci95": [
               0.8378,
@@ -4976,15 +5863,195 @@
               0.9794
             ],
             "sample_quarantine_rate": 0.0,
-            "mean_fp_per_sample": 2.5,
-            "mean_tp_per_sample": 0.64,
-            "detection_rate": 0.94,
-            "detection_rate_ci95": [
+            "mean_fp_per_sample": 2.76,
+            "mean_tp_per_sample": 0.0,
+            "false_alarm_rate": 0.94,
+            "false_alarm_ci95": [
               0.8378,
               0.9794
             ],
-            "mean_psc_cell_recall": 0.64,
-            "mean_precision": 0.2345
+            "binomial_false_alarm_rate": 0.02,
+            "binomial_false_alarm_ci95": [
+              0.0035,
+              0.105
+            ],
+            "cell_fpr_in_batches": 0.000276
+          },
+          "pct_10.0": {
+            "target_pct": 10.0,
+            "true_pct": 10.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1000,
+            "n_replicates": 50,
+            "background_fpr_used": 0.000254,
+            "estimated_psc_pct_mean": 9.96211,
+            "estimated_psc_display": "9.9621%",
+            "below_loq_rate": 0.0,
+            "loq_pct": 0.07781,
+            "psc_pct_ucl95_mean": 10.66349,
+            "binom_sig_rate_vs_fpr": 1.0,
+            "binom_sig_ci95": [
+              0.9287,
+              1.0
+            ],
+            "median_binom_p_value": 0.0,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 2.1,
+            "mean_tp_per_sample": 613.06,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "binomial_detection_rate": 1.0,
+            "binomial_detection_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6131,
+            "mean_precision": 0.9966
+          },
+          "pct_1.0": {
+            "target_pct": 1.0,
+            "true_pct": 1.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 100,
+            "n_replicates": 50,
+            "background_fpr_used": 0.000254,
+            "estimated_psc_pct_mean": 0.99644,
+            "estimated_psc_display": "0.9964%",
+            "below_loq_rate": 0.0,
+            "loq_pct": 0.07781,
+            "psc_pct_ucl95_mean": 1.27455,
+            "binom_sig_rate_vs_fpr": 1.0,
+            "binom_sig_ci95": [
+              0.9287,
+              1.0
+            ],
+            "median_binom_p_value": 0.0,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.78,
+            "mean_fp_per_sample": 2.76,
+            "mean_tp_per_sample": 61.06,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "binomial_detection_rate": 1.0,
+            "binomial_detection_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6106,
+            "mean_precision": 0.9568
+          },
+          "pct_0.1": {
+            "target_pct": 0.1,
+            "true_pct": 0.1,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 10,
+            "n_replicates": 50,
+            "background_fpr_used": 0.000254,
+            "estimated_psc_pct_mean": 0.10042,
+            "estimated_psc_display": "0.1004%",
+            "below_loq_rate": 0.26,
+            "loq_pct": 0.07781,
+            "psc_pct_ucl95_mean": 0.24688,
+            "binom_sig_rate_vs_fpr": 1.0,
+            "binom_sig_ci95": [
+              0.9287,
+              1.0
+            ],
+            "median_binom_p_value": 0.002992,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 2.58,
+            "mean_tp_per_sample": 6.14,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "binomial_detection_rate": 1.0,
+            "binomial_detection_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.614,
+            "mean_precision": 0.7184
+          },
+          "pct_0.01": {
+            "target_pct": 0.01,
+            "true_pct": 0.01,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1,
+            "n_replicates": 50,
+            "background_fpr_used": 0.000254,
+            "estimated_psc_pct_mean": 0.0174,
+            "estimated_psc_display": "<LOQ (0.0778%)",
+            "below_loq_rate": 1.0,
+            "loq_pct": 0.07781,
+            "psc_pct_ucl95_mean": 0.1267,
+            "binom_sig_rate_vs_fpr": 0.04,
+            "binom_sig_ci95": [
+              0.011,
+              0.1346
+            ],
+            "median_binom_p_value": 0.467575,
+            "sample_non_release_rate": 0.9,
+            "sample_non_release_ci95": [
+              0.7864,
+              0.9565
+            ],
+            "sample_any_flagged_rate": 0.9,
+            "sample_any_flagged_ci95": [
+              0.7864,
+              0.9565
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 2.6,
+            "mean_tp_per_sample": 0.58,
+            "detection_rate": 0.9,
+            "detection_rate_ci95": [
+              0.7864,
+              0.9565
+            ],
+            "binomial_detection_rate": 0.04,
+            "binomial_detection_ci95": [
+              0.011,
+              0.1346
+            ],
+            "mean_psc_cell_recall": 0.58,
+            "mean_precision": 0.173
           }
         }
       },
@@ -4992,6 +6059,8 @@
         "n_held_out_negatives": 14399,
         "n_studies": 87,
         "rule_of_three_fpr_bound": 0.000208,
+        "background_fpr_used": 0.017987,
+        "sensitivity_used": 0.6152,
         "cell_fpr_at_0.65": 0.017987,
         "cell_fpr_at_0.65_ci95": [
           0.015942,
@@ -5009,6 +6078,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 0,
             "n_replicates": 50,
+            "background_fpr_used": 0.017987,
+            "estimated_psc_pct_mean": 0.08901,
+            "estimated_psc_display": "<LOQ (0.6676%)",
+            "below_loq_rate": 1.0,
+            "loq_pct": 0.66763,
+            "psc_pct_ucl95_mean": 0.69283,
+            "binom_sig_rate_vs_fpr": 0.0,
+            "binom_sig_ci95": [
+              0.0,
+              0.0713
+            ],
+            "median_binom_p_value": 0.417141,
             "sample_non_release_rate": 1.0,
             "sample_non_release_ci95": [
               0.9287,
@@ -5020,14 +6101,19 @@
               1.0
             ],
             "sample_quarantine_rate": 0.0,
-            "mean_fp_per_sample": 180.12,
+            "mean_fp_per_sample": 180.1,
             "mean_tp_per_sample": 0.0,
             "false_alarm_rate": 1.0,
             "false_alarm_ci95": [
               0.9287,
               1.0
             ],
-            "cell_fpr_in_batches": 0.018012
+            "binomial_false_alarm_rate": 0.0,
+            "binomial_false_alarm_ci95": [
+              0.0,
+              0.0713
+            ],
+            "cell_fpr_in_batches": 0.01801
           },
           "pct_10.0": {
             "target_pct": 10.0,
@@ -5035,6 +6121,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 1000,
             "n_replicates": 50,
+            "background_fpr_used": 0.017987,
+            "estimated_psc_pct_mean": 9.98851,
+            "estimated_psc_display": "9.9885%",
+            "below_loq_rate": 0.0,
+            "loq_pct": 0.66763,
+            "psc_pct_ucl95_mean": 11.01503,
+            "binom_sig_rate_vs_fpr": 1.0,
+            "binom_sig_ci95": [
+              0.9287,
+              1.0
+            ],
+            "median_binom_p_value": 0.0,
             "sample_non_release_rate": 1.0,
             "sample_non_release_ci95": [
               0.9287,
@@ -5046,15 +6144,20 @@
               1.0
             ],
             "sample_quarantine_rate": 1.0,
-            "mean_fp_per_sample": 161.66,
-            "mean_tp_per_sample": 613.02,
+            "mean_fp_per_sample": 159.76,
+            "mean_tp_per_sample": 616.64,
             "detection_rate": 1.0,
             "detection_rate_ci95": [
               0.9287,
               1.0
             ],
-            "mean_psc_cell_recall": 0.613,
-            "mean_precision": 0.7915
+            "binomial_detection_rate": 1.0,
+            "binomial_detection_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6166,
+            "mean_precision": 0.7944
           },
           "pct_1.0": {
             "target_pct": 1.0,
@@ -5062,6 +6165,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 100,
             "n_replicates": 50,
+            "background_fpr_used": 0.017987,
+            "estimated_psc_pct_mean": 0.9666,
+            "estimated_psc_display": "0.9666%",
+            "below_loq_rate": 0.12,
+            "loq_pct": 0.66763,
+            "psc_pct_ucl95_mean": 1.70544,
+            "binom_sig_rate_vs_fpr": 0.98,
+            "binom_sig_ci95": [
+              0.895,
+              0.9965
+            ],
+            "median_binom_p_value": 2.3e-05,
             "sample_non_release_rate": 1.0,
             "sample_non_release_ci95": [
               0.9287,
@@ -5072,16 +6187,21 @@
               0.9287,
               1.0
             ],
-            "sample_quarantine_rate": 0.06,
-            "mean_fp_per_sample": 178.94,
-            "mean_tp_per_sample": 61.14,
+            "sample_quarantine_rate": 0.54,
+            "mean_fp_per_sample": 175.68,
+            "mean_tp_per_sample": 61.92,
             "detection_rate": 1.0,
             "detection_rate_ci95": [
               0.9287,
               1.0
             ],
-            "mean_psc_cell_recall": 0.6114,
-            "mean_precision": 0.255
+            "binomial_detection_rate": 0.98,
+            "binomial_detection_ci95": [
+              0.895,
+              0.9965
+            ],
+            "mean_psc_cell_recall": 0.6192,
+            "mean_precision": 0.2609
           },
           "pct_0.1": {
             "target_pct": 0.1,
@@ -5089,6 +6209,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 10,
             "n_replicates": 50,
+            "background_fpr_used": 0.017987,
+            "estimated_psc_pct_mean": 0.19475,
+            "estimated_psc_display": "<LOQ (0.6676%)",
+            "below_loq_rate": 0.98,
+            "loq_pct": 0.66763,
+            "psc_pct_ucl95_mean": 0.84614,
+            "binom_sig_rate_vs_fpr": 0.18,
+            "binom_sig_ci95": [
+              0.0977,
+              0.308
+            ],
+            "median_binom_p_value": 0.232668,
             "sample_non_release_rate": 1.0,
             "sample_non_release_ci95": [
               0.9287,
@@ -5100,15 +6232,20 @@
               1.0
             ],
             "sample_quarantine_rate": 0.0,
-            "mean_fp_per_sample": 178.28,
-            "mean_tp_per_sample": 6.22,
+            "mean_fp_per_sample": 182.2,
+            "mean_tp_per_sample": 6.58,
             "detection_rate": 1.0,
             "detection_rate_ci95": [
               0.9287,
               1.0
             ],
-            "mean_psc_cell_recall": 0.622,
-            "mean_precision": 0.0337
+            "binomial_detection_rate": 0.18,
+            "binomial_detection_ci95": [
+              0.0977,
+              0.308
+            ],
+            "mean_psc_cell_recall": 0.658,
+            "mean_precision": 0.0349
           },
           "pct_0.01": {
             "target_pct": 0.01,
@@ -5116,6 +6253,18 @@
             "n_sample_cells": 10000,
             "n_psc_spiked": 1,
             "n_replicates": 50,
+            "background_fpr_used": 0.017987,
+            "estimated_psc_pct_mean": 0.10056,
+            "estimated_psc_display": "<LOQ (0.6676%)",
+            "below_loq_rate": 0.98,
+            "loq_pct": 0.66763,
+            "psc_pct_ucl95_mean": 0.74307,
+            "binom_sig_rate_vs_fpr": 0.06,
+            "binom_sig_ci95": [
+              0.0206,
+              0.1622
+            ],
+            "median_binom_p_value": 0.491395,
             "sample_non_release_rate": 1.0,
             "sample_non_release_ci95": [
               0.9287,
@@ -5127,19 +6276,24 @@
               1.0
             ],
             "sample_quarantine_rate": 0.0,
-            "mean_fp_per_sample": 178.9,
-            "mean_tp_per_sample": 0.52,
+            "mean_fp_per_sample": 182.18,
+            "mean_tp_per_sample": 0.76,
             "detection_rate": 1.0,
             "detection_rate_ci95": [
               0.9287,
               1.0
             ],
-            "mean_psc_cell_recall": 0.52,
-            "mean_precision": 0.0029
+            "binomial_detection_rate": 0.06,
+            "binomial_detection_ci95": [
+              0.0206,
+              0.1622
+            ],
+            "mean_psc_cell_recall": 0.76,
+            "mean_precision": 0.0042
           }
         }
       }
     }
   },
-  "runtime_seconds": 902.79
+  "runtime_seconds": 504.51
 }

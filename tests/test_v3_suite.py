@@ -21,6 +21,12 @@ from resipsc.models.ensemble import MODEL_VERSION, ResipscEnsemble
 from resipsc.utils.memory import available_ram_mb, enforce_cpu_limits, memory_status_mb, total_ram_gb
 from resipsc.validation.adaptive_threshold import AdaptiveDispositionClassifier, clopper_pearson_upper
 from resipsc.validation.evt import EVTTailCalibrator
+from resipsc.validation.ood import FeatureSpaceOODDetector, compute_input_qc
+from resipsc.validation.quantification import (
+    DEFAULT_PER_LINEAGE_FPR,
+    quantify_psc_burden,
+    resolve_background_quantification,
+)
 from scripts.qc_fast import run_qc
 
 
@@ -194,6 +200,85 @@ class TestPhase3StreamingQueueAndAudit(unittest.TestCase):
             self.assertEqual(vc["n_events"], 2)
             del trail
             gc.collect()
+
+
+class TestStep3QuantificationAndOOD(unittest.TestCase):
+    def test_bug01_quantification_loq_binomial_and_per_lineage_fpr(self) -> None:
+        self.assertEqual(DEFAULT_PER_LINEAGE_FPR["endoderm"]["fpr"], 0.0)
+        self.assertGreater(DEFAULT_PER_LINEAGE_FPR["mesoderm"]["fpr"], DEFAULT_PER_LINEAGE_FPR["mesoderm_clean"]["fpr"])
+        bg = resolve_background_quantification(None, "ectoderm_clean")
+        self.assertEqual(bg["fpr_bg"], 0.0)
+
+        # Clean negative batch with 0 detections: keeps RG clip at 0.0, outputs <LOQ, non-zero UCL95
+        q_zero = quantify_psc_burden(n_cells=1500, n_flagged=0, sens=0.6152, fpr_bg=0.0, n_neg_ref=1831, fp_ref=0)
+        self.assertEqual(q_zero["rogan_gladen_pct"], 0.0)
+        self.assertTrue(q_zero["below_loq"])
+        self.assertTrue(q_zero["estimated_psc_fraction_display"].startswith("<LOQ ("))
+        self.assertGreater(q_zero["psc_pct_ucl95"], 0.1)
+        self.assertEqual(q_zero["binomial_p_value"], 1.0)
+        self.assertFalse(q_zero["binomial_significant_alpha_0_05"])
+
+        # Spiked 1% batch against clean background -> above LOQ & statistically significant
+        q_spike = quantify_psc_burden(n_cells=2000, n_flagged=20, sens=0.6152, fpr_bg=0.0, n_neg_ref=1831, fp_ref=0)
+        self.assertFalse(q_spike["below_loq"])
+        self.assertTrue(q_spike["estimated_psc_fraction_display"].endswith("%"))
+        self.assertTrue(q_spike["binomial_significant_alpha_0_05"])
+        self.assertLess(q_spike["binomial_p_value"], 0.001)
+
+        # Transition background FPs matching background FPR should NOT falsely alarm Binomial(N, FPR)
+        q_bg = quantify_psc_burden(n_cells=1000, n_flagged=20, sens=0.6152, fpr_bg=0.021663, n_neg_ref=5170, fp_ref=112)
+        self.assertFalse(q_bg["binomial_significant_alpha_0_05"])
+
+    def test_bug03_input_qc_and_feature_space_ood(self) -> None:
+        rng = np.random.default_rng(7)
+        genes = list(MASTER_GENE_PANEL) + [f"G_{i}" for i in range(200)]
+        n_g = len(genes)
+
+        # Construct clean ID matrix (two clusters: PSC + Somatic)
+        X_id_raw = rng.poisson(2.5, size=(120, n_g)).astype(np.float32)
+        X_id_raw[:40, :15] += 18.0
+        X_id_raw[40:, 15:30] += 14.0
+        a_id = ad.AnnData(X=sparse.csr_matrix(X_id_raw))
+        a_id.var_names = genes
+        a_id.obs_names = [f"ID_{i}" for i in range(120)]
+        a_id_norm = normalize_anndata(a_id, min_genes=0, min_cells=0)
+        self.assertIn("raw_library_size", a_id_norm.obs.columns)
+        self.assertIn("raw_zero_fraction", a_id_norm.obs.columns)
+
+        X_id_mat = a_id_norm.X.toarray().astype(np.float32)
+        mu = X_id_mat.mean(axis=0)
+        sd = X_id_mat.std(axis=0)
+        sd[sd == 0] = 1.0
+        X_id_s = (X_id_mat - mu) / sd
+        y_id = np.array([1] * 40 + [0] * 80, dtype=int)
+
+        det = FeatureSpaceOODDetector(n_clusters=2, n_neighbors=10, n_svd=16, random_state=7)
+        det.fit(X_id_s, y=y_id, gene_names=genes)
+        qc_id = compute_input_qc(a_id_norm, genes, X_aligned_unscaled=X_id_mat)
+        self.assertEqual(qc_id["model_gene_overlap_fraction"], 1.0)
+        self.assertFalse(qc_id["overlap_fail"])
+
+        # Organism mismatch / wrong gene namespace triggers overlap_fail
+        a_other = a_id_norm.copy()
+        a_other.var_names = [f"MOUSE_{g.lower()}" for g in genes]
+        qc_other = compute_input_qc(a_other, genes)
+        self.assertTrue(qc_other["overlap_fail"])
+        self.assertTrue(bool(np.all(qc_other["qc_fail_mask"])))
+
+        # Ambient empty droplets fail library size & gene detection QC
+        amb = rng.multinomial(60, np.full(n_g, 1.0 / n_g), size=50).astype(np.float32)
+        a_amb = ad.AnnData(X=sparse.csr_matrix(amb))
+        a_amb.var_names = genes
+        a_amb_norm = normalize_anndata(a_amb, min_genes=0, min_cells=0)
+        qc_amb = compute_input_qc(a_amb_norm, genes)
+        self.assertEqual(int(qc_amb["qc_fail_mask"].sum()), 50)
+
+        # Gene-shuffled cells should score significantly higher on feature_ood_score than ID cells
+        perm = rng.permutation(n_g)
+        X_shuf_s = X_id_s[:60][:, perm]
+        sc_id = det.score(X_id_s, qc_out=qc_id)["feature_ood_score"]
+        sc_shuf = det.score(X_shuf_s)["feature_ood_score"]
+        self.assertGreater(float(np.median(sc_shuf)), float(np.median(sc_id)))
 
 
 if __name__ == "__main__":

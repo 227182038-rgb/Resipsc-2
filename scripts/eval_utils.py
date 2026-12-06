@@ -10,6 +10,11 @@ import numpy as np
 from sklearn.metrics import average_precision_score, precision_score, recall_score, roc_auc_score
 
 from resipsc.validation.adaptive_threshold import AdaptiveDispositionClassifier
+from resipsc.validation.quantification import (
+    DEFAULT_PER_LINEAGE_FPR,
+    quantify_psc_burden,
+    resolve_background_quantification,
+)
 
 
 ECTODERM_LABELS = {
@@ -336,18 +341,16 @@ def run_held_out_sample_benchmark(
     y_all: np.ndarray,
     germ_layer_fn,
     evt_cutoff: float = 0.65,
-    qcal: Optional[Dict[str, float]] = None,
+    qcal: Optional[Dict[str, Any]] = None,
     n_sample: int = 10_000,
     levels_pct: Sequence[float] = (0.0, 10.0, 1.0, 0.1, 0.01),
     n_replicates: int = 50,
     seed: int = 42,
 ) -> Dict[str, Any]:
-    """Sample-level held-out OOF benchmark across lineages & dilutions (>=50 reps each)."""
+    """Sample-level held-out OOF benchmark across lineages & dilutions (>=50 reps each) with BUG-01."""
     rng = np.random.default_rng(seed)
     adc = AdaptiveDispositionClassifier(min_release_cells=1500)
-    qcal = qcal or {"sens": 0.695, "fpr": 0.0199}
-    denom = max(0.05, float(qcal.get("sens", 0.695) - qcal.get("fpr", 0.0199)))
-    q_fpr = float(qcal.get("fpr", 0.0199))
+    qcal = dict(qcal or {"sens": 0.6152, "fpr": 0.017987, "per_lineage_fpr": DEFAULT_PER_LINEAGE_FPR})
 
     neg_pools: Dict[str, Dict[str, Any]] = defaultdict(lambda: {"p": [], "e": [], "studies": set()})
     psc_p_list: List[np.ndarray] = []
@@ -363,8 +366,10 @@ def run_held_out_sample_benchmark(
         pos += nu
 
         sid = str(u["study_ids"][0])
+        uid = str(u["unit_id"])
         gl = str(germ_layer_fn(u))
-        is_ambig = ("d11" in str(u["unit_id"])) or ("d24" in str(u["unit_id"]))
+        is_d1124 = ("d11" in uid) or ("d24" in uid)
+        is_day25 = ("Day2" in uid) or ("Day5" in uid)
 
         neg_mask = yu == 0
         if np.any(neg_mask):
@@ -375,10 +380,14 @@ def run_held_out_sample_benchmark(
                 neg_pools["all_non_psc_somatic"]["p"].append(pu[neg_mask])
                 neg_pools["all_non_psc_somatic"]["e"].append(eu[neg_mask])
                 neg_pools["all_non_psc_somatic"]["studies"].add(sid)
-            if gl == "ectoderm" and not is_ambig:
+            if gl == "ectoderm" and not is_d1124:
                 neg_pools["ectoderm_clean"]["p"].append(pu[neg_mask])
                 neg_pools["ectoderm_clean"]["e"].append(eu[neg_mask])
                 neg_pools["ectoderm_clean"]["studies"].add(sid)
+            if gl == "mesoderm" and not is_day25:
+                neg_pools["mesoderm_clean"]["p"].append(pu[neg_mask])
+                neg_pools["mesoderm_clean"]["e"].append(eu[neg_mask])
+                neg_pools["mesoderm_clean"]["studies"].add(sid)
 
         pos_mask = yu == 1
         if np.any(pos_mask):
@@ -393,6 +402,7 @@ def run_held_out_sample_benchmark(
         "ectoderm",
         "ectoderm_clean",
         "mesoderm",
+        "mesoderm_clean",
         "endoderm",
         "other_somatic",
         "all_non_psc_somatic",
@@ -410,6 +420,10 @@ def run_held_out_sample_benchmark(
         fpr65_ci = wilson_ci(n_fp_cell_65, n_unique_neg)
         fpr50_ci = wilson_ci(n_fp_cell_50, n_unique_neg)
 
+        q_res = resolve_background_quantification(qcal, background_lineage=lin)
+        sens_use = float(q_res["sens"])
+        fpr_lin = float(n_fp_cell_65 / max(1, n_unique_neg))
+
         level_results: Dict[str, Any] = {}
         for pct in levels_pct:
             n_sp = 0 if pct == 0.0 else max(1, int(round((pct / 100.0) * n_sample)))
@@ -417,10 +431,17 @@ def run_held_out_sample_benchmark(
             n_flagged_samples = 0
             n_non_release_samples = 0
             n_quarantine_samples = 0
+            n_binom_sig_samples = 0
+            n_below_loq_samples = 0
             rep_recalls: List[float] = []
             rep_precs: List[float] = []
             rep_fps: List[int] = []
             rep_tps: List[int] = []
+            rep_rg_pct: List[float] = []
+            rep_loq_pct: List[float] = []
+            rep_ucl95_pct: List[float] = []
+            rep_binom_p: List[float] = []
+            last_display = "<LOQ"
 
             for _ in range(n_replicates):
                 bg_idx = rng.integers(0, n_unique_neg, size=n_bg)
@@ -447,12 +468,29 @@ def run_held_out_sample_benchmark(
                 if n_det > 0:
                     n_flagged_samples += 1
 
-                raw_frac = float(n_det / n_sample)
-                est_frac = float(np.clip((raw_frac - q_fpr) / denom, 0.0, 1.0))
+                qb = quantify_psc_burden(
+                    n_cells=n_sample,
+                    n_flagged=n_det,
+                    sens=sens_use,
+                    fpr_bg=fpr_lin,
+                    n_neg_ref=n_unique_neg,
+                    fp_ref=n_fp_cell_65,
+                    background_label=lin,
+                )
+                rep_rg_pct.append(float(qb["rogan_gladen_pct"]))
+                rep_loq_pct.append(float(qb["loq_pct"]))
+                rep_ucl95_pct.append(float(qb["psc_pct_ucl95"]))
+                rep_binom_p.append(float(qb["binomial_p_value"]))
+                last_display = str(qb["estimated_psc_fraction_display"])
+                if qb["below_loq"]:
+                    n_below_loq_samples += 1
+                if qb["binomial_significant_alpha_0_05"]:
+                    n_binom_sig_samples += 1
+
                 dec = adc.classify(
                     n_cells=n_sample,
                     n_detected=n_det,
-                    estimated_fraction=est_frac,
+                    estimated_fraction=float(qb["rogan_gladen_fraction"]),
                     mean_epistemic=float(np.mean(mix_e)),
                     uncertain_pct=float(100.0 * np.mean(mix_e > 0.45)),
                     kl_divergence=0.0,
@@ -465,9 +503,15 @@ def run_held_out_sample_benchmark(
 
             det_rate = n_non_release_samples / float(n_replicates)
             det_ci = wilson_ci(n_non_release_samples, n_replicates)
+            binom_rate = n_binom_sig_samples / float(n_replicates)
+            binom_ci = wilson_ci(n_binom_sig_samples, n_replicates)
             flagged_rate = n_flagged_samples / float(n_replicates)
             flagged_ci = wilson_ci(n_flagged_samples, n_replicates)
             quar_rate = n_quarantine_samples / float(n_replicates)
+            below_loq_rate = n_below_loq_samples / float(n_replicates)
+            mean_est_v = float(np.mean(rep_rg_pct))
+            mean_loq_v = float(np.mean(rep_loq_pct))
+            med_display = f"<LOQ ({mean_loq_v:.4f}%)" if (below_loq_rate >= 0.5 or mean_est_v < mean_loq_v) else f"{mean_est_v:.4f}%"
 
             rec_entry: Dict[str, Any] = {
                 "target_pct": float(pct),
@@ -475,6 +519,15 @@ def run_held_out_sample_benchmark(
                 "n_sample_cells": int(n_sample),
                 "n_psc_spiked": int(n_sp),
                 "n_replicates": int(n_replicates),
+                "background_fpr_used": round(fpr_lin, 6),
+                "estimated_psc_pct_mean": round(mean_est_v, 5),
+                "estimated_psc_display": med_display,
+                "below_loq_rate": round(below_loq_rate, 4),
+                "loq_pct": round(mean_loq_v, 5),
+                "psc_pct_ucl95_mean": round(float(np.mean(rep_ucl95_pct)), 5),
+                "binom_sig_rate_vs_fpr": round(binom_rate, 4),
+                "binom_sig_ci95": [round(binom_ci[0], 4), round(binom_ci[1], 4)],
+                "median_binom_p_value": round(float(np.median(rep_binom_p)), 6),
                 "sample_non_release_rate": round(det_rate, 4),
                 "sample_non_release_ci95": [round(det_ci[0], 4), round(det_ci[1], 4)],
                 "sample_any_flagged_rate": round(flagged_rate, 4),
@@ -486,10 +539,14 @@ def run_held_out_sample_benchmark(
             if pct == 0.0:
                 rec_entry["false_alarm_rate"] = round(det_rate, 4)
                 rec_entry["false_alarm_ci95"] = [round(det_ci[0], 4), round(det_ci[1], 4)]
+                rec_entry["binomial_false_alarm_rate"] = round(binom_rate, 4)
+                rec_entry["binomial_false_alarm_ci95"] = [round(binom_ci[0], 4), round(binom_ci[1], 4)]
                 rec_entry["cell_fpr_in_batches"] = round(float(np.sum(rep_fps) / (n_replicates * n_sample)), 6)
             else:
                 rec_entry["detection_rate"] = round(det_rate, 4)
                 rec_entry["detection_rate_ci95"] = [round(det_ci[0], 4), round(det_ci[1], 4)]
+                rec_entry["binomial_detection_rate"] = round(binom_rate, 4)
+                rec_entry["binomial_detection_ci95"] = [round(binom_ci[0], 4), round(binom_ci[1], 4)]
                 rec_entry["mean_psc_cell_recall"] = round(float(np.mean(rep_recalls)), 4)
                 rec_entry["mean_precision"] = round(float(np.mean(rep_precs)), 4)
             level_results[f"pct_{pct}"] = rec_entry
@@ -498,7 +555,9 @@ def run_held_out_sample_benchmark(
             "n_held_out_negatives": n_unique_neg,
             "n_studies": len(neg_pools[lin]["studies"]),
             "rule_of_three_fpr_bound": rule_of_three_fpr(n_unique_neg),
-            f"cell_fpr_at_{evt_cutoff}": round(n_fp_cell_65 / max(1, n_unique_neg), 6),
+            "background_fpr_used": round(fpr_lin, 6),
+            "sensitivity_used": round(sens_use, 4),
+            f"cell_fpr_at_{evt_cutoff}": round(fpr_lin, 6),
             f"cell_fpr_at_{evt_cutoff}_ci95": [round(fpr65_ci[0], 6), round(fpr65_ci[1], 6)],
             "cell_fpr_at_0.50": round(n_fp_cell_50 / max(1, n_unique_neg), 6),
             "cell_fpr_at_0.50_ci95": [round(fpr50_ci[0], 6), round(fpr50_ci[1], 6)],
@@ -507,8 +566,9 @@ def run_held_out_sample_benchmark(
 
     return {
         "scheme": "Held-out OOF sample-level spike-in & unspiked false-alarm benchmark (>=50 replicates per level & lineage)",
-        "provenance": "Strictly out-of-fold predictions from 4-fold Leave-Study-Out CV; final_model.pkl never scored on training cells.",
+        "provenance": "Out-of-fold predictions from 4-fold Leave-Study-Out CV; per-background Rogan-Gladen + LOQ + Binomial(N, FPR_bg).",
         "evt_cutoff": float(evt_cutoff),
+        "quantification_sensitivity": round(float(qcal.get("sens", 0.6152)), 4),
         "n_sample_cells_per_replicate": int(n_sample),
         "n_replicates": int(n_replicates),
         "n_held_out_psc_pool": int(len(psc_p)),

@@ -45,7 +45,12 @@ def _map_gene_symbols(a: AnnData) -> AnnData:
     return a
 
 
-def normalize_anndata(adata: AnnData, target_sum: float = 1e4) -> AnnData:
+def normalize_anndata(
+    adata: AnnData,
+    target_sum: float = 1e4,
+    min_genes: int = MIN_GENES_PER_CELL,
+    min_cells: int = MIN_CELLS_PER_GENE,
+) -> AnnData:
     """QC-filter -> library-normalise -> log1p. No HVG / scaling.
 
     Sparse-safe canonical preprocessing shared by training and chunked
@@ -65,26 +70,44 @@ def normalize_anndata(adata: AnnData, target_sum: float = 1e4) -> AnnData:
         X.data = np.clip(X.data, 0.0, None)
         X.eliminate_zeros()
 
+        already_log = False
         if X.nnz > 0:
             probe = X.data[: min(5000, X.nnz)]
             xmax = float(probe.max())
             is_int = bool(np.allclose(probe, np.round(probe)))
             if (not is_int) and (0.0 < xmax <= 16.0):
                 X.data = np.expm1(np.clip(X.data, 0.0, 16.0)).astype(np.float32)
+                already_log = True
 
-        genes_per_cell = np.diff(X.indptr)
-        keep_cells = genes_per_cell >= MIN_GENES_PER_CELL
+        n_orig = int(X.shape[0])
+        n_vars_orig = int(X.shape[1])
+        genes_per_cell_raw = np.diff(X.indptr)
+        raw_lib_all = np.asarray(X.sum(axis=1)).ravel().astype(np.float32)
+        raw_zero_all = (1.0 - genes_per_cell_raw.astype(np.float32) / max(1, n_vars_orig)).astype(np.float32)
+
+        keep_cells = genes_per_cell_raw >= min_genes
         if keep_cells.sum() < 20:
             keep_cells = np.ones(X.shape[0], dtype=bool)
         if keep_cells.sum() < X.shape[0]:
             X = X[keep_cells].tocsr()
             a = a[keep_cells].copy()
-            a.obs["n_genes_by_counts"] = genes_per_cell[keep_cells]
+            a.obs["n_genes_by_counts"] = genes_per_cell_raw[keep_cells]
+            a.obs["raw_n_genes"] = genes_per_cell_raw[keep_cells]
+            a.obs["raw_library_size"] = raw_lib_all[keep_cells]
+            a.obs["raw_zero_fraction"] = raw_zero_all[keep_cells]
         else:
-            a.obs["n_genes_by_counts"] = genes_per_cell
+            a.obs["n_genes_by_counts"] = genes_per_cell_raw
+            a.obs["raw_n_genes"] = genes_per_cell_raw
+            a.obs["raw_library_size"] = raw_lib_all
+            a.obs["raw_zero_fraction"] = raw_zero_all
+        a.uns["raw_input_stats"] = {
+            "already_log_normalized": already_log,
+            "n_input_genes": n_vars_orig,
+            "n_input_cells_raw": n_orig,
+        }
 
         cells_per_gene = np.bincount(X.indices, minlength=X.shape[1]) if X.shape[1] else np.zeros(0, dtype=int)
-        keep_genes = cells_per_gene >= MIN_CELLS_PER_GENE
+        keep_genes = cells_per_gene >= min_cells
         var_names = [str(v) for v in a.var_names]
         for idx_g, g in enumerate(var_names):
             if g in protected:
@@ -109,24 +132,46 @@ def normalize_anndata(adata: AnnData, target_sum: float = 1e4) -> AnnData:
     X = np.nan_to_num(X, nan=0.0, posinf=0.0, neginf=0.0)
     X = np.clip(X, 0.0, None)
 
+    already_log = False
     if X.size > 0:
         sample_vals = X[: min(50, X.shape[0]), : min(1000, X.shape[1])]
         xmax = float(sample_vals.max())
         is_int = bool(np.allclose(sample_vals, np.round(sample_vals)))
         if (not is_int) and (0.0 < xmax <= 16.0):
             X = np.expm1(np.clip(X, 0.0, 16.0))
+            already_log = True
 
+    n_orig = int(X.shape[0])
+    n_vars_orig = int(X.shape[1])
     genes_per_cell = (X > 0).sum(axis=1)
-    keep_cells = genes_per_cell >= MIN_GENES_PER_CELL
+    raw_lib_all = X.sum(axis=1).astype(np.float32)
+    raw_zero_all = (1.0 - genes_per_cell.astype(np.float32) / max(1, n_vars_orig)).astype(np.float32)
+
+    keep_cells = genes_per_cell >= min_genes
     if keep_cells.sum() < 20:
         keep_cells = np.ones(X.shape[0], dtype=bool)
     if keep_cells.sum() < X.shape[0]:
         X = X[keep_cells]
         a = a[keep_cells].copy()
+        raw_lib_kept = raw_lib_all[keep_cells]
+        raw_zero_kept = raw_zero_all[keep_cells]
+        raw_g_kept = genes_per_cell[keep_cells]
+    else:
+        raw_lib_kept = raw_lib_all
+        raw_zero_kept = raw_zero_all
+        raw_g_kept = genes_per_cell
     a.obs["n_genes_by_counts"] = (X > 0).sum(axis=1)
+    a.obs["raw_n_genes"] = raw_g_kept
+    a.obs["raw_library_size"] = raw_lib_kept
+    a.obs["raw_zero_fraction"] = raw_zero_kept
+    a.uns["raw_input_stats"] = {
+        "already_log_normalized": already_log,
+        "n_input_genes": n_vars_orig,
+        "n_input_cells_raw": n_orig,
+    }
 
     cells_per_gene = (X > 0).sum(axis=0)
-    keep_genes = cells_per_gene >= MIN_CELLS_PER_GENE
+    keep_genes = cells_per_gene >= min_cells
     var_names = [str(v) for v in a.var_names]
     for idx_g, g in enumerate(var_names):
         if g in protected:

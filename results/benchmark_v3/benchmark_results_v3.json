@@ -147,74 +147,51 @@
       "mean_recall": 0.8,
       "std_recall": 0.4,
       "precision_mean": 0.0009,
-      "estimated_fraction_pct": 0.0,
+      "estimated_fraction_pct": 0.02935,
       "typical_decision": "HOLD"
     },
     "ratio_5e-05": {
       "mean_recall": 0.64,
       "std_recall": 0.08,
       "precision_mean": 0.0036,
-      "estimated_fraction_pct": 0.0,
+      "estimated_fraction_pct": 0.01876,
       "typical_decision": "HOLD"
     },
     "ratio_0.0001": {
       "mean_recall": 0.6,
       "std_recall": 0.2,
       "precision_mean": 0.0065,
-      "estimated_fraction_pct": 0.0,
+      "estimated_fraction_pct": 0.05694,
       "typical_decision": "HOLD"
     },
     "ratio_0.0005": {
       "mean_recall": 0.7,
       "std_recall": 0.1095,
       "precision_mean": 0.0373,
-      "estimated_fraction_pct": 0.0,
+      "estimated_fraction_pct": 0.12239,
       "typical_decision": "HOLD"
     },
     "ratio_0.001": {
       "mean_recall": 0.84,
       "std_recall": 0.2332,
       "precision_mean": 0.0906,
-      "estimated_fraction_pct": 0.0,
+      "estimated_fraction_pct": 0.12669,
       "typical_decision": "HOLD"
     },
     "ratio_0.005": {
       "mean_recall": 0.664,
       "std_recall": 0.1091,
       "precision_mean": 0.2679,
-      "estimated_fraction_pct": 0.0,
+      "estimated_fraction_pct": 0.56381,
       "typical_decision": "HOLD"
     },
     "ratio_0.01": {
       "mean_recall": 0.708,
       "std_recall": 0.0574,
       "precision_mean": 0.4396,
-      "estimated_fraction_pct": 0.0,
-      "typical_decision": "HOLD"
+      "estimated_fraction_pct": 1.16777,
+      "typical_decision": "QUARANTINE"
     }
   },
-  "multi_seed": {
-    "seeds": [
-      42,
-      123,
-      456
-    ],
-    "per_seed": [
-      {
-        "seed": 42,
-        "roc_auc": 0.8073
-      },
-      {
-        "seed": 123,
-        "roc_auc": 0.8421
-      },
-      {
-        "seed": 456,
-        "roc_auc": 0.8373
-      }
-    ],
-    "mean_auc": 0.8289,
-    "std_auc": 0.0154
-  },
-  "runtime_seconds": 411.34
+  "runtime_seconds": 97.34
 }

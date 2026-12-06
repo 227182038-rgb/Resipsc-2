@@ -35,6 +35,12 @@ from resipsc.models.transformer import MiniSCTransformer
 from resipsc.utils.logging import get_logger
 from resipsc.validation.adaptive_threshold import AdaptiveDispositionClassifier
 from resipsc.validation.evt import EVTTailCalibrator
+from resipsc.validation.ood import FeatureSpaceOODDetector, compute_input_qc, fallback_ood_scores
+from resipsc.validation.quantification import (
+    DEFAULT_PER_LINEAGE_FPR,
+    quantify_psc_burden,
+    resolve_background_quantification,
+)
 
 LOGGER = get_logger("models.ensemble")
 
@@ -188,8 +194,9 @@ class ResipscEnsemble:
         )
         self.train_mu: Optional[np.ndarray] = None
         self.train_sd: Optional[np.ndarray] = None
-        self.quantification: Optional[Dict[str, float]] = None
+        self.quantification: Optional[Dict[str, Any]] = None
         self.bio_threshold: Optional[float] = None
+        self.ood_detector: Optional[FeatureSpaceOODDetector] = None
         self.train_info: Dict[str, Any] = {}
         self._fitted = False
 
@@ -233,6 +240,17 @@ class ResipscEnsemble:
                 self.transformer = None
             t_trans = time.time() - t0
 
+        t_ood = 0.0
+        try:
+            t0_ood = time.time()
+            self.ood_detector = FeatureSpaceOODDetector(random_state=self.config.random_state).fit(
+                X, y=y, embedder=getattr(self.deep, "embedder", None), gene_names=self.gene_names
+            )
+            t_ood = time.time() - t0_ood
+        except Exception as exc:  # noqa: BLE001
+            LOGGER.warning("feature-space OOD fit failed (%s); fallback mode active", exc)
+            self.ood_detector = None
+
         self.train_info = {
             "n_train_cells": int(X.shape[0]),
             "n_features": int(X.shape[1]),
@@ -241,6 +259,7 @@ class ResipscEnsemble:
                 "classical": round(t_classical, 2),
                 "deep": round(t_deep, 2),
                 "transformer": round(t_trans, 2),
+                "ood": round(t_ood, 2),
             },
         }
         self._fitted = True
@@ -248,6 +267,27 @@ class ResipscEnsemble:
             "ensemble v3.0 fitted on %d cells x %d features", X.shape[0], X.shape[1]
         )
         return self
+
+    def predict_ood(
+        self,
+        X_scaled: np.ndarray,
+        a_norm: Any = None,
+        X_aligned_unscaled: Optional[np.ndarray] = None,
+    ) -> Dict[str, Any]:
+        """Compute feature-space OOD scores (Mahalanobis, kNN, ReconMSE) and Input QC rules."""
+        if not self._fitted:
+            raise RuntimeError("ResipscEnsemble not fitted")
+        qc_out = (
+            compute_input_qc(a_norm, self.gene_names, X_aligned_unscaled=X_aligned_unscaled)
+            if a_norm is not None and self.gene_names
+            else None
+        )
+        ood_det = getattr(self, "ood_detector", None)
+        if ood_det is not None and getattr(ood_det, "_fitted", False):
+            scores = ood_det.score(X_scaled, embedder=getattr(self.deep, "embedder", None), qc_out=qc_out)
+        else:
+            scores = fallback_ood_scores(self, X_scaled, qc_out=qc_out)
+        return {"scores": scores, "input_qc": qc_out}
 
     # --------------------------------------------------------------- predict
     def predict_evidential(self, X: np.ndarray) -> Dict[str, np.ndarray]:
@@ -369,7 +409,13 @@ class ResipscEnsemble:
         lineages = assign_lineage(a_norm, above)
         bio = pluripotency_score(a_norm).astype(np.float32)
         scores = lineage_marker_scores(a_norm)
+        max_lin_score = np.maximum(np.maximum(scores["ectoderm"], scores["mesoderm"]), scores["endoderm"])
+        bg_lineages = np.where((~above) & (max_lin_score < 0.05), "other_somatic", lineages)
         site_risk = self._teratoma_risk_scores(p, lineages, scores).astype(np.float32)
+
+        ood_pack = self.predict_ood(X, a_norm=a_norm)
+        ood_scores = ood_pack["scores"]
+        qc_out = ood_pack["input_qc"]
 
         # Extract only heatmap genes (never .todense() on 30k+ genes)
         M_heat, hgenes = _gene_matrix(a_norm, HEATMAP_PANEL)
@@ -390,6 +436,14 @@ class ResipscEnsemble:
             "p_raw": p_raw,
             "aleatoric": aleatoric,
             "epistemic": epistemic,
+            "feature_ood_score": np.asarray(ood_scores["feature_ood_score"], dtype=np.float32),
+            "combined_ood_score": np.asarray(ood_scores["combined_ood_score"], dtype=np.float32),
+            "ood_flag": np.asarray(ood_scores["ood_flag"], dtype=bool),
+            "mahalanobis_z": np.asarray(ood_scores["mahalanobis_z"], dtype=np.float32),
+            "vae_recon_mse": np.asarray(ood_scores["vae_recon_mse"], dtype=np.float32),
+            "knn_z": np.asarray(ood_scores["knn_z"], dtype=np.float32) if "knn_z" in ood_scores else None,
+            "knn_marker": np.asarray(ood_scores["knn_marker"], dtype=np.float32) if "knn_marker" in ood_scores else None,
+            "input_qc": qc_out,
             "inhib_scores": inhib_scores,
             "gate_reasons": gate_reasons,
             "n_gated": n_gated,
@@ -397,6 +451,7 @@ class ResipscEnsemble:
             "evt_pvals": evt_pvals,
             "above": above,
             "lineages": lineages,
+            "bg_lineages": bg_lineages,
             "bio": bio,
             "site_risk": site_risk,
             "heat_genes": hgenes,
@@ -416,6 +471,7 @@ class ResipscEnsemble:
         prev_batches: Optional[List[Dict[str, Any]]] = None,
         kl_divergence: float = 0.0,
         calibration_status: str = "STABLE",
+        background_lineage: Optional[str] = None,
     ) -> Tuple[Dict[str, Any], np.ndarray]:
         """Combine scored chunks into the complete elevated QC report + p vector."""
         valid = [c for c in chunk_outputs if c.get("n_cells", 0) > 0]
@@ -427,10 +483,16 @@ class ResipscEnsemble:
         p = np.concatenate([c["p"] for c in valid]).astype(np.float32)
         aleatoric = np.concatenate([c["aleatoric"] for c in valid]).astype(np.float32)
         epistemic = np.concatenate([c["epistemic"] for c in valid]).astype(np.float32)
+        feature_ood = np.concatenate([c["feature_ood_score"] for c in valid]).astype(np.float32) if "feature_ood_score" in valid[0] else np.zeros(n, dtype=np.float32)
+        combined_ood = np.concatenate([c["combined_ood_score"] for c in valid]).astype(np.float32) if "combined_ood_score" in valid[0] else feature_ood
+        ood_flag = np.concatenate([c["ood_flag"] for c in valid]).astype(bool) if "ood_flag" in valid[0] else np.zeros(n, dtype=bool)
+        mahalanobis_z = np.concatenate([c["mahalanobis_z"] for c in valid]).astype(np.float32) if "mahalanobis_z" in valid[0] else np.zeros(n, dtype=np.float32)
+        vae_recon_mse = np.concatenate([c["vae_recon_mse"] for c in valid]).astype(np.float32) if "vae_recon_mse" in valid[0] else np.zeros(n, dtype=np.float32)
         inhib_scores = np.concatenate([c["inhib_scores"] for c in valid]).astype(np.float32)
         evt_pvals = np.concatenate([c["evt_pvals"] for c in valid]).astype(np.float32)
         above = np.concatenate([c["above"] for c in valid]).astype(bool)
         lineages = np.concatenate([c["lineages"] for c in valid])
+        bg_lineages = np.concatenate([c["bg_lineages"] for c in valid]) if "bg_lineages" in valid[0] else lineages
         bio = np.concatenate([c["bio"] for c in valid]).astype(np.float32)
         site_risk = np.concatenate([c["site_risk"] for c in valid]).astype(np.float32)
 
@@ -438,22 +500,30 @@ class ResipscEnsemble:
         gate_reasons: List[str] = []
         blocker_counts: Dict[str, int] = {}
         n_gated = 0
+        n_qc_fail = 0
+        qc_libs, qc_det_fracs, qc_zeros, qc_overlaps = [], [], [], []
+        n_low_lib = n_low_det = n_high_zero = n_doublet_sup = 0
         for c in valid:
             cell_ids.extend(c["cell_ids"])
             gate_reasons.extend(c["gate_reasons"])
             n_gated += int(c.get("n_gated", 0))
             for gk, gv in (c.get("blocker_counts") or {}).items():
                 blocker_counts[gk] = blocker_counts.get(gk, 0) + int(gv)
+            iq = c.get("input_qc")
+            if iq is not None:
+                qc_libs.append(np.asarray(iq["library_size"], dtype=np.float32))
+                qc_det_fracs.append(np.asarray(iq["cell_model_genes_fraction"], dtype=np.float32))
+                qc_zeros.append(np.asarray(iq["zero_fraction"], dtype=np.float32))
+                qc_overlaps.append(float(iq["model_gene_overlap_fraction"]))
+                sm = iq.get("summary") or {}
+                n_qc_fail += int(sm.get("n_qc_failed", 0))
+                n_low_lib += int(sm.get("n_low_library_size", 0))
+                n_low_det += int(sm.get("n_low_detected_genes", 0))
+                n_high_zero += int(sm.get("n_high_zero_fraction", 0))
+                n_doublet_sup += int(sm.get("n_doublet_suspect", 0))
 
         thr = self.effective_threshold()
         raw_frac = float(above.mean()) if n else 0.0
-        q = self.quantification or {"sens": 1.0, "fpr": 0.0}
-        denom = q.get("sens", 1.0) - q.get("fpr", 0.0)
-        if denom > 0.05:
-            frac = float(np.clip((raw_frac - q.get("fpr", 0.0)) / denom, 0.0, 1.0))
-        else:
-            frac = raw_frac
-        est_count = int(round(frac * n))
 
         lineage_breakdown: Dict[str, int] = {}
         for lab in lineages:
@@ -465,13 +535,56 @@ class ResipscEnsemble:
             else "mesoderm"
         )
 
-        # --- Evidential uncertainty summary ---
+        # Resolve per-background FPR (BUG-01): map dominant non-PSC background cleanly
+        bg_counts: Dict[str, int] = {}
+        for lab in bg_lineages[~above] if np.any(~above) else bg_lineages:
+            k_b = str(lab)
+            if k_b != "pluripotent":
+                bg_counts[k_b] = bg_counts.get(k_b, 0) + 1
+        dom_bg_raw = max(bg_counts.items(), key=lambda kv: kv[1])[0] if bg_counts else "other_somatic"
+        if background_lineage is not None:
+            bg_key = str(background_lineage)
+        elif dom_bg_raw == "ectoderm":
+            bg_key = "ectoderm_clean"
+        elif dom_bg_raw == "mesoderm":
+            bg_key = "mesoderm_clean"
+        else:
+            bg_key = dom_bg_raw
+
+        q_resolved = resolve_background_quantification(self.quantification, background_lineage=bg_key)
+        q_summary = quantify_psc_burden(
+            n_cells=n,
+            n_flagged=int(above.sum()),
+            sens=q_resolved["sens"],
+            fpr_bg=q_resolved["fpr_bg"],
+            n_neg_ref=q_resolved["n_neg_ref"],
+            fp_ref=q_resolved["fp_ref"],
+            background_label=q_resolved["background_key"],
+        )
+        frac = float(q_summary["rogan_gladen_fraction"])
+        est_count = int(round(frac * n))
+        est_display = str(q_summary["estimated_psc_fraction_display"])
+
+        # --- Evidential + Feature-space OOD summary (BUG-03) ---
         ep_crit = float(getattr(self.config, "adaptive_epistemic_crit", 0.45))
-        unc_mask = epistemic > ep_crit
+        unc_mask = (epistemic > ep_crit) | ood_flag
         n_unc = int(unc_mask.sum())
         uncertain_pct = 100.0 * n_unc / max(1, n)
         mean_epistemic = float(np.mean(epistemic)) if n else 0.0
         mean_aleatoric = float(np.mean(aleatoric)) if n else 0.0
+        ood_flagged_pct = 100.0 * float(ood_flag.mean()) if n else 0.0
+        input_qc_summary = {
+            "model_gene_overlap_fraction": round(float(np.min(qc_overlaps)), 4) if qc_overlaps else None,
+            "library_size_median": round(float(np.median(np.concatenate(qc_libs))), 1) if qc_libs else None,
+            "cell_model_genes_fraction_median": round(float(np.median(np.concatenate(qc_det_fracs))), 4) if qc_det_fracs else None,
+            "zero_fraction_median": round(float(np.median(np.concatenate(qc_zeros))), 4) if qc_zeros else None,
+            "n_qc_failed": n_qc_fail,
+            "pct_qc_failed": round(100.0 * n_qc_fail / max(1, n), 2),
+            "n_low_library_size": n_low_lib,
+            "n_low_detected_genes": n_low_det,
+            "n_high_zero_fraction": n_high_zero,
+            "n_doublet_suspect": n_doublet_sup,
+        }
 
         # --- Adaptive Threshold Classification (V3.0) ---
         adap_cls = getattr(self, "adaptive_classifier", None) or AdaptiveDispositionClassifier(
@@ -527,6 +640,11 @@ class ResipscEnsemble:
             "n_cells": n,
             "n_cells_above_threshold": int(above.sum()),
             "estimated_psc_fraction": frac,
+            "estimated_psc_fraction_display": est_display,
+            "below_loq": bool(q_summary["below_loq"]),
+            "loq_pct": float(q_summary["loq_pct"]),
+            "psc_pct_ucl95": float(q_summary["psc_pct_ucl95"]),
+            "quantification_summary": q_summary,
             "raw_measured_fraction": raw_frac,
             "estimated_psc_count": est_count,
             "psc_probability_mean": _f(p.mean()),
@@ -563,12 +681,11 @@ class ResipscEnsemble:
             cross_warn = "consistent"
 
         # --- statistical confidence -----------------------------------------
-        qcal = self.quantification or {"sens": 1.0, "fpr": 0.0}
-        qdenom = qcal.get("sens", 1.0) - qcal.get("fpr", 0.0)
+        qdenom = q_resolved["sens"] - q_resolved["fpr_bg"]
 
         def _qcorrect(x: np.ndarray) -> np.ndarray:
             if qdenom > 0.05:
-                return np.clip((x - qcal.get("fpr", 0.0)) / qdenom, 0.0, 1.0)
+                return np.clip((x - q_resolved["fpr_bg"]) / qdenom, 0.0, 1.0)
             return x
 
         rng = np.random.default_rng(42)
@@ -657,9 +774,10 @@ class ResipscEnsemble:
             "headline": headline,
             "detail": (
                 f"resipsc v3.0 analysed {n:,} cells from batch {batch_id}. "
-                f"{est_count} cells exceeded the calibrated PSC threshold "
-                f"(estimated {frac_pct:.4f}%, 95% UCL {adap['statistics']['pct_ucl95'] if adap else frac_pct:.4f}%). "
-                f"Mean epistemic OOD uncertainty: {mean_epistemic:.3f} ({uncertain_pct:.2f}% flagged OOD); "
+                f"{int(above.sum())} cells exceeded the calibrated PSC threshold ({est_display}, "
+                f"95% UCL {q_summary['psc_pct_ucl95']:.4f}%; binomial p={q_summary['binomial_p_value']} vs "
+                f"{q_summary['background_label']} FPR={q_summary['background_fpr_used']:.5f}). "
+                f"Mean epistemic/feature OOD: {mean_epistemic:.3f} ({uncertain_pct:.2f}% flagged OOD); "
                 f"BiologicalPriorGate inhibited {n_gated} mature-lineage candidates; "
                 f"dominant lineage: {dominant_lineage}."
             ),
@@ -1064,6 +1182,17 @@ class ResipscEnsemble:
                     "observed_count": int(above.sum()),
                     "expected_under_null": _f(expected_under_null),
                 },
+                "binomial_vs_background_fpr": {
+                    "background_lineage": q_summary["background_label"],
+                    "null_hypothesis": f"flagged count ~ Binomial(N={n}, FPR={q_summary['binomial_null_fpr_used']:.6f})",
+                    "observed_flagged": int(above.sum()),
+                    "expected_background_fp": q_summary["binomial_expected_fp"],
+                    "p_value": q_summary["binomial_p_value"],
+                    "significant_at_alpha_0_05": q_summary["binomial_significant_alpha_0_05"],
+                    "rogan_gladen_display": est_display,
+                    "loq_pct": q_summary["loq_pct"],
+                    "psc_pct_ucl95": q_summary["psc_pct_ucl95"],
+                },
                 "post_hoc_power": {
                     "value": _f(post_power),
                     "interpretation": (
@@ -1102,7 +1231,24 @@ class ResipscEnsemble:
                 "uncertain_cells_count": n_unc,
                 "uncertain_cells_pct": _f(uncertain_pct),
                 "epistemic_threshold": ep_crit,
+                "feature_ood_active": bool(getattr(self, "ood_detector", None) is not None),
+                "feature_ood_score_mean": _f(float(np.mean(feature_ood))),
+                "feature_ood_score_p95": _f(float(np.percentile(feature_ood, 95))),
+                "mahalanobis_z_median": _f(float(np.median(mahalanobis_z))),
+                "vae_recon_mse_median": _f(float(np.median(vae_recon_mse))),
+                "ood_flagged_pct": _f(ood_flagged_pct),
             },
+            "ood_detection": {
+                "method": "Cluster-Mahalanobis_Z + kNN_Z + kNN_Marker + ReconMSE + InputQC",
+                "feature_ood_score_mean": _f(float(np.mean(feature_ood))),
+                "feature_ood_score_p95": _f(float(np.percentile(feature_ood, 95))),
+                "combined_ood_score_mean": _f(float(np.mean(combined_ood))),
+                "mahalanobis_z_median": _f(float(np.median(mahalanobis_z))),
+                "vae_recon_mse_median": _f(float(np.median(vae_recon_mse))),
+                "n_flagged_ood": int(ood_flag.sum()),
+                "pct_flagged_ood": _f(ood_flagged_pct),
+            },
+            "input_qc": input_qc_summary,
             "biological_gate_summary": {
                 "active": bool(getattr(self.config, "use_bio_gate", True)),
                 "n_cells_inhibited": n_gated,

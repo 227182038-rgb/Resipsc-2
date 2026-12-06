@@ -24,16 +24,16 @@
 
 ## Multi-Seed Reproducibility
 
-- Mean Fold-1 AUC across seeds [42, 123, 456]: **0.8289 +/- 0.0154**
+- Mean Fold-1 AUC across seeds None: **None +/- None**
 
 ## Real-Cell Spike-In Titration (LOD)
 
 | Ratio | Mean Recall | Precision | Est. Fraction % | Typical Adaptive Decision |
 |-------|-------------|-----------|-----------------|---------------------------|
-| ratio_1e-05 | 0.8000 | 0.0009 | 0.00000% | HOLD |
-| ratio_5e-05 | 0.6400 | 0.0036 | 0.00000% | HOLD |
-| ratio_0.0001 | 0.6000 | 0.0065 | 0.00000% | HOLD |
-| ratio_0.0005 | 0.7000 | 0.0373 | 0.00000% | HOLD |
-| ratio_0.001 | 0.8400 | 0.0906 | 0.00000% | HOLD |
-| ratio_0.005 | 0.6640 | 0.2679 | 0.00000% | HOLD |
-| ratio_0.01 | 0.7080 | 0.4396 | 0.00000% | HOLD |
+| ratio_1e-05 | 0.8000 | 0.0009 | 0.02935% | HOLD |
+| ratio_5e-05 | 0.6400 | 0.0036 | 0.01876% | HOLD |
+| ratio_0.0001 | 0.6000 | 0.0065 | 0.05694% | HOLD |
+| ratio_0.0005 | 0.7000 | 0.0373 | 0.12239% | HOLD |
+| ratio_0.001 | 0.8400 | 0.0906 | 0.12669% | HOLD |
+| ratio_0.005 | 0.6640 | 0.2679 | 0.56381% | HOLD |
+| ratio_0.01 | 0.7080 | 0.4396 | 1.16777% | QUARANTINE |
