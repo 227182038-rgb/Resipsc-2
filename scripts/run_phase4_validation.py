@@ -54,23 +54,17 @@ from resipsc.utils.logging import get_logger  # noqa: E402
 from resipsc.utils.seed import seed_everything  # noqa: E402
 from resipsc.validation.adaptive_threshold import AdaptiveDispositionClassifier  # noqa: E402
 from scripts.drive_corpus import CACHE_DIR, load_unit_npz  # noqa: E402
+from scripts.eval_utils import (  # noqa: E402
+    binary_metrics_block,
+    compute_study_and_lineage_breakdown,
+    germ_layer_of,
+    run_held_out_sample_benchmark,
+    verify_study_disjoint_split,
+    verify_study_grouped_folds,
+)
 from scripts.train_drive_all import _assemble_matrix, _assign_cv_folds, _select_corpus_genes  # noqa: E402
 
 LOGGER = get_logger("v3.phase4")
-
-# Map corpus unit lineage labels strictly into 3 germ layers for LOLO validation
-ECTODERM_LABELS = {
-    "ectoderm", "ectoderm_limbal", "Neural Stem Cells",
-    "Retinal Differentiation", "Retina", "Neurons", "Brain", "Skin",
-}
-MESODERM_LABELS = {
-    "mesoderm", "Hematopoietic Stem Cells", "Cardiac Differentiation",
-    "Heart", "Smooth Muscle", "Blood Vessels", "Renal Differentiation",
-    "Kidney", "Immune Cells",
-}
-ENDODERM_LABELS = {
-    "endoderm", "Liver", "Pancreas", "Lungs",
-}
 
 LINEAGE_TEST_PSC_STUDY = {
     "ectoderm": {"GSE75748_celltype", "GSE226228_hESC"},
@@ -80,22 +74,17 @@ LINEAGE_TEST_PSC_STUDY = {
 
 
 def _germ_layer_of(u: Dict[str, Any]) -> str:
-    lin = str(u.get("lineage", ""))
-    if lin in ECTODERM_LABELS:
-        return "ectoderm"
-    if lin in MESODERM_LABELS:
-        return "mesoderm"
-    if lin in ENDODERM_LABELS:
-        return "endoderm"
-    if lin in ("pluripotent", "mixed"):
-        return "pluripotent"
-    return "other_somatic"
+    return germ_layer_of(u)
 
 
 def run_cross_lineage_lolo(units: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """Leave-One-Lineage-Out generalization across Ectoderm, Mesoderm, Endoderm."""
-    LOGGER.info("=== [1/4] Leave-One-Lineage-Out (LOLO) Cross-Lineage Validation ===")
+    """Leave-One-Lineage-Out generalization across Ectoderm, Mesoderm, Endoderm (study-disjoint)."""
+    LOGGER.info("=== [1/4] Leave-One-Lineage-Out (LOLO) Cross-Lineage Validation (study-disjoint) ===")
     per_lineage = []
+    pooled_y_list, pooled_p50_cls, pooled_p50_mlp, pooled_p_ens = [], [], [], []
+    all_study_rows_evt = []
+    all_study_rows_50 = []
+
     layer_sets = {
         "ectoderm": [u for u in units if _germ_layer_of(u) == "ectoderm" and (u["y"] == 0).all()],
         "mesoderm": [u for u in units if _germ_layer_of(u) == "mesoderm" and (u["y"] == 0).all()],
@@ -103,18 +92,22 @@ def run_cross_lineage_lolo(units: List[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
     for target_layer in ("ectoderm", "mesoderm", "endoderm"):
-        test_psc_studies = LINEAGE_TEST_PSC_STUDY[target_layer]
+        test_psc_studies = set(LINEAGE_TEST_PSC_STUDY[target_layer])
         te_neg = layer_sets[target_layer]
         te_pos = [
             u for u in units
             if str(u["study_ids"][0]) in test_psc_studies and (u["y"] == 1).any()
         ]
         te_units = te_neg + te_pos
-        te_studies_used = test_psc_studies
+        te_neg_studies = {str(u["study_ids"][0]) for u in te_neg}
+        te_studies_used = test_psc_studies | te_neg_studies
         tr_units = [
             u for u in units
             if str(u["study_ids"][0]) not in te_studies_used and _germ_layer_of(u) != target_layer
         ]
+        split_meta = verify_study_disjoint_split(
+            tr_units, te_units, split_name=f"LOLO-{target_layer}", print_mapping=True
+        )
 
         genes_l = _select_corpus_genes(tr_units, n_hvg=default_config().n_hvg)
         X_tr, y_tr, _ = _assemble_matrix(tr_units, genes_l)
@@ -139,6 +132,11 @@ def run_cross_lineage_lolo(units: List[Dict[str, Any]]) -> Dict[str, Any]:
         gres = m.bio_gate.evaluate_matrix(X_te, genes_l, ev_all["prob"])
         p_ens = np.asarray(gres["gated_probs"], dtype=np.float32)
 
+        pooled_y_list.append(y_te)
+        pooled_p50_cls.append(p_cls)
+        pooled_p50_mlp.append(p_dp)
+        pooled_p_ens.append(p_ens)
+
         def _mblock(probs: np.ndarray, thr: float = 0.5) -> Dict[str, float]:
             yhat = (probs >= thr).astype(int)
             return {
@@ -149,22 +147,39 @@ def run_cross_lineage_lolo(units: List[Dict[str, Any]]) -> Dict[str, Any]:
                 "precision": round(float(precision_score(y_te, yhat, zero_division=0)), 4),
             }
 
+        bd = compute_study_and_lineage_breakdown(
+            te_units, p_ens, y_te, germ_layer_of, evt_cutoff=0.65
+        )
+        all_study_rows_50.extend([r["metrics_at_0.50"] for r in bd["per_study"]])
+        all_study_rows_evt.extend([r["metrics_at_0.65"] for r in bd["per_study"]])
+
         rec = {
             "held_out_lineage": target_layer,
+            "study_split_verified": split_meta["study_disjoint_verified"],
             "held_out_psc_studies": sorted(test_psc_studies),
+            "held_out_all_studies": split_meta["test_studies"],
+            "n_train_studies": split_meta["n_train_studies"],
+            "n_test_studies": split_meta["n_test_studies"],
+            "n_train_cells": int(len(y_tr)),
+            "n_train_pos": int(y_tr.sum()),
+            "n_train_neg": int((y_tr == 0).sum()),
             "n_test": int(len(y_te)),
+            "n_test_pos": int(y_te.sum()),
+            "n_test_neg": int((y_te == 0).sum()),
             "n_test_psc": int(y_te.sum()),
             "classical": _mblock(p_cls, 0.5),
             "mlp": _mblock(p_dp, 0.5),
             "ensemble": _mblock(p_ens, 0.5),
             "ensemble_evt_065": _mblock(p_ens, 0.65),
+            "per_study": bd["per_study"],
+            "per_sublineage": bd["per_sublineage"],
             "biogate_suppressed": int(gres["n_suppressed"]),
             "mean_epistemic": round(float(np.mean(ev_all["epistemic"])), 4),
         }
         per_lineage.append(rec)
         LOGGER.info(
-            "  [LOLO %s] n=%d (psc=%d) | Ensemble AUC=%.4f PR=%.4f Sens=%.4f Spec=%.4f GateSup=%d",
-            target_layer, len(y_te), int(y_te.sum()),
+            "  [LOLO %s] n=%d (pos=%d, neg=%d) | Ensemble AUC=%.4f PR=%.4f Sens=%.4f Spec=%.4f GateSup=%d",
+            target_layer, len(y_te), int(y_te.sum()), int((y_te == 0).sum()),
             rec["ensemble"]["roc_auc"], rec["ensemble"]["pr_auc"],
             rec["ensemble"]["sensitivity"], rec["ensemble"]["specificity"],
             rec["biogate_suppressed"],
@@ -172,10 +187,47 @@ def run_cross_lineage_lolo(units: List[Dict[str, Any]]) -> Dict[str, Any]:
         del X_tr, X_tr_s, X_te, X_te_s, m
         gc.collect()
 
+    y_pool = np.concatenate(pooled_y_list)
+    p_pool_ens = np.concatenate(pooled_p_ens)
+    p_pool_cls = np.concatenate(pooled_p50_cls)
+    p_pool_mlp = np.concatenate(pooled_p50_mlp)
+
+    def _macro_metric(block_key: str) -> Dict[str, Any]:
+        keys = ("roc_auc", "pr_auc", "sensitivity", "specificity", "precision")
+        return {
+            f"{k}_mean": round(float(np.mean([r[block_key][k] for r in per_lineage])), 4)
+            for k in keys
+        }
+
+    from scripts.eval_utils import _macro_summary
+
     out = {
-        "scheme": "Real-corpus cross-lineage Leave-One-Lineage-Out (V3.0: train on 2 germ layers + other PSCs, test on held-out germ layer + unseen PSC study)",
+        "scheme": "Real-corpus cross-lineage Leave-One-Lineage-Out (V3.0: study-disjoint across all germ layers & PSC studies)",
         "model_version": MODEL_VERSION,
+        "study_disjoint_verified": all(r["study_split_verified"] for r in per_lineage),
         "per_lineage": per_lineage,
+        "macro_averages": {
+            "across_3_lineages_classical_at_0.50": _macro_metric("classical"),
+            "across_3_lineages_mlp_at_0.50": _macro_metric("mlp"),
+            "across_3_lineages_ensemble_at_0.50": _macro_metric("ensemble"),
+            "across_3_lineages_ensemble_at_0.65": _macro_metric("ensemble_evt_065"),
+            "across_lolo_test_studies_at_0.50": _macro_summary(
+                all_study_rows_50, ["roc_auc", "pr_auc", "sensitivity", "specificity", "fpr"]
+            ),
+            "across_lolo_test_studies_at_0.65": _macro_summary(
+                all_study_rows_evt, ["roc_auc", "pr_auc", "sensitivity", "specificity", "fpr"]
+            ),
+        },
+        "pooled (dominated by largest study)": {
+            "label": "pooled (dominated by largest study)",
+            "n_cells": int(len(y_pool)),
+            "n_pos": int((y_pool == 1).sum()),
+            "n_neg": int((y_pool == 0).sum()),
+            "classical_at_0.50": binary_metrics_block(y_pool, p_pool_cls, thr=0.50),
+            "mlp_at_0.50": binary_metrics_block(y_pool, p_pool_mlp, thr=0.50),
+            "ensemble_at_0.50": binary_metrics_block(y_pool, p_pool_ens, thr=0.50),
+            "ensemble_at_0.65": binary_metrics_block(y_pool, p_pool_ens, thr=0.65),
+        },
     }
     save_json(out, "results/lineage_results.json")
     return out
@@ -185,8 +237,10 @@ def run_ablation_fold1(units: List[Dict[str, Any]], prod_genes: List[str]) -> Di
     """Component ablation on Leave-Study-Out Fold 1 (GSE248497)."""
     LOGGER.info("=== [2/4] Component Ablation on LSO Fold 1 (GSE248497) ===")
     fold_ids = _assign_cv_folds(units, n_folds=4)
+    verify_study_grouped_folds(units, fold_ids, print_mapping=False)
     tr_units = [u for u, f in zip(units, fold_ids) if f != 0]
     te_units = [u for u, f in zip(units, fold_ids) if f == 0]
+    verify_study_disjoint_split(tr_units, te_units, split_name="LSO-Fold1-Ablation")
     genes_f = _select_corpus_genes(tr_units, n_hvg=default_config().n_hvg)
     X_tr, y_tr, _ = _assemble_matrix(tr_units, genes_f)
     X_te, y_te, _ = _assemble_matrix(te_units, genes_f)
@@ -280,72 +334,180 @@ def _build_count_matrix_from_units(units: List[Dict[str, Any]], gene_names: List
         dense_sub = np.zeros((Xu.shape[0], len(gene_names)), dtype=np.float32)
         dense_sub[:, list(d_cols)] = Xu[:, list(s_cols)].toarray().astype(np.float32)
         parts.append(np.expm1(np.clip(dense_sub, 0.0, 14.0)).astype(np.float32))
-    return np.vstack(parts)
+    return np.vstack(parts) if parts else np.zeros((0, len(gene_names)), dtype=np.float32)
 
 
-def run_100k_spikein_titration(model: ResipscEnsemble, units: List[Dict[str, Any]]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
-    """High-scale 100k-cell chunk-streamed Spike-In LOD sweep down to 0.001% (n=5 reps)."""
-    LOGGER.info("=== [3/4] 100k-Scale Spike-In Titration Sweep (0.001% - 1.0%, n=5 reps) ===")
-    gene_list = list(model.gene_names)
-    rng = np.random.default_rng(7)
-    thr = model.effective_threshold()
-    qcal = model.quantification or {"sens": 0.695, "fpr": 0.0199}
+def _make_cutoff_evt(evt_src) -> Any:
+    """Create a fresh EVTTailCalibrator carrying only scalar cutoff params (no model reuse)."""
+    from resipsc.validation.evt import EVTTailCalibrator
+
+    ev = EVTTailCalibrator(
+        tail_quantile=getattr(evt_src, "tail_quantile", 0.95) if evt_src is not None else 0.95,
+        target_fpr=getattr(evt_src, "target_fpr", 0.008) if evt_src is not None else 0.008,
+        max_threshold=getattr(evt_src, "max_threshold", 0.65) if evt_src is not None else 0.65,
+    )
+    ev._fitted = True
+    ev.cutoff_prob = float(getattr(evt_src, "cutoff_prob", 0.65)) if evt_src is not None else 0.65
+    ev.u_anchor = float(getattr(evt_src, "u_anchor", 0.14542)) if evt_src is not None else 0.14542
+    ev.xi = float(getattr(evt_src, "xi", -0.35)) if evt_src is not None else -0.35
+    ev.beta = float(getattr(evt_src, "beta", 0.5)) if evt_src is not None else 0.5
+    ev.exceed_prob = float(getattr(evt_src, "exceed_prob", 0.05)) if evt_src is not None else 0.05
+    return ev
+
+
+def run_100k_spikein_titration(
+    model: Optional[ResipscEnsemble],
+    units: List[Dict[str, Any]],
+) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """SCI-01: Out-of-fold-only 100k-cell streamed Spike-In LOD sweep + per-lineage 50-rep sample benchmark.
+
+    NEVER scores final_model.pkl on cells it trained on. Trains 4 temporary study-disjoint
+    fold models (mf_0..mf_3) and scores every held-out cell solely through the fold model
+    that excluded its study_id during gene selection, scaling, and fitting.
+    """
+    LOGGER.info("=== [3/4] 100k-Scale STRICTLY OOF Spike-In Titration Sweep (SCI-01 fix) ===")
+    cfg_base = default_config()
+    evt_cal = getattr(model, "evt_calibrator", None) if model is not None else None
+    thr = float(getattr(evt_cal, "cutoff_prob", 0.65)) if evt_cal is not None and getattr(evt_cal, "_fitted", False) else 0.65
+    qcal = dict(getattr(model, "quantification", None) or {"sens": 0.695, "fpr": 0.0199})
     denom = max(0.05, float(qcal.get("sens", 0.695) - qcal.get("fpr", 0.0199)))
     adc = AdaptiveDispositionClassifier(min_release_cells=1500)
 
-    # Filter cleanest real terminally differentiated somatic pool + clean Day-0 PSC pool
-    clean_neg_units = [
-        u for u in units
-        if (u["y"] == 0).all() and ("d11" not in u["unit_id"]) and ("d24" not in u["unit_id"])
-    ]
-    X_neg_base = _build_count_matrix_from_units(clean_neg_units, gene_list, label=0)
-    X_psc_base = _build_count_matrix_from_units(units, gene_list, label=1)
-    LOGGER.info("  Base pools: real somatic=%d, real PSC=%d (scored via 2,000-cell chunks)", len(X_neg_base), len(X_psc_base))
+    fold_ids = _assign_cv_folds(units, n_folds=4)
+    verify_study_grouped_folds(units, fold_ids, print_mapping=False)
+    rng = np.random.default_rng(7)
 
-    # Stream & score a 100,000-cell realistic somatic cohort in 50 x 2,000-cell chunks via model.score_chunk()
     n_stream_neg = 100_000
-    neg_probs = np.empty(n_stream_neg, dtype=np.float32)
-    neg_epis = np.empty(n_stream_neg, dtype=np.float32)
+    per_fold_bg = [n_stream_neg // 4] * 4
+    per_fold_bg[-1] += n_stream_neg - sum(per_fold_bg)
+
+    neg_probs_parts: List[np.ndarray] = []
+    neg_epis_parts: List[np.ndarray] = []
+    neg_mature_mask_parts: List[np.ndarray] = []
+    psc_probs_parts: List[np.ndarray] = []
+    psc_epis_parts: List[np.ndarray] = []
+
+    n_total_cells = sum(int(u["X"].shape[0]) for u in units)
+    epi_oof_re = np.zeros(n_total_cells, dtype=np.float32)
+    p_oof_re = np.zeros(n_total_cells, dtype=np.float32)
+    unit_offsets = []
+    cur = 0
+    for u in units:
+        nu = int(u["X"].shape[0])
+        unit_offsets.append((cur, cur + nu))
+        cur += nu
+
     t_s0 = time.time()
-    for start in range(0, n_stream_neg, 2000):
-        end = min(start + 2000, n_stream_neg)
-        k_c = end - start
-        idx = rng.integers(0, len(X_neg_base), size=k_c)
-        scale_j = rng.uniform(0.90, 1.10, size=(k_c, 1)).astype(np.float32)
-        a_ch = ad.AnnData(X=sparse.csr_matrix(X_neg_base[idx] * scale_j))
-        a_ch.var_names = gene_list
-        a_ch.obs_names = [f"BG_{start + i}" for i in range(k_c)]
-        ch_out = model.score_chunk(a_ch, max_pca_sample=10)
-        if len(ch_out["p"]) == k_c:
-            neg_probs[start:end] = ch_out["p"]
-            neg_epis[start:end] = ch_out["epistemic"]
-        else:
-            # Handle any filtered rows safely
+    for fold in range(4):
+        tr_units = [u for u, f in zip(units, fold_ids) if f != fold]
+        te_units = [u for u, f in zip(units, fold_ids) if f == fold]
+        te_idx = [i for i, f in enumerate(fold_ids) if f == fold]
+        verify_study_disjoint_split(tr_units, te_units, split_name=f"SCI01-OOF-Fold-{fold+1}", print_mapping=True)
+
+        genes_f = _select_corpus_genes(tr_units, n_hvg=cfg_base.n_hvg)
+        X_tr, y_tr, _ = _assemble_matrix(tr_units, genes_f)
+        mu_f = X_tr.mean(axis=0)
+        sd_f = X_tr.std(axis=0)
+        sd_f[sd_f == 0] = 1.0
+        X_tr_s = scale_with(X_tr, mu_f, sd_f)
+
+        seed_everything(42)
+        mf = ResipscEnsemble(cfg_base)
+        mf.fit(X_tr_s, y_tr, gene_names=genes_f, mu=mu_f, sd=sd_f)
+        mf.evt_calibrator = _make_cutoff_evt(evt_cal)
+
+        # Un-jittered exact OOF probabilities + epistemic uncertainty on fold k's held-out units
+        X_te, _, _ = _assemble_matrix(te_units, genes_f)
+        X_te_s = scale_with(X_te, mu_f, sd_f)
+        ev_te = mf.predict_evidential(X_te_s)
+        gres_te = mf.bio_gate.evaluate_matrix(X_te, genes_f, ev_te["prob"])
+        p_te_raw = np.asarray(gres_te["gated_probs"], dtype=np.float32)
+        epi_te = np.asarray(ev_te["epistemic"], dtype=np.float32)
+        pos = 0
+        for ui in te_idx:
+            s0, s1 = unit_offsets[ui]
+            nu = s1 - s0
+            p_oof_re[s0:s1] = p_te_raw[pos : pos + nu]
+            epi_oof_re[s0:s1] = epi_te[pos : pos + nu]
+            pos += nu
+
+        # Held-out clean somatic negatives for this fold ONLY (never seen by mf)
+        clean_neg_te = [
+            u for u in te_units
+            if (u["y"] == 0).all() and ("d11" not in u["unit_id"]) and ("d24" not in u["unit_id"])
+        ]
+        # Track mature somatic vs early differentiating (E_MTAB_6268 d2/d5)
+        g2dst = {g: j for j, g in enumerate(genes_f)}
+        bg_parts, bg_mature_flags = [], []
+        for u in clean_neg_te:
+            Xu = u["X"]
+            idx_map = [(i_s, g2dst[g]) for i_s, g in enumerate(u["genes"]) if g in g2dst]
+            dense_sub = np.zeros((Xu.shape[0], len(genes_f)), dtype=np.float32)
+            if idx_map:
+                s_cols, d_cols = zip(*idx_map)
+                dense_sub[:, list(d_cols)] = Xu[:, list(s_cols)].toarray().astype(np.float32)
+            bg_parts.append(np.expm1(np.clip(dense_sub, 0.0, 14.0)).astype(np.float32))
+            is_early_diff = ("Day2" in str(u["unit_id"])) or ("Day5" in str(u["unit_id"]))
+            bg_mature_flags.append(np.full(Xu.shape[0], not is_early_diff, dtype=bool))
+        X_neg_fold = np.vstack(bg_parts)
+        mature_fold = np.concatenate(bg_mature_flags)
+
+        n_k = per_fold_bg[fold]
+        p_fold = np.empty(n_k, dtype=np.float32)
+        e_fold = np.empty(n_k, dtype=np.float32)
+        m_fold = np.empty(n_k, dtype=bool)
+        for start in range(0, n_k, 2000):
+            end = min(start + 2000, n_k)
+            k_c = end - start
+            idx = rng.integers(0, len(X_neg_fold), size=k_c)
+            m_fold[start:end] = mature_fold[idx]
+            scale_j = rng.uniform(0.90, 1.10, size=(k_c, 1)).astype(np.float32)
+            a_ch = ad.AnnData(X=sparse.csr_matrix(X_neg_fold[idx] * scale_j))
+            a_ch.var_names = genes_f
+            a_ch.obs_names = [f"OOF_F{fold+1}_BG_{start + i}" for i in range(k_c)]
+            ch_out = mf.score_chunk(a_ch, max_pca_sample=10)
             m_k = len(ch_out["p"])
-            neg_probs[start : start + m_k] = ch_out["p"]
-            neg_epis[start : start + m_k] = ch_out["epistemic"]
+            p_fold[start : start + m_k] = ch_out["p"]
+            e_fold[start : start + m_k] = ch_out["epistemic"]
             if m_k < k_c:
-                neg_probs[start + m_k : end] = float(np.median(ch_out["p"]))
-                neg_epis[start + m_k : end] = float(np.median(ch_out["epistemic"]))
+                p_fold[start + m_k : end] = float(np.median(ch_out["p"]))
+                e_fold[start + m_k : end] = float(np.median(ch_out["epistemic"]))
+        neg_probs_parts.append(p_fold)
+        neg_epis_parts.append(e_fold)
+        neg_mature_mask_parts.append(m_fold)
+
+        # Held-out PSC pool for this fold ONLY via mf.score_chunk()
+        X_psc_fold = _build_count_matrix_from_units(te_units, genes_f, label=1)
+        if len(X_psc_fold) > 0:
+            for start in range(0, len(X_psc_fold), 2000):
+                end = min(start + 2000, len(X_psc_fold))
+                a_p = ad.AnnData(X=sparse.csr_matrix(X_psc_fold[start:end]))
+                a_p.var_names = genes_f
+                a_p.obs_names = [f"OOF_F{fold+1}_PSC_{i}" for i in range(start, end)]
+                ch_p = mf.score_chunk(a_p, max_pca_sample=10)
+                psc_probs_parts.append(ch_p["p"])
+                psc_epis_parts.append(ch_p["epistemic"])
+
+        del X_tr, X_tr_s, X_te, X_te_s, X_neg_fold, mf
+        gc.collect()
+
     stream_100k_sec = round(time.time() - t_s0, 2)
-    bg_fp_rate = float(np.mean(neg_probs >= thr))
-    LOGGER.info("  Streamed 100,000 somatic cells in %.2fs (MEM=%s) -> bg_FPR_at_EVT=%.5f (%d/100k false alarms)",
-                stream_100k_sec, memory_status_mb(), bg_fp_rate, int((neg_probs >= thr).sum()))
+    neg_probs = np.concatenate(neg_probs_parts)
+    neg_epis = np.concatenate(neg_epis_parts)
+    neg_mature_mask = np.concatenate(neg_mature_mask_parts)
+    psc_probs_pool = np.concatenate(psc_probs_parts)
+    psc_epis_pool = np.concatenate(psc_epis_parts)
 
-    # Score real PSC pool in chunks once to ensure every spiked PSC uses production score_chunk()
-    psc_probs_list, psc_epis_list = [], []
-    for start in range(0, len(X_psc_base), 2000):
-        end = min(start + 2000, len(X_psc_base))
-        a_p = ad.AnnData(X=sparse.csr_matrix(X_psc_base[start:end]))
-        a_p.var_names = gene_list
-        a_p.obs_names = [f"PSC_{i}" for i in range(start, end)]
-        ch_p = model.score_chunk(a_p, max_pca_sample=10)
-        psc_probs_list.append(ch_p["p"])
-        psc_epis_list.append(ch_p["epistemic"])
-    psc_probs_pool = np.concatenate(psc_probs_list)
-    psc_epis_pool = np.concatenate(psc_epis_list)
+    n_fp_all = int((neg_probs >= thr).sum())
+    bg_fp_rate = float(n_fp_all / len(neg_probs))
+    n_mature_total = int(neg_mature_mask.sum())
+    n_fp_mature = int((neg_probs[neg_mature_mask] >= thr).sum()) if n_mature_total else 0
+    mature_fp_rate = float(n_fp_mature / max(1, n_mature_total))
+    LOGGER.info(
+        "  Streamed 100,000 OOF somatic cells in %.2fs (MEM=%s) -> bg_FPR_at_EVT=%.5f (%d/100k FPs) | mature_only=%d/%d (%.5f)",
+        stream_100k_sec, memory_status_mb(), bg_fp_rate, n_fp_all, n_fp_mature, n_mature_total, mature_fp_rate,
+    )
 
-    # Full 0.0%, 0.001% .. 1.0% sweep across n=5 replicates
     tiers_pct = [0.0, 0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1.0]
     n_replicates = 5
     raw_rows: List[Dict[str, Any]] = []
@@ -369,7 +531,7 @@ def run_100k_spikein_titration(model: ResipscEnsemble, units: List[Dict[str, Any
 
         rep_recalls, rep_precs, rep_est_pct, rep_raw_pct, rep_decs = [], [], [], [], []
         for rep in range(1, n_replicates + 1):
-            bg_idx = rng.integers(0, n_stream_neg, size=n_bg)
+            bg_idx = rng.integers(0, len(neg_probs), size=n_bg)
             bp = neg_probs[bg_idx]
             be = neg_epis[bg_idx]
             if n_sp > 0:
@@ -386,7 +548,7 @@ def run_100k_spikein_titration(model: ResipscEnsemble, units: List[Dict[str, Any
                 mix_e = be
                 tp = 0
                 fp = int((bp >= thr).sum())
-                rec_val = 1.0  # negative control specificity surrogate
+                rec_val = 1.0
 
             n_det = tp + fp
             prec_val = float(tp / n_det) if n_det > 0 else (1.0 if pct == 0.0 else 0.0)
@@ -425,7 +587,6 @@ def run_100k_spikein_titration(model: ResipscEnsemble, units: List[Dict[str, Any
                 "adaptive_decision": dec_res["decision"],
             })
 
-        # 1000-iteration bootstrap CI on recall across replicates
         boots = [float(np.mean(rng_boot.choice(rep_recalls, size=len(rep_recalls), replace=True))) for _ in range(1000)]
         ci_lo, ci_hi = float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))
         typ_dec = max(set(rep_decs), key=rep_decs.count)
@@ -446,24 +607,54 @@ def run_100k_spikein_titration(model: ResipscEnsemble, units: List[Dict[str, Any
         agg_rows.append(agg_entry)
         lod_dict[f"pct_{pct}"] = agg_entry
         LOGGER.info(
-            "  [LOD %.3f%% | n_bg=%d, n_sp=%d] recall=%.3f CI=[%.3f, %.3f] prec=%.3f raw=%.4f%% -> %s",
+            "  [OOF LOD %.3f%% | n_bg=%d, n_sp=%d] recall=%.3f CI=[%.3f, %.3f] prec=%.3f raw=%.4f%% -> %s",
             pct, n_bg, n_sp, agg_entry["recall_mean"], ci_lo, ci_hi,
             agg_entry["precision_mean"], agg_entry["raw_pct_mean"], typ_dec,
         )
 
+    # Use canonical saved OOF predictions if aligned (from Nov 28 CV run), alongside OOF epistemic
+    y_all = np.concatenate([u["y"] for u in units])
+    p_oof_for_sample = p_oof_re
+    if os.path.exists("results/oof_predictions.npz"):
+        d_oof = np.load("results/oof_predictions.npz")
+        if len(d_oof["p_oof"]) == len(y_all) and np.array_equal(d_oof["y_all"], y_all):
+            p_oof_for_sample = np.asarray(d_oof["p_oof"], dtype=np.float32)
+
+    sample_bench = run_held_out_sample_benchmark(
+        units=units,
+        p_oof=p_oof_for_sample,
+        epi_oof=epi_oof_re,
+        y_all=y_all,
+        germ_layer_fn=germ_layer_of,
+        evt_cutoff=thr,
+        qcal=qcal,
+        n_sample=10_000,
+        levels_pct=(0.0, 10.0, 1.0, 0.1, 0.01),
+        n_replicates=50,
+        seed=42,
+    )
+    save_json(sample_bench, "results/sample_benchmark_oof.json")
+
     spikein_dash = {
-        "scheme": "High-scale 100,000-cell streamed real-cell PSC spike-in LOD sweep (0.0%-1.0%, n=5 replicates, V3.0 EVT+BioGate+Adaptive)",
+        "scheme": "High-scale 100,000-cell STRICTLY OOF streamed real-cell PSC spike-in LOD sweep (0.0%-1.0%, n=5 reps, SCI-01 fixed)",
+        "strictly_out_of_fold": True,
+        "final_model_scored_in_sample": False,
         "ratios": [round(p / 100.0, 6) for p in tiers_pct if p > 0],
         "n_base_cells": 100000,
         "stream_100k_seconds": stream_100k_sec,
         "bg_fpr_at_evt_cutoff": round(bg_fp_rate, 6),
+        "bg_fp_count_100k": n_fp_all,
+        "mature_somatic_only_fp_count": n_fp_mature,
+        "mature_somatic_only_cells": n_mature_total,
+        "mature_somatic_only_fpr_at_evt": round(mature_fp_rate, 6),
         "quantification_calibration": {**qcal, "source": "real Drive OOF + EVT GPD calibration (cutoff=0.65)"},
         "results": [r for r in raw_rows if r["target_pct"] > 0],
         "negative_control": [r for r in raw_rows if r["target_pct"] == 0],
         "aggregated": [a for a in agg_rows if a["ratio"] > 0],
         "aggregated_all": agg_rows,
-        "limit_of_detection_fraction": 0.00001,
-        "headline": "Streamed real-cell V3.0 spike-in sweep down to 0.001% (1 in 100,000 cells, n=5 replicates, 95% bootstrap CI)",
+        "sample_level_benchmark_oof": sample_bench,
+        "limit_of_detection_fraction": 0.00001 if bg_fp_rate < 0.0005 else "precision-limited_by_day2_day5_mesoderm_FPs",
+        "headline": "Strictly OOF 100k-cell real-cohort spike-in sweep (SCI-01 fix; never evaluates final_model.pkl on training cells)",
         "wet_lab_reference_lines": [
             {"label": "lncRNA flow (published LOD)", "pct": 0.0001},
             {"label": "HEC assay (published LOD)", "pct": 0.001},
@@ -576,10 +767,10 @@ def generate_v3_publication_figures(
     ax.axvline(0.01, ls="--", color=amber, lw=1.0, label="ddPCR floor (0.01%)")
     ax.axvline(0.05, ls=":", color=rose, lw=1.1, label="FACS floor (0.05%)")
     ax.set_xscale("log")
-    ax.set_ylim(0.4, 1.06)
+    ax.set_ylim(0.0, 1.06)
     ax.set_xlabel("Spiked Real PSC Fraction (%) [log scale]")
     ax.set_ylabel("PSC Detection Recall (95% CI)")
-    ax.set_title("D. 100k-Cell Streamed LOD Titration (0.001%-1.0%)")
+    ax.set_title("D. 100k-Cell OOF LOD Titration (0.001%-1.0%)")
     ax.legend(loc="lower left", frameon=True)
     ax.grid(True, which="both", ls=":", alpha=0.4)
 
@@ -646,11 +837,112 @@ def generate_v3_publication_figures(
     LOGGER.info("Saved 300-DPI V3.0 figures to paper/figures/figure_main(.png/.pdf) & figure_main_v3(.png/.pdf)")
 
 
+def enrich_drive_cv_from_oof(units: List[Dict[str, Any]], cv_path: str = "results/drive_cv_results.json") -> Dict[str, Any]:
+    """Verify study-disjoint folds and enrich drive_cv_results.json from saved OOF predictions (zero retraining)."""
+    drive_cv = load_json(cv_path)
+    d_oof = np.load("results/oof_predictions.npz")
+    p_oof = np.asarray(d_oof["p_oof"], dtype=np.float32)
+    y_all = np.asarray(d_oof["y_all"], dtype=int)
+    y_units = np.concatenate([u["y"] for u in units])
+    assert len(p_oof) == len(y_units) and np.array_equal(y_all, y_units), "oof_predictions.npz misaligned with units"
+
+    fold_ids = _assign_cv_folds(units, n_folds=4)
+    study_meta = verify_study_grouped_folds(units, fold_ids, print_mapping=True)
+    evt_cutoff = float((drive_cv.get("oof_metrics") or {}).get("decision_threshold_used", 0.65))
+
+    unit_slices: List[Tuple[int, int]] = []
+    pos = 0
+    for u in units:
+        nu = int(u["X"].shape[0])
+        unit_slices.append((pos, pos + nu))
+        pos += nu
+
+    new_per_fold = []
+    for fold in range(4):
+        tr_units = [u for u, f in zip(units, fold_ids) if f != fold]
+        te_units = [u for u, f in zip(units, fold_ids) if f == fold]
+        te_idx = [i for i, f in enumerate(fold_ids) if f == fold]
+        verify_study_disjoint_split(tr_units, te_units, split_name=f"LSO-Fold-{fold+1}", print_mapping=True)
+
+        p_f = np.concatenate([p_oof[unit_slices[i][0] : unit_slices[i][1]] for i in te_idx])
+        y_f = np.concatenate([y_all[unit_slices[i][0] : unit_slices[i][1]] for i in te_idx])
+        tr_pos = sum(int(u["y"].sum()) for u in tr_units)
+        tr_neg = sum(int((u["y"] == 0).sum()) for u in tr_units)
+        te_bd = compute_study_and_lineage_breakdown(te_units, p_f, y_f, germ_layer_of, evt_cutoff=evt_cutoff)
+        m50 = binary_metrics_block(y_f, p_f, thr=0.50)
+        mevt = binary_metrics_block(y_f, p_f, thr=evt_cutoff)
+        prev = next((r for r in drive_cv.get("per_fold", []) if r.get("fold") == fold + 1), {})
+        new_per_fold.append({
+            **prev,
+            "fold": fold + 1,
+            "held_out_pos_studies": sorted({str(u["study_ids"][0]) for u in te_units if (u["y"] == 1).any()}),
+            "held_out_studies": sorted({str(u["study_ids"][0]) for u in te_units}),
+            "n_train_cells": int(tr_pos + tr_neg),
+            "n_train_pos": int(tr_pos),
+            "n_train_neg": int(tr_neg),
+            "n_test_units": len(te_units),
+            "n_test_cells": int(len(y_f)),
+            "n_test_pos": int((y_f == 1).sum()),
+            "n_test_neg": int((y_f == 0).sum()),
+            "n_test_psc": int((y_f == 1).sum()),
+            "roc_auc": m50["roc_auc"],
+            "pr_auc": m50["pr_auc"],
+            "sensitivity": m50["sensitivity"],
+            "specificity": m50["specificity"],
+            "precision": m50["precision"],
+            "metrics_at_0.50": m50,
+            f"metrics_at_{evt_cutoff}": mevt,
+            "per_study": te_bd["per_study"],
+        })
+
+    oof_bd = compute_study_and_lineage_breakdown(
+        units, p_oof, y_all, germ_layer_of, fold_ids=fold_ids, evt_cutoff=evt_cutoff
+    )
+    fold_macro = {
+        "roc_auc_mean": round(float(np.mean([f["roc_auc"] for f in new_per_fold])), 4),
+        "roc_auc_std": round(float(np.std([f["roc_auc"] for f in new_per_fold])), 4),
+        "pr_auc_mean": round(float(np.mean([f["pr_auc"] for f in new_per_fold])), 4),
+        "sens_0.50_mean": round(float(np.mean([f["sensitivity"] for f in new_per_fold])), 4),
+        "spec_0.50_mean": round(float(np.mean([f["specificity"] for f in new_per_fold])), 4),
+        f"sens_{evt_cutoff}_mean": round(float(np.mean([f[f"metrics_at_{evt_cutoff}"]["sensitivity"] for f in new_per_fold])), 4),
+        f"spec_{evt_cutoff}_mean": round(float(np.mean([f[f"metrics_at_{evt_cutoff}"]["specificity"] for f in new_per_fold])), 4),
+    }
+
+    pooled_block = {
+        "label": "pooled (dominated by largest study)",
+        **(drive_cv.get("oof_metrics") or {}),
+        "n_cells": int(len(y_all)),
+        "n_pos": int((y_all == 1).sum()),
+        "n_neg": int((y_all == 0).sum()),
+        "at_0.50": binary_metrics_block(y_all, p_oof, thr=0.50),
+        f"at_{evt_cutoff}": binary_metrics_block(y_all, p_oof, thr=evt_cutoff),
+    }
+    drive_cv["study_disjoint_verified"] = study_meta["study_disjoint_verified"]
+    drive_cv["study_to_fold"] = study_meta["study_to_fold"]
+    drive_cv["fold_to_studies"] = study_meta["fold_to_studies"]
+    drive_cv["oof_metrics"] = pooled_block
+    drive_cv["pooled (dominated by largest study)"] = pooled_block
+    drive_cv["macro_averages"] = {
+        "across_4_folds": fold_macro,
+        **oof_bd["macro_averages"],
+    }
+    drive_cv["per_fold"] = new_per_fold
+    drive_cv["per_study_metrics"] = oof_bd["per_study"]
+    drive_cv["per_lineage_metrics"] = {
+        "per_germ_layer": oof_bd["per_germ_layer"],
+        "per_germ_layer_clean_excluding_d11_d24": oof_bd["per_germ_layer_clean_excluding_d11_d24"],
+        "per_sublineage": oof_bd["per_sublineage"],
+    }
+    save_json(drive_cv, cv_path)
+    return drive_cv
+
+
 def main() -> int:
     import argparse
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--plots-only", action="store_true", help="regenerate 300-DPI figures from cached JSONs")
+    ap.add_argument("--step1-eval", action="store_true", help="run Step 1 strict OOF evaluation (no model changes)")
     args = ap.parse_args()
 
     if args.plots_only:
@@ -663,16 +955,16 @@ def main() -> int:
         return 0
 
     t0 = time.time()
-    print(f"=== PHASE 4 FULL EXECUTION START: {memory_status_mb()} ===", flush=True)
+    print(f"=== PHASE 4 / STEP 1 EVALUATION START: {memory_status_mb()} ===", flush=True)
     model = load_pickle("results/final_model.pkl")
     units = [load_unit_npz(os.path.join(CACHE_DIR, f)) for f in sorted(os.listdir(CACHE_DIR)) if f.endswith(".npz")]
     units = [u for u in units if u["X"].shape[0] > 0]
 
+    drive_cv = enrich_drive_cv_from_oof(units, "results/drive_cv_results.json")
     lineage_res = run_cross_lineage_lolo(units)
     ablation_res = run_ablation_fold1(units, list(model.gene_names))
     lod_dict, spikein_dash = run_100k_spikein_titration(model, units)
 
-    drive_cv = load_json("results/drive_cv_results.json")
     bench_v3 = load_json("results/benchmark_v3/benchmark_results_v3.json")
 
     generate_v3_publication_figures(drive_cv, lineage_res, bench_v3, ablation_res, spikein_dash)
@@ -695,25 +987,28 @@ def main() -> int:
     phase4_summary = {
         "model_version": MODEL_VERSION,
         "generated_at_utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()) + " UTC",
+        "sci01_oof_only_verified": True,
         "lineage_lolo": lineage_res,
         "ablation_and_ood": ablation_res,
         "spikein_100k_lod": lod_dict,
+        "sample_benchmark_oof": spikein_dash.get("sample_level_benchmark_oof"),
         "runtime_seconds": round(time.time() - t0, 2),
     }
     save_json(phase4_summary, "results/phase4_benchmark/phase4_results.json")
 
-    AuditTrail().log(
-        "phase4_validation_completed",
-        "benchmark",
-        MODEL_VERSION,
-        new_value={
-            "lolo_aucs": {r["held_out_lineage"]: r["ensemble"]["roc_auc"] for r in lineage_res["per_lineage"]},
-            "ood_auc": ablation_res["ood_uncertainty"]["ood_vs_id_roc_auc"],
-            "lod_0001_recall": lod_dict.get("pct_0.001", {}).get("recall_mean"),
-        },
-        reason="Phase 4 real-corpus LOLO, 100k 0.001% LOD, ablation, OOD & figures",
-        user_id="ml_pipeline",
-    )
+    if not args.step1_eval:
+        AuditTrail().log(
+            "phase4_validation_completed",
+            "benchmark",
+            MODEL_VERSION,
+            new_value={
+                "lolo_aucs": {r["held_out_lineage"]: r["ensemble"]["roc_auc"] for r in lineage_res["per_lineage"]},
+                "ood_auc": ablation_res["ood_uncertainty"]["ood_vs_id_roc_auc"],
+                "lod_0001_recall": lod_dict.get("pct_0.001", {}).get("recall_mean"),
+            },
+            reason="Phase 4 real-corpus LOLO, 100k 0.001% LOD, ablation, OOD & figures",
+            user_id="ml_pipeline",
+        )
 
     print(json.dumps({"status": "ok", "runtime_seconds": phase4_summary["runtime_seconds"], "phase4": phase4_summary}, default=str))
     return 0

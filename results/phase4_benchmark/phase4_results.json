@@ -1,55 +1,1539 @@
 {
   "model_version": "resipsc-v3.0.0",
-  "generated_at_utc": "2026-11-28 11:58:53 UTC",
+  "generated_at_utc": "2026-12-06 09:38:41 UTC",
+  "sci01_oof_only_verified": true,
   "lineage_lolo": {
-    "scheme": "Real-corpus cross-lineage Leave-One-Lineage-Out (V3.0: train on 2 germ layers + other PSCs, test on held-out germ layer + unseen PSC study)",
+    "scheme": "Real-corpus cross-lineage Leave-One-Lineage-Out (V3.0: study-disjoint across all germ layers & PSC studies)",
     "model_version": "resipsc-v3.0.0",
+    "study_disjoint_verified": true,
     "per_lineage": [
       {
         "held_out_lineage": "ectoderm",
+        "study_split_verified": true,
         "held_out_psc_studies": [
           "GSE226228_hESC",
           "GSE75748_celltype"
         ],
+        "held_out_all_studies": [
+          "GSE135922",
+          "GSE226228_hESC",
+          "GSE248497",
+          "GSE75748_celltype",
+          "Resipsc_06ef6b36-6c9b-4e10-8a94-d0baf274276e",
+          "Resipsc_14363b6e-3428-45b0-8704-10fd5d6316df",
+          "Resipsc_2f6a20f1-173d-4b8d-860b-c47ffea120fa",
+          "Resipsc_53ce2631-3646-4172-bbd9-38b0a44d8214",
+          "Resipsc_64267fb5-7b70-4705-a13b-cc38966c22a8",
+          "Resipsc_805832dc-92fc-4445-9016-067b1baa282d",
+          "Resipsc_856c1b98-5727-49da-bf0f-151bdb8cb056",
+          "Resipsc_8775a6c6-b960-43ae-9f76-45c4acda3621",
+          "Resipsc_963a08cb-d995-4862-9614-f9d38a7d7540",
+          "Resipsc_9b686bb6-1427-4e13-b451-7ee961115cf9",
+          "Resipsc_GSE148077",
+          "Resipsc_aa369999-a034-4ad9-b459-8a93c86ea77b",
+          "Resipsc_aecc2743-4ff2-4b55-ac8c-a1ff76fc4bb4",
+          "Resipsc_af8b241a-c72c-4470-b1a4-80e7336c6ab6",
+          "Resipsc_bdacc907-7c26-419f-8808-969eab3ca2e8",
+          "Resipsc_c8f83821-a242-4ed7-86e9-7da077f5d348",
+          "Resipsc_d71c6645-7ecb-4396-9c80-04d2749ab2e0",
+          "Resipsc_f512b8b6-369d-4a85-a695-116e0806857f"
+        ],
+        "n_train_studies": 68,
+        "n_test_studies": 22,
+        "n_train_cells": 10623,
+        "n_train_pos": 1394,
+        "n_train_neg": 9229,
         "n_test": 6444,
+        "n_test_pos": 874,
+        "n_test_neg": 5570,
         "n_test_psc": 874,
         "classical": {
-          "roc_auc": 0.8952,
-          "pr_auc": 0.4541,
-          "sensitivity": 0.8432,
-          "specificity": 0.7607,
-          "precision": 0.356
+          "roc_auc": 0.992,
+          "pr_auc": 0.9515,
+          "sensitivity": 0.7632,
+          "specificity": 0.9767,
+          "precision": 0.8369
         },
         "mlp": {
-          "roc_auc": 0.8246,
-          "pr_auc": 0.2812,
-          "sensitivity": 0.9336,
-          "specificity": 0.732,
-          "precision": 0.3534
+          "roc_auc": 0.9887,
+          "pr_auc": 0.9208,
+          "sensitivity": 0.9794,
+          "specificity": 0.9682,
+          "precision": 0.8287
         },
         "ensemble": {
-          "roc_auc": 0.9149,
-          "pr_auc": 0.4824,
-          "sensitivity": 0.9245,
-          "specificity": 0.8117,
-          "precision": 0.4351
+          "roc_auc": 0.9923,
+          "pr_auc": 0.9529,
+          "sensitivity": 0.9588,
+          "specificity": 0.9715,
+          "precision": 0.8405
         },
         "ensemble_evt_065": {
-          "roc_auc": 0.9149,
-          "pr_auc": 0.4824,
-          "sensitivity": 0.8375,
-          "specificity": 0.8305,
-          "precision": 0.4368
+          "roc_auc": 0.9923,
+          "pr_auc": 0.9529,
+          "sensitivity": 0.7792,
+          "specificity": 0.9759,
+          "precision": 0.8356
         },
-        "biogate_suppressed": 475,
-        "mean_epistemic": 0.12
+        "per_study": [
+          {
+            "study_id": "GSE135922",
+            "fold": [],
+            "n_units": 14,
+            "germ_layers": [
+              "ectoderm"
+            ],
+            "n_cells": 1680,
+            "n_pos": 0,
+            "n_neg": 1680,
+            "rule_of_three_fpr_bound": 0.001786,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0244,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 1680,
+              "n_pos": 0,
+              "n_neg": 1680,
+              "tp": 0,
+              "fp": 0,
+              "tn": 1680,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 1680,
+              "n_pos": 0,
+              "n_neg": 1680,
+              "tp": 0,
+              "fp": 0,
+              "tn": 1680,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "GSE226228_hESC",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "pluripotent"
+            ],
+            "n_cells": 500,
+            "n_pos": 500,
+            "n_neg": 0,
+            "rule_of_three_fpr_bound": null,
+            "mean_prob_pos": 0.7392,
+            "mean_prob_neg": null,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 500,
+              "n_pos": 500,
+              "n_neg": 0,
+              "tp": 464,
+              "fp": 0,
+              "tn": 0,
+              "fn": 36,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": 0.928,
+              "specificity": null,
+              "fpr": null,
+              "precision": 1.0
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 500,
+              "n_pos": 500,
+              "n_neg": 0,
+              "tp": 307,
+              "fp": 0,
+              "tn": 0,
+              "fn": 193,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": 0.614,
+              "specificity": null,
+              "fpr": null,
+              "precision": 1.0
+            }
+          },
+          {
+            "study_id": "GSE248497",
+            "fold": [],
+            "n_units": 10,
+            "germ_layers": [
+              "ectoderm"
+            ],
+            "n_cells": 1500,
+            "n_pos": 0,
+            "n_neg": 1500,
+            "rule_of_three_fpr_bound": 0.002,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.1134,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 1500,
+              "n_pos": 0,
+              "n_neg": 1500,
+              "tp": 0,
+              "fp": 159,
+              "tn": 1341,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 0.894,
+              "fpr": 0.106,
+              "precision": 0.0
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 1500,
+              "n_pos": 0,
+              "n_neg": 1500,
+              "tp": 0,
+              "fp": 134,
+              "tn": 1366,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 0.9107,
+              "fpr": 0.0893,
+              "precision": 0.0
+            }
+          },
+          {
+            "study_id": "GSE75748_celltype",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "pluripotent"
+            ],
+            "n_cells": 774,
+            "n_pos": 374,
+            "n_neg": 400,
+            "rule_of_three_fpr_bound": 0.0075,
+            "mean_prob_pos": 0.9629,
+            "mean_prob_neg": 0.0446,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 774,
+              "n_pos": 374,
+              "n_neg": 400,
+              "tp": 374,
+              "fp": 0,
+              "tn": 400,
+              "fn": 0,
+              "roc_auc": 1.0,
+              "pr_auc": 1.0,
+              "sensitivity": 1.0,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": 1.0
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 774,
+              "n_pos": 374,
+              "n_neg": 400,
+              "tp": 374,
+              "fp": 0,
+              "tn": 400,
+              "fn": 0,
+              "roc_auc": 1.0,
+              "pr_auc": 1.0,
+              "sensitivity": 1.0,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": 1.0
+            }
+          },
+          {
+            "study_id": "Resipsc_06ef6b36-6c9b-4e10-8a94-d0baf274276e",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "ectoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0238,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_14363b6e-3428-45b0-8704-10fd5d6316df",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "ectoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0252,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_2f6a20f1-173d-4b8d-860b-c47ffea120fa",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "ectoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.026,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_53ce2631-3646-4172-bbd9-38b0a44d8214",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "ectoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0243,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_64267fb5-7b70-4705-a13b-cc38966c22a8",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "ectoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0293,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_805832dc-92fc-4445-9016-067b1baa282d",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "ectoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0314,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_856c1b98-5727-49da-bf0f-151bdb8cb056",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "ectoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0257,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_8775a6c6-b960-43ae-9f76-45c4acda3621",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "ectoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0238,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_963a08cb-d995-4862-9614-f9d38a7d7540",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "ectoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0254,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_9b686bb6-1427-4e13-b451-7ee961115cf9",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "ectoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.024,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_GSE148077",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "ectoderm"
+            ],
+            "n_cells": 120,
+            "n_pos": 0,
+            "n_neg": 120,
+            "rule_of_three_fpr_bound": 0.025,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0288,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 120,
+              "n_pos": 0,
+              "n_neg": 120,
+              "tp": 0,
+              "fp": 0,
+              "tn": 120,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 120,
+              "n_pos": 0,
+              "n_neg": 120,
+              "tp": 0,
+              "fp": 0,
+              "tn": 120,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_aa369999-a034-4ad9-b459-8a93c86ea77b",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "ectoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0249,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_aecc2743-4ff2-4b55-ac8c-a1ff76fc4bb4",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "ectoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0416,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_af8b241a-c72c-4470-b1a4-80e7336c6ab6",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "ectoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0243,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_bdacc907-7c26-419f-8808-969eab3ca2e8",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "ectoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0239,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_c8f83821-a242-4ed7-86e9-7da077f5d348",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "ectoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.025,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_d71c6645-7ecb-4396-9c80-04d2749ab2e0",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "ectoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0416,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_f512b8b6-369d-4a85-a695-116e0806857f",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "ectoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.025,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          }
+        ],
+        "per_sublineage": [
+          {
+            "lineage": "Brain",
+            "n_studies": 3,
+            "n_cells": 330,
+            "n_pos": 0,
+            "n_neg": 330,
+            "rule_of_three_fpr_bound": 0.009091,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 330,
+              "n_pos": 0,
+              "n_neg": 330,
+              "tp": 0,
+              "fp": 0,
+              "tn": 330,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 330,
+              "n_pos": 0,
+              "n_neg": 330,
+              "tp": 0,
+              "fp": 0,
+              "tn": 330,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "lineage": "Neural Stem Cells",
+            "n_studies": 3,
+            "n_cells": 330,
+            "n_pos": 0,
+            "n_neg": 330,
+            "rule_of_three_fpr_bound": 0.009091,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 330,
+              "n_pos": 0,
+              "n_neg": 330,
+              "tp": 0,
+              "fp": 0,
+              "tn": 330,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 330,
+              "n_pos": 0,
+              "n_neg": 330,
+              "tp": 0,
+              "fp": 0,
+              "tn": 330,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "lineage": "Neurons",
+            "n_studies": 3,
+            "n_cells": 330,
+            "n_pos": 0,
+            "n_neg": 330,
+            "rule_of_three_fpr_bound": 0.009091,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 330,
+              "n_pos": 0,
+              "n_neg": 330,
+              "tp": 0,
+              "fp": 0,
+              "tn": 330,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 330,
+              "n_pos": 0,
+              "n_neg": 330,
+              "tp": 0,
+              "fp": 0,
+              "tn": 330,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "lineage": "Retina",
+            "n_studies": 4,
+            "n_cells": 450,
+            "n_pos": 0,
+            "n_neg": 450,
+            "rule_of_three_fpr_bound": 0.006667,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 450,
+              "n_pos": 0,
+              "n_neg": 450,
+              "tp": 0,
+              "fp": 0,
+              "tn": 450,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 450,
+              "n_pos": 0,
+              "n_neg": 450,
+              "tp": 0,
+              "fp": 0,
+              "tn": 450,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "lineage": "Retinal Differentiation",
+            "n_studies": 3,
+            "n_cells": 330,
+            "n_pos": 0,
+            "n_neg": 330,
+            "rule_of_three_fpr_bound": 0.009091,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 330,
+              "n_pos": 0,
+              "n_neg": 330,
+              "tp": 0,
+              "fp": 0,
+              "tn": 330,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 330,
+              "n_pos": 0,
+              "n_neg": 330,
+              "tp": 0,
+              "fp": 0,
+              "tn": 330,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "lineage": "Skin",
+            "n_studies": 2,
+            "n_cells": 220,
+            "n_pos": 0,
+            "n_neg": 220,
+            "rule_of_three_fpr_bound": 0.013636,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 220,
+              "n_pos": 0,
+              "n_neg": 220,
+              "tp": 0,
+              "fp": 0,
+              "tn": 220,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 220,
+              "n_pos": 0,
+              "n_neg": 220,
+              "tp": 0,
+              "fp": 0,
+              "tn": 220,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "lineage": "ectoderm",
+            "n_studies": 1,
+            "n_cells": 1680,
+            "n_pos": 0,
+            "n_neg": 1680,
+            "rule_of_three_fpr_bound": 0.001786,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 1680,
+              "n_pos": 0,
+              "n_neg": 1680,
+              "tp": 0,
+              "fp": 0,
+              "tn": 1680,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 1680,
+              "n_pos": 0,
+              "n_neg": 1680,
+              "tp": 0,
+              "fp": 0,
+              "tn": 1680,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "lineage": "ectoderm_limbal",
+            "n_studies": 1,
+            "n_cells": 1500,
+            "n_pos": 0,
+            "n_neg": 1500,
+            "rule_of_three_fpr_bound": 0.002,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 1500,
+              "n_pos": 0,
+              "n_neg": 1500,
+              "tp": 0,
+              "fp": 159,
+              "tn": 1341,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 0.894,
+              "fpr": 0.106,
+              "precision": 0.0
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 1500,
+              "n_pos": 0,
+              "n_neg": 1500,
+              "tp": 0,
+              "fp": 134,
+              "tn": 1366,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 0.9107,
+              "fpr": 0.0893,
+              "precision": 0.0
+            }
+          },
+          {
+            "lineage": "mixed",
+            "n_studies": 1,
+            "n_cells": 774,
+            "n_pos": 374,
+            "n_neg": 400,
+            "rule_of_three_fpr_bound": 0.0075,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 774,
+              "n_pos": 374,
+              "n_neg": 400,
+              "tp": 374,
+              "fp": 0,
+              "tn": 400,
+              "fn": 0,
+              "roc_auc": 1.0,
+              "pr_auc": 1.0,
+              "sensitivity": 1.0,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": 1.0
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 774,
+              "n_pos": 374,
+              "n_neg": 400,
+              "tp": 374,
+              "fp": 0,
+              "tn": 400,
+              "fn": 0,
+              "roc_auc": 1.0,
+              "pr_auc": 1.0,
+              "sensitivity": 1.0,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": 1.0
+            }
+          },
+          {
+            "lineage": "pluripotent",
+            "n_studies": 1,
+            "n_cells": 500,
+            "n_pos": 500,
+            "n_neg": 0,
+            "rule_of_three_fpr_bound": null,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 500,
+              "n_pos": 500,
+              "n_neg": 0,
+              "tp": 464,
+              "fp": 0,
+              "tn": 0,
+              "fn": 36,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": 0.928,
+              "specificity": null,
+              "fpr": null,
+              "precision": 1.0
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 500,
+              "n_pos": 500,
+              "n_neg": 0,
+              "tp": 307,
+              "fp": 0,
+              "tn": 0,
+              "fn": 193,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": 0.614,
+              "specificity": null,
+              "fpr": null,
+              "precision": 1.0
+            }
+          }
+        ],
+        "biogate_suppressed": 6,
+        "mean_epistemic": 0.1182
       },
       {
         "held_out_lineage": "mesoderm",
+        "study_split_verified": true,
         "held_out_psc_studies": [
           "E_MTAB_6268"
         ],
+        "held_out_all_studies": [
+          "Adult_Heart_HCA",
+          "E_MTAB_6268",
+          "Resipsc_02474d5c-7faa-4567-80f8-56abc0a1df62",
+          "Resipsc_03da97e9-4200-4ba2-bbc1-02b4359ace51",
+          "Resipsc_07e6773a-6c01-47aa-ac14-fbc1965edf33",
+          "Resipsc_1009f384-b12d-448e-ba9f-1b7d2ecfbb4e",
+          "Resipsc_105c7dad-0468-4628-a5be-2bb42c6a8ae4",
+          "Resipsc_305c1196-76b3-42d1-818f-2694d01dbd97",
+          "Resipsc_42b6a476-c51d-4f8b-b68b-44941b3a11bf",
+          "Resipsc_47214e12-ee1e-4a89-ba9e-48136cfdeef8",
+          "Resipsc_7b95971d-05e6-4060-9e52-f7148050bbba",
+          "Resipsc_9df60c57-fdf3-4e93-828e-fe9303f20438",
+          "Resipsc_GSE109816",
+          "Resipsc_a41202e6-173c-477c-8b4d-e0688ee1c4cb",
+          "Resipsc_bdd109f1-ca27-45dc-bb9f-473008449428",
+          "Resipsc_bfd542a3-919c-4216-a314-322f2520d46c",
+          "Resipsc_cda48edf-331d-4ada-96ea-104ccb3147dd",
+          "Resipsc_d9f3a82c-24bb-4277-b715-8ec92a33dd32",
+          "Resipsc_df287f8d-f50d-4620-ab96-489d559e6adc",
+          "Resipsc_doi:10.1073/pnas.2103240118",
+          "Resipsc_doi:10.1126/science.aat5031",
+          "Resipsc_ed5d841d-6346-47d4-ab2f-7119ad7e3a35",
+          "Resipsc_eec804b9-2ae5-44f0-a1b5-d721e21257de",
+          "Resipsc_f15e263b-6544-46cb-a46e-e33ab7ce8347"
+        ],
+        "n_train_studies": 66,
+        "n_test_studies": 24,
+        "n_train_cells": 14811,
+        "n_train_pos": 3480,
+        "n_train_neg": 11331,
         "n_test": 4168,
+        "n_test_pos": 700,
+        "n_test_neg": 3468,
         "n_test_psc": 700,
         "classical": {
           "roc_auc": 0.9981,
@@ -79,16 +1563,1547 @@
           "specificity": 0.9567,
           "precision": 0.8231
         },
+        "per_study": [
+          {
+            "study_id": "Adult_Heart_HCA",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 200,
+            "n_pos": 0,
+            "n_neg": 200,
+            "rule_of_three_fpr_bound": 0.015,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0444,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 200,
+              "n_pos": 0,
+              "n_neg": 200,
+              "tp": 0,
+              "fp": 0,
+              "tn": 200,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 200,
+              "n_pos": 0,
+              "n_neg": 200,
+              "tp": 0,
+              "fp": 0,
+              "tn": 200,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "E_MTAB_6268",
+            "fold": [],
+            "n_units": 9,
+            "germ_layers": [
+              "mesoderm",
+              "pluripotent"
+            ],
+            "n_cells": 1540,
+            "n_pos": 700,
+            "n_neg": 840,
+            "rule_of_three_fpr_bound": 0.003571,
+            "mean_prob_pos": 0.9489,
+            "mean_prob_neg": 0.2333,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 1540,
+              "n_pos": 700,
+              "n_neg": 840,
+              "tp": 699,
+              "fp": 169,
+              "tn": 671,
+              "fn": 1,
+              "roc_auc": 0.9944,
+              "pr_auc": 0.9935,
+              "sensitivity": 0.9986,
+              "specificity": 0.7988,
+              "fpr": 0.2012,
+              "precision": 0.8053
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 1540,
+              "n_pos": 700,
+              "n_neg": 840,
+              "tp": 698,
+              "fp": 150,
+              "tn": 690,
+              "fn": 2,
+              "roc_auc": 0.9944,
+              "pr_auc": 0.9935,
+              "sensitivity": 0.9971,
+              "specificity": 0.8214,
+              "fpr": 0.1786,
+              "precision": 0.8231
+            }
+          },
+          {
+            "study_id": "Resipsc_02474d5c-7faa-4567-80f8-56abc0a1df62",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0634,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_03da97e9-4200-4ba2-bbc1-02b4359ace51",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0733,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_07e6773a-6c01-47aa-ac14-fbc1965edf33",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0366,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_1009f384-b12d-448e-ba9f-1b7d2ecfbb4e",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0536,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_105c7dad-0468-4628-a5be-2bb42c6a8ae4",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0464,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_305c1196-76b3-42d1-818f-2694d01dbd97",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0269,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_42b6a476-c51d-4f8b-b68b-44941b3a11bf",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0299,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_47214e12-ee1e-4a89-ba9e-48136cfdeef8",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0317,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_7b95971d-05e6-4060-9e52-f7148050bbba",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0298,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_9df60c57-fdf3-4e93-828e-fe9303f20438",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.046,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_GSE109816",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 118,
+            "n_pos": 0,
+            "n_neg": 118,
+            "rule_of_three_fpr_bound": 0.025424,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0586,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 118,
+              "n_pos": 0,
+              "n_neg": 118,
+              "tp": 0,
+              "fp": 0,
+              "tn": 118,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 118,
+              "n_pos": 0,
+              "n_neg": 118,
+              "tp": 0,
+              "fp": 0,
+              "tn": 118,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_a41202e6-173c-477c-8b4d-e0688ee1c4cb",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0271,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_bdd109f1-ca27-45dc-bb9f-473008449428",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0284,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_bfd542a3-919c-4216-a314-322f2520d46c",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.1064,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_cda48edf-331d-4ada-96ea-104ccb3147dd",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0376,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_d9f3a82c-24bb-4277-b715-8ec92a33dd32",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.051,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_df287f8d-f50d-4620-ab96-489d559e6adc",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0283,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_doi:10.1073/pnas.2103240118",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0294,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_doi:10.1126/science.aat5031",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0363,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_ed5d841d-6346-47d4-ab2f-7119ad7e3a35",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0257,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_eec804b9-2ae5-44f0-a1b5-d721e21257de",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0379,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_f15e263b-6544-46cb-a46e-e33ab7ce8347",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "mesoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0423,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          }
+        ],
+        "per_sublineage": [
+          {
+            "lineage": "Blood Vessels",
+            "n_studies": 4,
+            "n_cells": 440,
+            "n_pos": 0,
+            "n_neg": 440,
+            "rule_of_three_fpr_bound": 0.006818,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 440,
+              "n_pos": 0,
+              "n_neg": 440,
+              "tp": 0,
+              "fp": 0,
+              "tn": 440,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 440,
+              "n_pos": 0,
+              "n_neg": 440,
+              "tp": 0,
+              "fp": 0,
+              "tn": 440,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "lineage": "Cardiac Differentiation",
+            "n_studies": 1,
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "lineage": "Heart",
+            "n_studies": 5,
+            "n_cells": 558,
+            "n_pos": 0,
+            "n_neg": 558,
+            "rule_of_three_fpr_bound": 0.005376,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 558,
+              "n_pos": 0,
+              "n_neg": 558,
+              "tp": 0,
+              "fp": 0,
+              "tn": 558,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 558,
+              "n_pos": 0,
+              "n_neg": 558,
+              "tp": 0,
+              "fp": 0,
+              "tn": 558,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "lineage": "Hematopoietic Stem Cells",
+            "n_studies": 3,
+            "n_cells": 330,
+            "n_pos": 0,
+            "n_neg": 330,
+            "rule_of_three_fpr_bound": 0.009091,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 330,
+              "n_pos": 0,
+              "n_neg": 330,
+              "tp": 0,
+              "fp": 0,
+              "tn": 330,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 330,
+              "n_pos": 0,
+              "n_neg": 330,
+              "tp": 0,
+              "fp": 0,
+              "tn": 330,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "lineage": "Immune Cells",
+            "n_studies": 2,
+            "n_cells": 220,
+            "n_pos": 0,
+            "n_neg": 220,
+            "rule_of_three_fpr_bound": 0.013636,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 220,
+              "n_pos": 0,
+              "n_neg": 220,
+              "tp": 0,
+              "fp": 0,
+              "tn": 220,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 220,
+              "n_pos": 0,
+              "n_neg": 220,
+              "tp": 0,
+              "fp": 0,
+              "tn": 220,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "lineage": "Kidney",
+            "n_studies": 3,
+            "n_cells": 330,
+            "n_pos": 0,
+            "n_neg": 330,
+            "rule_of_three_fpr_bound": 0.009091,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 330,
+              "n_pos": 0,
+              "n_neg": 330,
+              "tp": 0,
+              "fp": 0,
+              "tn": 330,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 330,
+              "n_pos": 0,
+              "n_neg": 330,
+              "tp": 0,
+              "fp": 0,
+              "tn": 330,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "lineage": "Renal Differentiation",
+            "n_studies": 3,
+            "n_cells": 330,
+            "n_pos": 0,
+            "n_neg": 330,
+            "rule_of_three_fpr_bound": 0.009091,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 330,
+              "n_pos": 0,
+              "n_neg": 330,
+              "tp": 0,
+              "fp": 0,
+              "tn": 330,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 330,
+              "n_pos": 0,
+              "n_neg": 330,
+              "tp": 0,
+              "fp": 0,
+              "tn": 330,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "lineage": "Smooth Muscle",
+            "n_studies": 1,
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "lineage": "mesoderm",
+            "n_studies": 2,
+            "n_cells": 1040,
+            "n_pos": 0,
+            "n_neg": 1040,
+            "rule_of_three_fpr_bound": 0.002885,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 1040,
+              "n_pos": 0,
+              "n_neg": 1040,
+              "tp": 0,
+              "fp": 169,
+              "tn": 871,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 0.8375,
+              "fpr": 0.1625,
+              "precision": 0.0
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 1040,
+              "n_pos": 0,
+              "n_neg": 1040,
+              "tp": 0,
+              "fp": 150,
+              "tn": 890,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 0.8558,
+              "fpr": 0.1442,
+              "precision": 0.0
+            }
+          },
+          {
+            "lineage": "pluripotent",
+            "n_studies": 1,
+            "n_cells": 700,
+            "n_pos": 700,
+            "n_neg": 0,
+            "rule_of_three_fpr_bound": null,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 700,
+              "n_pos": 700,
+              "n_neg": 0,
+              "tp": 699,
+              "fp": 0,
+              "tn": 0,
+              "fn": 1,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": 0.9986,
+              "specificity": null,
+              "fpr": null,
+              "precision": 1.0
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 700,
+              "n_pos": 700,
+              "n_neg": 0,
+              "tp": 698,
+              "fp": 0,
+              "tn": 0,
+              "fn": 2,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": 0.9971,
+              "specificity": null,
+              "fpr": null,
+              "precision": 1.0
+            }
+          }
+        ],
         "biogate_suppressed": 128,
         "mean_epistemic": 0.1214
       },
       {
         "held_out_lineage": "endoderm",
+        "study_split_verified": true,
         "held_out_psc_studies": [
           "GSE75748_timecourse",
           "H9_D0_10x"
         ],
+        "held_out_all_studies": [
+          "GSE282451",
+          "GSE75748_timecourse",
+          "GSE84133",
+          "H9_D0_10x",
+          "Resipsc_077b0429-0f47-48e0-879a-39eaae531d42",
+          "Resipsc_37b21763-7f0f-41ae-9001-60bad6e2841d",
+          "Resipsc_781cc817-3fd0-487c-a55a-b47b2786a05d",
+          "Resipsc_7e9bde96-b4d1-43d3-a5fe-dde6c4a6dc47",
+          "Resipsc_a43aa46b-bd16-47fe-bc3e-19a052624e79",
+          "Resipsc_doi:10.1016/j.cell.2017.09.004",
+          "Resipsc_doi:10.1016/j.jhep.2023.12.023",
+          "Resipsc_ef0d813e-b9b4-4d30-8e54-b3939942c447"
+        ],
+        "n_train_studies": 78,
+        "n_test_studies": 12,
+        "n_train_cells": 16454,
+        "n_train_pos": 3486,
+        "n_train_neg": 12968,
         "n_test": 2525,
+        "n_test_pos": 694,
+        "n_test_neg": 1831,
         "n_test_psc": 694,
         "classical": {
           "roc_auc": 0.9993,
@@ -118,10 +3133,902 @@
           "specificity": 1.0,
           "precision": 1.0
         },
+        "per_study": [
+          {
+            "study_id": "GSE282451",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "endoderm"
+            ],
+            "n_cells": 1,
+            "n_pos": 0,
+            "n_neg": 1,
+            "rule_of_three_fpr_bound": 1.0,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0442,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 1,
+              "n_pos": 0,
+              "n_neg": 1,
+              "tp": 0,
+              "fp": 0,
+              "tn": 1,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 1,
+              "n_pos": 0,
+              "n_neg": 1,
+              "tp": 0,
+              "fp": 0,
+              "tn": 1,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "GSE75748_timecourse",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "endoderm"
+            ],
+            "n_cells": 544,
+            "n_pos": 194,
+            "n_neg": 350,
+            "rule_of_three_fpr_bound": 0.008571,
+            "mean_prob_pos": 0.9272,
+            "mean_prob_neg": 0.1575,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 544,
+              "n_pos": 194,
+              "n_neg": 350,
+              "tp": 194,
+              "fp": 1,
+              "tn": 349,
+              "fn": 0,
+              "roc_auc": 1.0,
+              "pr_auc": 1.0,
+              "sensitivity": 1.0,
+              "specificity": 0.9971,
+              "fpr": 0.0029,
+              "precision": 0.9949
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 544,
+              "n_pos": 194,
+              "n_neg": 350,
+              "tp": 193,
+              "fp": 0,
+              "tn": 350,
+              "fn": 1,
+              "roc_auc": 1.0,
+              "pr_auc": 1.0,
+              "sensitivity": 0.9948,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": 1.0
+            }
+          },
+          {
+            "study_id": "GSE84133",
+            "fold": [],
+            "n_units": 4,
+            "germ_layers": [
+              "endoderm"
+            ],
+            "n_cells": 600,
+            "n_pos": 0,
+            "n_neg": 600,
+            "rule_of_three_fpr_bound": 0.005,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0379,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 600,
+              "n_pos": 0,
+              "n_neg": 600,
+              "tp": 0,
+              "fp": 0,
+              "tn": 600,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 600,
+              "n_pos": 0,
+              "n_neg": 600,
+              "tp": 0,
+              "fp": 0,
+              "tn": 600,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "H9_D0_10x",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "pluripotent"
+            ],
+            "n_cells": 500,
+            "n_pos": 500,
+            "n_neg": 0,
+            "rule_of_three_fpr_bound": null,
+            "mean_prob_pos": 0.9467,
+            "mean_prob_neg": null,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 500,
+              "n_pos": 500,
+              "n_neg": 0,
+              "tp": 496,
+              "fp": 0,
+              "tn": 0,
+              "fn": 4,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": 0.992,
+              "specificity": null,
+              "fpr": null,
+              "precision": 1.0
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 500,
+              "n_pos": 500,
+              "n_neg": 0,
+              "tp": 493,
+              "fp": 0,
+              "tn": 0,
+              "fn": 7,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": 0.986,
+              "specificity": null,
+              "fpr": null,
+              "precision": 1.0
+            }
+          },
+          {
+            "study_id": "Resipsc_077b0429-0f47-48e0-879a-39eaae531d42",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "endoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0305,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_37b21763-7f0f-41ae-9001-60bad6e2841d",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "endoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0317,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_781cc817-3fd0-487c-a55a-b47b2786a05d",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "endoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0329,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_7e9bde96-b4d1-43d3-a5fe-dde6c4a6dc47",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "endoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0275,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_a43aa46b-bd16-47fe-bc3e-19a052624e79",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "endoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0307,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_doi:10.1016/j.cell.2017.09.004",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "endoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0346,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_doi:10.1016/j.jhep.2023.12.023",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "endoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0323,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "study_id": "Resipsc_ef0d813e-b9b4-4d30-8e54-b3939942c447",
+            "fold": [],
+            "n_units": 1,
+            "germ_layers": [
+              "endoderm"
+            ],
+            "n_cells": 110,
+            "n_pos": 0,
+            "n_neg": 110,
+            "rule_of_three_fpr_bound": 0.027273,
+            "mean_prob_pos": null,
+            "mean_prob_neg": 0.0445,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 110,
+              "n_pos": 0,
+              "n_neg": 110,
+              "tp": 0,
+              "fp": 0,
+              "tn": 110,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          }
+        ],
+        "per_sublineage": [
+          {
+            "lineage": "Liver",
+            "n_studies": 3,
+            "n_cells": 330,
+            "n_pos": 0,
+            "n_neg": 330,
+            "rule_of_three_fpr_bound": 0.009091,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 330,
+              "n_pos": 0,
+              "n_neg": 330,
+              "tp": 0,
+              "fp": 0,
+              "tn": 330,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 330,
+              "n_pos": 0,
+              "n_neg": 330,
+              "tp": 0,
+              "fp": 0,
+              "tn": 330,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "lineage": "Lungs",
+            "n_studies": 2,
+            "n_cells": 220,
+            "n_pos": 0,
+            "n_neg": 220,
+            "rule_of_three_fpr_bound": 0.013636,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 220,
+              "n_pos": 0,
+              "n_neg": 220,
+              "tp": 0,
+              "fp": 0,
+              "tn": 220,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 220,
+              "n_pos": 0,
+              "n_neg": 220,
+              "tp": 0,
+              "fp": 0,
+              "tn": 220,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "lineage": "Pancreas",
+            "n_studies": 3,
+            "n_cells": 330,
+            "n_pos": 0,
+            "n_neg": 330,
+            "rule_of_three_fpr_bound": 0.009091,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 330,
+              "n_pos": 0,
+              "n_neg": 330,
+              "tp": 0,
+              "fp": 0,
+              "tn": 330,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 330,
+              "n_pos": 0,
+              "n_neg": 330,
+              "tp": 0,
+              "fp": 0,
+              "tn": 330,
+              "fn": 0,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": null,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": null
+            }
+          },
+          {
+            "lineage": "endoderm",
+            "n_studies": 3,
+            "n_cells": 1145,
+            "n_pos": 194,
+            "n_neg": 951,
+            "rule_of_three_fpr_bound": 0.003155,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 1145,
+              "n_pos": 194,
+              "n_neg": 951,
+              "tp": 194,
+              "fp": 1,
+              "tn": 950,
+              "fn": 0,
+              "roc_auc": 1.0,
+              "pr_auc": 1.0,
+              "sensitivity": 1.0,
+              "specificity": 0.9989,
+              "fpr": 0.0011,
+              "precision": 0.9949
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 1145,
+              "n_pos": 194,
+              "n_neg": 951,
+              "tp": 193,
+              "fp": 0,
+              "tn": 951,
+              "fn": 1,
+              "roc_auc": 1.0,
+              "pr_auc": 1.0,
+              "sensitivity": 0.9948,
+              "specificity": 1.0,
+              "fpr": 0.0,
+              "precision": 1.0
+            }
+          },
+          {
+            "lineage": "pluripotent",
+            "n_studies": 1,
+            "n_cells": 500,
+            "n_pos": 500,
+            "n_neg": 0,
+            "rule_of_three_fpr_bound": null,
+            "metrics_at_0.50": {
+              "threshold": 0.5,
+              "n_cells": 500,
+              "n_pos": 500,
+              "n_neg": 0,
+              "tp": 496,
+              "fp": 0,
+              "tn": 0,
+              "fn": 4,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": 0.992,
+              "specificity": null,
+              "fpr": null,
+              "precision": 1.0
+            },
+            "metrics_at_0.65": {
+              "threshold": 0.65,
+              "n_cells": 500,
+              "n_pos": 500,
+              "n_neg": 0,
+              "tp": 493,
+              "fp": 0,
+              "tn": 0,
+              "fn": 7,
+              "roc_auc": null,
+              "pr_auc": null,
+              "sensitivity": 0.986,
+              "specificity": null,
+              "fpr": null,
+              "precision": 1.0
+            }
+          }
+        ],
         "biogate_suppressed": 0,
         "mean_epistemic": 0.1321
       }
-    ]
+    ],
+    "macro_averages": {
+      "across_3_lineages_classical_at_0.50": {
+        "roc_auc_mean": 0.9965,
+        "pr_auc_mean": 0.9805,
+        "sensitivity_mean": 0.9158,
+        "specificity_mean": 0.9659,
+        "precision_mean": 0.8516
+      },
+      "across_3_lineages_mlp_at_0.50": {
+        "roc_auc_mean": 0.995,
+        "pr_auc_mean": 0.9661,
+        "sensitivity_mean": 0.9907,
+        "specificity_mean": 0.9594,
+        "precision_mean": 0.8397
+      },
+      "across_3_lineages_ensemble_at_0.50": {
+        "roc_auc_mean": 0.9968,
+        "pr_auc_mean": 0.9818,
+        "sensitivity_mean": 0.9839,
+        "specificity_mean": 0.9741,
+        "precision_mean": 0.8815
+      },
+      "across_3_lineages_ensemble_at_0.65": {
+        "roc_auc_mean": 0.9968,
+        "pr_auc_mean": 0.9818,
+        "sensitivity_mean": 0.9216,
+        "specificity_mean": 0.9775,
+        "precision_mean": 0.8862
+      },
+      "across_lolo_test_studies_at_0.50": {
+        "n_groups": 58,
+        "roc_auc_mean": 0.9981,
+        "roc_auc_std": 0.0026,
+        "roc_auc_n": 3,
+        "pr_auc_mean": 0.9978,
+        "pr_auc_std": 0.0031,
+        "pr_auc_n": 3,
+        "sensitivity_mean": 0.9837,
+        "sensitivity_std": 0.028,
+        "sensitivity_n": 5,
+        "specificity_mean": 0.9945,
+        "specificity_std": 0.0299,
+        "specificity_n": 56,
+        "fpr_mean": 0.0055,
+        "fpr_std": 0.0299,
+        "fpr_n": 56
+      },
+      "across_lolo_test_studies_at_0.65": {
+        "n_groups": 58,
+        "roc_auc_mean": 0.9981,
+        "roc_auc_std": 0.0026,
+        "roc_auc_n": 3,
+        "pr_auc_mean": 0.9978,
+        "pr_auc_std": 0.0031,
+        "pr_auc_n": 3,
+        "sensitivity_mean": 0.9184,
+        "sensitivity_std": 0.1523,
+        "sensitivity_n": 5,
+        "specificity_mean": 0.9952,
+        "specificity_std": 0.0263,
+        "specificity_n": 56,
+        "fpr_mean": 0.0048,
+        "fpr_std": 0.0263,
+        "fpr_n": 56
+      }
+    },
+    "pooled (dominated by largest study)": {
+      "label": "pooled (dominated by largest study)",
+      "n_cells": 13137,
+      "n_pos": 2268,
+      "n_neg": 10869,
+      "classical_at_0.50": {
+        "threshold": 0.5,
+        "n_cells": 13137,
+        "n_pos": 2268,
+        "n_neg": 10869,
+        "tp": 2050,
+        "fp": 397,
+        "tn": 10472,
+        "fn": 218,
+        "roc_auc": 0.9934,
+        "pr_auc": 0.9723,
+        "sensitivity": 0.9039,
+        "specificity": 0.9635,
+        "fpr": 0.0365,
+        "precision": 0.8378
+      },
+      "mlp_at_0.50": {
+        "threshold": 0.5,
+        "n_cells": 13137,
+        "n_pos": 2268,
+        "n_neg": 10869,
+        "tp": 2245,
+        "fp": 481,
+        "tn": 10388,
+        "fn": 23,
+        "roc_auc": 0.9815,
+        "pr_auc": 0.8789,
+        "sensitivity": 0.9899,
+        "specificity": 0.9557,
+        "fpr": 0.0443,
+        "precision": 0.8236
+      },
+      "ensemble_at_0.50": {
+        "threshold": 0.5,
+        "n_cells": 13137,
+        "n_pos": 2268,
+        "n_neg": 10869,
+        "tp": 2227,
+        "fp": 329,
+        "tn": 10540,
+        "fn": 41,
+        "roc_auc": 0.9955,
+        "pr_auc": 0.98,
+        "sensitivity": 0.9819,
+        "specificity": 0.9697,
+        "fpr": 0.0303,
+        "precision": 0.8713
+      },
+      "ensemble_at_0.65": {
+        "threshold": 0.65,
+        "n_cells": 13137,
+        "n_pos": 2268,
+        "n_neg": 10869,
+        "tp": 2065,
+        "fp": 284,
+        "tn": 10585,
+        "fn": 203,
+        "roc_auc": 0.9955,
+        "pr_auc": 0.98,
+        "sensitivity": 0.9105,
+        "specificity": 0.9739,
+        "fpr": 0.0261,
+        "precision": 0.8791
+      }
+    }
   },
   "ablation_and_ood": {
     "ablation": [
@@ -191,26 +4098,26 @@
         1.0,
         1.0
       ],
-      "precision_mean": 1.0,
+      "precision_mean": 0.0,
       "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.0,
+      "raw_pct_mean": 1.051,
       "n_replicates": 5,
-      "typical_decision": "RELEASE"
+      "typical_decision": "HOLD"
     },
     "pct_0.001": {
       "ratio": 1e-05,
       "true_pct": 0.001,
       "n_base_cells": 100000,
       "n_psc_spiked": 1,
-      "recall_mean": 1.0,
-      "recall_std": 0.0,
+      "recall_mean": 0.8,
+      "recall_std": 0.4,
       "recall_ci95": [
-        1.0,
+        0.4,
         1.0
       ],
-      "precision_mean": 1.0,
+      "precision_mean": 0.0007,
       "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.001,
+      "raw_pct_mean": 1.12919,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     },
@@ -219,15 +4126,15 @@
       "true_pct": 0.005,
       "n_base_cells": 100000,
       "n_psc_spiked": 5,
-      "recall_mean": 0.96,
-      "recall_std": 0.08,
+      "recall_mean": 0.72,
+      "recall_std": 0.16,
       "recall_ci95": [
-        0.88,
-        1.0
+        0.56,
+        0.8
       ],
-      "precision_mean": 1.0,
+      "precision_mean": 0.0032,
       "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.0048,
+      "raw_pct_mean": 1.13654,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     },
@@ -236,15 +4143,15 @@
       "true_pct": 0.01,
       "n_base_cells": 20000,
       "n_psc_spiked": 2,
-      "recall_mean": 1.0,
-      "recall_std": 0.0,
+      "recall_mean": 0.8,
+      "recall_std": 0.2449,
       "recall_ci95": [
-        1.0,
+        0.6,
         1.0
       ],
-      "precision_mean": 1.0,
+      "precision_mean": 0.007,
       "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.01,
+      "raw_pct_mean": 1.13889,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     },
@@ -253,15 +4160,15 @@
       "true_pct": 0.04998,
       "n_base_cells": 20000,
       "n_psc_spiked": 10,
-      "recall_mean": 1.0,
-      "recall_std": 0.0,
+      "recall_mean": 0.68,
+      "recall_std": 0.172,
       "recall_ci95": [
-        1.0,
-        1.0
+        0.56,
+        0.84
       ],
-      "precision_mean": 1.0,
+      "precision_mean": 0.0289,
       "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.04998,
+      "raw_pct_mean": 1.18541,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     },
@@ -270,15 +4177,15 @@
       "true_pct": 0.0999,
       "n_base_cells": 5000,
       "n_psc_spiked": 5,
-      "recall_mean": 0.96,
-      "recall_std": 0.08,
+      "recall_mean": 0.72,
+      "recall_std": 0.098,
       "recall_ci95": [
-        0.88,
-        1.0
+        0.64,
+        0.8
       ],
-      "precision_mean": 1.0,
+      "precision_mean": 0.0599,
       "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.0959,
+      "raw_pct_mean": 1.21479,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     },
@@ -287,15 +4194,15 @@
       "true_pct": 0.49751,
       "n_base_cells": 5000,
       "n_psc_spiked": 25,
-      "recall_mean": 0.968,
-      "recall_std": 0.0299,
+      "recall_mean": 0.768,
+      "recall_std": 0.0588,
       "recall_ci95": [
-        0.944,
-        0.992
+        0.72,
+        0.816
       ],
-      "precision_mean": 1.0,
+      "precision_mean": 0.2526,
       "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.48159,
+      "raw_pct_mean": 1.51244,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     },
@@ -304,18 +4211,935 @@
       "true_pct": 0.9901,
       "n_base_cells": 5000,
       "n_psc_spiked": 50,
-      "recall_mean": 0.968,
-      "recall_std": 0.0098,
+      "recall_mean": 0.776,
+      "recall_std": 0.048,
       "recall_ci95": [
-        0.96,
-        0.976
+        0.736,
+        0.82
       ],
-      "precision_mean": 1.0,
-      "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.95842,
+      "precision_mean": 0.3961,
+      "estimated_pct_mean": 0.08805,
+      "raw_pct_mean": 1.94851,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     }
   },
-  "runtime_seconds": 608.87
+  "sample_benchmark_oof": {
+    "scheme": "Held-out OOF sample-level spike-in & unspiked false-alarm benchmark (>=50 replicates per level & lineage)",
+    "provenance": "Strictly out-of-fold predictions from 4-fold Leave-Study-Out CV; final_model.pkl never scored on training cells.",
+    "evt_cutoff": 0.65,
+    "n_sample_cells_per_replicate": 10000,
+    "n_replicates": 50,
+    "n_held_out_psc_pool": 4180,
+    "n_held_out_psc_studies": 6,
+    "per_lineage": {
+      "ectoderm": {
+        "n_held_out_negatives": 5170,
+        "n_studies": 20,
+        "rule_of_three_fpr_bound": 0.00058,
+        "cell_fpr_at_0.65": 0.024952,
+        "cell_fpr_at_0.65_ci95": [
+          0.02104,
+          0.029569
+        ],
+        "cell_fpr_at_0.50": 0.030948,
+        "cell_fpr_at_0.50_ci95": [
+          0.026564,
+          0.036028
+        ],
+        "levels": {
+          "pct_0.0": {
+            "target_pct": 0.0,
+            "true_pct": 0.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 0,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.16,
+            "mean_fp_per_sample": 247.9,
+            "mean_tp_per_sample": 0.0,
+            "false_alarm_rate": 1.0,
+            "false_alarm_ci95": [
+              0.9287,
+              1.0
+            ],
+            "cell_fpr_in_batches": 0.02479
+          },
+          "pct_10.0": {
+            "target_pct": 10.0,
+            "true_pct": 10.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1000,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 228.62,
+            "mean_tp_per_sample": 691.82,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6918,
+            "mean_precision": 0.7517
+          },
+          "pct_1.0": {
+            "target_pct": 1.0,
+            "true_pct": 1.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 100,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 250.24,
+            "mean_tp_per_sample": 69.12,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6912,
+            "mean_precision": 0.2167
+          },
+          "pct_0.1": {
+            "target_pct": 0.1,
+            "true_pct": 0.1,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 10,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.38,
+            "mean_fp_per_sample": 247.94,
+            "mean_tp_per_sample": 6.98,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.698,
+            "mean_precision": 0.0274
+          },
+          "pct_0.01": {
+            "target_pct": 0.01,
+            "true_pct": 0.01,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.16,
+            "mean_fp_per_sample": 247.12,
+            "mean_tp_per_sample": 0.76,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.76,
+            "mean_precision": 0.0031
+          }
+        }
+      },
+      "ectoderm_clean": {
+        "n_held_out_negatives": 3670,
+        "n_studies": 19,
+        "rule_of_three_fpr_bound": 0.000817,
+        "cell_fpr_at_0.65": 0.0,
+        "cell_fpr_at_0.65_ci95": [
+          0.0,
+          0.001046
+        ],
+        "cell_fpr_at_0.50": 0.000272,
+        "cell_fpr_at_0.50_ci95": [
+          4.8e-05,
+          0.001542
+        ],
+        "levels": {
+          "pct_0.0": {
+            "target_pct": 0.0,
+            "true_pct": 0.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 0,
+            "n_replicates": 50,
+            "sample_non_release_rate": 0.0,
+            "sample_non_release_ci95": [
+              0.0,
+              0.0713
+            ],
+            "sample_any_flagged_rate": 0.0,
+            "sample_any_flagged_ci95": [
+              0.0,
+              0.0713
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 0.0,
+            "false_alarm_rate": 0.0,
+            "false_alarm_ci95": [
+              0.0,
+              0.0713
+            ],
+            "cell_fpr_in_batches": 0.0
+          },
+          "pct_10.0": {
+            "target_pct": 10.0,
+            "true_pct": 10.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1000,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 696.6,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6966,
+            "mean_precision": 1.0
+          },
+          "pct_1.0": {
+            "target_pct": 1.0,
+            "true_pct": 1.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 100,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 68.08,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6808,
+            "mean_precision": 1.0
+          },
+          "pct_0.1": {
+            "target_pct": 0.1,
+            "true_pct": 0.1,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 10,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 7.1,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.71,
+            "mean_precision": 1.0
+          },
+          "pct_0.01": {
+            "target_pct": 0.01,
+            "true_pct": 0.01,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1,
+            "n_replicates": 50,
+            "sample_non_release_rate": 0.68,
+            "sample_non_release_ci95": [
+              0.5419,
+              0.7924
+            ],
+            "sample_any_flagged_rate": 0.68,
+            "sample_any_flagged_ci95": [
+              0.5419,
+              0.7924
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 0.68,
+            "detection_rate": 0.68,
+            "detection_rate_ci95": [
+              0.5419,
+              0.7924
+            ],
+            "mean_psc_cell_recall": 0.68,
+            "mean_precision": 0.68
+          }
+        }
+      },
+      "mesoderm": {
+        "n_held_out_negatives": 3468,
+        "n_studies": 24,
+        "rule_of_three_fpr_bound": 0.000865,
+        "cell_fpr_at_0.65": 0.047578,
+        "cell_fpr_at_0.65_ci95": [
+          0.04098,
+          0.055177
+        ],
+        "cell_fpr_at_0.50": 0.051903,
+        "cell_fpr_at_0.50_ci95": [
+          0.045003,
+          0.059794
+        ],
+        "levels": {
+          "pct_0.0": {
+            "target_pct": 0.0,
+            "true_pct": 0.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 0,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 484.7,
+            "mean_tp_per_sample": 0.0,
+            "false_alarm_rate": 1.0,
+            "false_alarm_ci95": [
+              0.9287,
+              1.0
+            ],
+            "cell_fpr_in_batches": 0.04847
+          },
+          "pct_10.0": {
+            "target_pct": 10.0,
+            "true_pct": 10.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1000,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 429.18,
+            "mean_tp_per_sample": 696.06,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6961,
+            "mean_precision": 0.6187
+          },
+          "pct_1.0": {
+            "target_pct": 1.0,
+            "true_pct": 1.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 100,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 475.06,
+            "mean_tp_per_sample": 68.66,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6866,
+            "mean_precision": 0.1265
+          },
+          "pct_0.1": {
+            "target_pct": 0.1,
+            "true_pct": 0.1,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 10,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 473.2,
+            "mean_tp_per_sample": 6.68,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.668,
+            "mean_precision": 0.014
+          },
+          "pct_0.01": {
+            "target_pct": 0.01,
+            "true_pct": 0.01,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 475.68,
+            "mean_tp_per_sample": 0.56,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.56,
+            "mean_precision": 0.0012
+          }
+        }
+      },
+      "endoderm": {
+        "n_held_out_negatives": 1831,
+        "n_studies": 11,
+        "rule_of_three_fpr_bound": 0.001638,
+        "cell_fpr_at_0.65": 0.0,
+        "cell_fpr_at_0.65_ci95": [
+          0.0,
+          0.002094
+        ],
+        "cell_fpr_at_0.50": 0.0,
+        "cell_fpr_at_0.50_ci95": [
+          0.0,
+          0.002094
+        ],
+        "levels": {
+          "pct_0.0": {
+            "target_pct": 0.0,
+            "true_pct": 0.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 0,
+            "n_replicates": 50,
+            "sample_non_release_rate": 0.0,
+            "sample_non_release_ci95": [
+              0.0,
+              0.0713
+            ],
+            "sample_any_flagged_rate": 0.0,
+            "sample_any_flagged_ci95": [
+              0.0,
+              0.0713
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 0.0,
+            "false_alarm_rate": 0.0,
+            "false_alarm_ci95": [
+              0.0,
+              0.0713
+            ],
+            "cell_fpr_in_batches": 0.0
+          },
+          "pct_10.0": {
+            "target_pct": 10.0,
+            "true_pct": 10.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1000,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 692.0,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.692,
+            "mean_precision": 1.0
+          },
+          "pct_1.0": {
+            "target_pct": 1.0,
+            "true_pct": 1.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 100,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 69.58,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6958,
+            "mean_precision": 1.0
+          },
+          "pct_0.1": {
+            "target_pct": 0.1,
+            "true_pct": 0.1,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 10,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 6.72,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.672,
+            "mean_precision": 1.0
+          },
+          "pct_0.01": {
+            "target_pct": 0.01,
+            "true_pct": 0.01,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1,
+            "n_replicates": 50,
+            "sample_non_release_rate": 0.7,
+            "sample_non_release_ci95": [
+              0.5625,
+              0.809
+            ],
+            "sample_any_flagged_rate": 0.7,
+            "sample_any_flagged_ci95": [
+              0.5625,
+              0.809
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 0.7,
+            "detection_rate": 0.7,
+            "detection_rate_ci95": [
+              0.5625,
+              0.809
+            ],
+            "mean_psc_cell_recall": 0.7,
+            "mean_precision": 0.7
+          }
+        }
+      },
+      "other_somatic": {
+        "n_held_out_negatives": 3930,
+        "n_studies": 32,
+        "rule_of_three_fpr_bound": 0.000763,
+        "cell_fpr_at_0.65": 0.0,
+        "cell_fpr_at_0.65_ci95": [
+          0.0,
+          0.000977
+        ],
+        "cell_fpr_at_0.50": 0.000254,
+        "cell_fpr_at_0.50_ci95": [
+          4.5e-05,
+          0.00144
+        ],
+        "levels": {
+          "pct_0.0": {
+            "target_pct": 0.0,
+            "true_pct": 0.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 0,
+            "n_replicates": 50,
+            "sample_non_release_rate": 0.0,
+            "sample_non_release_ci95": [
+              0.0,
+              0.0713
+            ],
+            "sample_any_flagged_rate": 0.0,
+            "sample_any_flagged_ci95": [
+              0.0,
+              0.0713
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 0.0,
+            "false_alarm_rate": 0.0,
+            "false_alarm_ci95": [
+              0.0,
+              0.0713
+            ],
+            "cell_fpr_in_batches": 0.0
+          },
+          "pct_10.0": {
+            "target_pct": 10.0,
+            "true_pct": 10.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1000,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 694.42,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6944,
+            "mean_precision": 1.0
+          },
+          "pct_1.0": {
+            "target_pct": 1.0,
+            "true_pct": 1.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 100,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 69.48,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6948,
+            "mean_precision": 1.0
+          },
+          "pct_0.1": {
+            "target_pct": 0.1,
+            "true_pct": 0.1,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 10,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 6.92,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.692,
+            "mean_precision": 1.0
+          },
+          "pct_0.01": {
+            "target_pct": 0.01,
+            "true_pct": 0.01,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1,
+            "n_replicates": 50,
+            "sample_non_release_rate": 0.6,
+            "sample_non_release_ci95": [
+              0.4618,
+              0.7239
+            ],
+            "sample_any_flagged_rate": 0.6,
+            "sample_any_flagged_ci95": [
+              0.4618,
+              0.7239
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 0.6,
+            "detection_rate": 0.6,
+            "detection_rate_ci95": [
+              0.4618,
+              0.7239
+            ],
+            "mean_psc_cell_recall": 0.6,
+            "mean_precision": 0.6
+          }
+        }
+      },
+      "all_non_psc_somatic": {
+        "n_held_out_negatives": 14399,
+        "n_studies": 87,
+        "rule_of_three_fpr_bound": 0.000208,
+        "cell_fpr_at_0.65": 0.020418,
+        "cell_fpr_at_0.65_ci95": [
+          0.018233,
+          0.022859
+        ],
+        "cell_fpr_at_0.50": 0.023682,
+        "cell_fpr_at_0.50_ci95": [
+          0.021323,
+          0.026296
+        ],
+        "levels": {
+          "pct_0.0": {
+            "target_pct": 0.0,
+            "true_pct": 0.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 0,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 205.62,
+            "mean_tp_per_sample": 0.0,
+            "false_alarm_rate": 1.0,
+            "false_alarm_ci95": [
+              0.9287,
+              1.0
+            ],
+            "cell_fpr_in_batches": 0.020562
+          },
+          "pct_10.0": {
+            "target_pct": 10.0,
+            "true_pct": 10.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1000,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 182.96,
+            "mean_tp_per_sample": 695.1,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6951,
+            "mean_precision": 0.7918
+          },
+          "pct_1.0": {
+            "target_pct": 1.0,
+            "true_pct": 1.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 100,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.74,
+            "mean_fp_per_sample": 203.18,
+            "mean_tp_per_sample": 69.94,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6994,
+            "mean_precision": 0.2566
+          },
+          "pct_0.1": {
+            "target_pct": 0.1,
+            "true_pct": 0.1,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 10,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 201.62,
+            "mean_tp_per_sample": 7.18,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.718,
+            "mean_precision": 0.0344
+          },
+          "pct_0.01": {
+            "target_pct": 0.01,
+            "true_pct": 0.01,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 202.4,
+            "mean_tp_per_sample": 0.54,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.54,
+            "mean_precision": 0.0026
+          }
+        }
+      }
+    }
+  },
+  "runtime_seconds": 633.12
 }

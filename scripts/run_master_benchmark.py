@@ -59,6 +59,7 @@ from resipsc.utils.logging import get_logger  # noqa: E402
 from resipsc.utils.seed import seed_everything  # noqa: E402
 from resipsc.validation.adaptive_threshold import AdaptiveDispositionClassifier  # noqa: E402
 from scripts.drive_corpus import CACHE_DIR, load_unit_npz  # noqa: E402
+from scripts.eval_utils import verify_study_disjoint_split, verify_study_grouped_folds  # noqa: E402
 from scripts.train_drive_all import _assemble_matrix, _assign_cv_folds, _select_corpus_genes  # noqa: E402
 
 LOGGER = get_logger("v3.benchmark")
@@ -235,125 +236,30 @@ class ResipscBenchmark:
         units: List[Dict[str, Any]],
         replicates: int = 2,
     ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
-        """Run dilution spike-in titration using real PSC & real negative units via production score_chunk."""
-        gene_list = list(model.gene_names)
-        psc_pool = self._build_ad_from_unit_pool(units, gene_list, label=1, max_cells=1200)
-        neg_pool = self._build_ad_from_unit_pool(units, gene_list, label=0, max_cells=6000)
+        """SCI-01: Out-of-fold-only spike-in titration (never evaluates final_model.pkl on train cells)."""
+        del replicates  # use canonical full OOF 100k + per-lineage 50-rep benchmark
+        from scripts.run_phase4_validation import run_100k_spikein_titration
 
-        ratios = [0.0001, 0.001, 0.01, 0.1, 1.0]
-        n_base_cells = 2000
-        rng = np.random.default_rng(7)
-        thr = model.effective_threshold()
-        qcal = model.quantification or {"sens": 1.0, "fpr": 0.0}
-        denom = max(0.05, float(qcal.get("sens", 1.0) - qcal.get("fpr", 0.0)))
-        adc = AdaptiveDispositionClassifier()
-
-        raw_rows: List[Dict[str, Any]] = []
-        agg_rows: List[Dict[str, Any]] = []
+        lod_dict, spikein_dash = run_100k_spikein_titration(model, units)
         lod_summary: Dict[str, Any] = {}
-
-        for ratio in ratios:
-            n_spike = max(1, int(round(ratio * n_base_cells)))
-            rep_recalls, rep_precs, rep_est_pct, rep_raw_pct = [], [], [], []
-            last_decision = "HOLD"
-            for rep in range(1, replicates + 1):
-                neg_idx = rng.choice(neg_pool.n_obs, size=n_base_cells, replace=(neg_pool.n_obs < n_base_cells))
-                psc_idx = rng.choice(psc_pool.n_obs, size=n_spike, replace=(psc_pool.n_obs < n_spike))
-                ad_neg = neg_pool[neg_idx].copy()
-                ad_pos = psc_pool[psc_idx].copy()
-                ad_mix = ad.concat([ad_neg, ad_pos], merge="same")
-                ad_mix.var_names = gene_list
-                ad_mix.obs_names = (
-                    [f"NEG_{rep}_{i}" for i in range(n_base_cells)]
-                    + [f"PSC_{rep}_{i}" for i in range(n_spike)]
-                )
-
-                ch = model.score_chunk(ad_mix)
-                kept_ids = list(ch.get("cell_ids") or [])
-                y_eval = np.array([1 if cid.startswith("PSC_") else 0 for cid in kept_ids], dtype=int)
-                n_spiked_kept = int(y_eval.sum())
-                probs = np.asarray(ch["p"], dtype=np.float32)
-                epi = np.asarray(ch["epistemic"], dtype=np.float32)
-                yhat = (probs >= thr).astype(int)
-                tp = int(((yhat == 1) & (y_eval == 1)).sum())
-                rec_val = float(tp / max(1, n_spiked_kept))
-                prec_val = float(tp / max(1, int(yhat.sum())))
-                raw_frac = float(yhat.mean())
-                est_frac = float(np.clip((raw_frac - float(qcal.get("fpr", 0.0))) / denom, 0.0, 1.0))
-
-                dec_res = adc.classify(
-                    n_cells=int(len(y_eval)),
-                    n_detected=int(yhat.sum()),
-                    estimated_fraction=est_frac,
-                    mean_epistemic=float(np.mean(epi)),
-                    uncertain_pct=float(100.0 * np.mean(epi > 0.45)),
-                    kl_divergence=0.0,
-                    calibration_status="STABLE",
-                )
-                last_decision = dec_res["decision"]
-
-                rep_recalls.append(rec_val)
-                rep_precs.append(prec_val)
-                rep_est_pct.append(100.0 * est_frac)
-                rep_raw_pct.append(100.0 * raw_frac)
-                raw_rows.append({
-                    "ratio": ratio,
-                    "true_psc_fraction_pct": round(100.0 * n_spike / (n_base_cells + n_spike), 5),
-                    "n_psc_spiked": int(n_spike),
-                    "n_cells": int(n_base_cells + n_spike),
-                    "replicate": rep,
-                    "recall": round(rec_val, 4),
-                    "precision": round(prec_val, 4),
-                    "raw_measured_fraction_pct": round(100.0 * raw_frac, 5),
-                    "detected_psc": int(yhat.sum()),
-                    "estimated_fraction_pct": round(100.0 * est_frac, 5),
-                    "adaptive_decision": last_decision,
-                })
-
-            agg_entry = {
-                "ratio": ratio,
-                "true_pct": round(100.0 * n_spike / (n_base_cells + n_spike), 5),
-                "recall_mean": round(float(np.mean(rep_recalls)), 4),
-                "recall_std": round(float(np.std(rep_recalls)), 4),
-                "precision_mean": round(float(np.mean(rep_precs)), 4),
-                "estimated_pct_mean": round(float(np.mean(rep_est_pct)), 5),
-                "raw_pct_mean": round(float(np.mean(rep_raw_pct)), 5),
-                "n_replicates": replicates,
-                "typical_decision": last_decision,
+        for a in spikein_dash.get("aggregated", []):
+            key = f"ratio_{a['ratio']}"
+            lod_summary[key] = {
+                "mean_recall": a["recall_mean"],
+                "std_recall": a["recall_std"],
+                "precision_mean": a["precision_mean"],
+                "estimated_fraction_pct": a["estimated_pct_mean"],
+                "typical_decision": a["typical_decision"],
             }
-            agg_rows.append(agg_entry)
-            lod_summary[f"ratio_{ratio}"] = {
-                "mean_recall": agg_entry["recall_mean"],
-                "std_recall": agg_entry["recall_std"],
-                "precision_mean": agg_entry["precision_mean"],
-                "estimated_fraction_pct": agg_entry["estimated_pct_mean"],
-                "typical_decision": last_decision,
-            }
-
-        spikein_dash = {
-            "scheme": "Real-cell PSC spike-in sensitivity sweep (V3.0 model, production score_chunk + AdaptiveDispositionClassifier)",
-            "ratios": ratios,
-            "n_base_cells": n_base_cells,
-            "quantification_calibration": {**qcal, "source": "real Drive OOF + EVT GPD calibration"},
-            "results": raw_rows,
-            "aggregated": agg_rows,
-            "limit_of_detection_fraction": 0.0001,
-            "headline": "Real-cell V3.0 spike-in detection benchmark across 0.05%-50% dilutions (n=2000 base negatives)",
-            "wet_lab_reference_lines": [
-                {"label": "lncRNA flow (published LOD)", "pct": 0.0001},
-                {"label": "HEC assay (published LOD)", "pct": 0.001},
-                {"label": "Kuroda ddPCR (published LOD)", "pct": 0.01},
-                {"label": "In vivo teratoma (published LOD)", "pct": 0.1},
-            ],
-            "wet_lab_reference": {"HEC_assay_pct": 0.001, "lncRNA_flow_pct": 0.0001, "ddPCR_Kuroda_pct": 0.01},
-        }
         return lod_summary, spikein_dash
 
     def run_multi_seed_stability(self, units: List[Dict[str, Any]], seeds: Tuple[int, ...] = (42, 123, 456)) -> Dict[str, Any]:
         """Measure V3.0 stability across multiple random training seeds on Fold-0 split."""
         fold_ids = _assign_cv_folds(units, n_folds=4)
+        verify_study_grouped_folds(units, fold_ids, print_mapping=False)
         tr_units = [u for u, f in zip(units, fold_ids) if f != 0]
         te_units = [u for u, f in zip(units, fold_ids) if f == 0]
+        verify_study_disjoint_split(tr_units, te_units, split_name="LSO-Fold1-MultiSeed")
         genes_f = _select_corpus_genes(tr_units, n_hvg=default_config().n_hvg)
         X_tr, y_tr, _ = _assemble_matrix(tr_units, genes_f)
         X_te, y_te, _ = _assemble_matrix(te_units, genes_f)
@@ -405,7 +311,7 @@ class ResipscBenchmark:
             f.write("## 4-Way Real-Study Baseline Comparison (Leave-Study-Out Fold 1)\n\n")
             f.write("| Method | ROC-AUC | PR-AUC | Precision | Recall | F1 | Specificity |\n")
             f.write("|--------|---------|--------|-----------|--------|-----|-------------|\n")
-            for method in ("resipsc_v3", "kuroda_3gene", "celltypist_l2", "singler_spearman"):
+            for method in ("resipsc_v3", "resipsc_v3_at_evt_065", "kuroda_3gene", "celltypist_l2", "singler_spearman"):
                 m = self.results.get(method)
                 if not m:
                     continue
@@ -413,6 +319,20 @@ class ResipscBenchmark:
                     f"| {method} | {m.get('roc_auc', 'N/A')} | {m.get('pr_auc', 'N/A')} | "
                     f"{m.get('precision', 'N/A')} | {m.get('recall', 'N/A')} | "
                     f"{m.get('f1', 'N/A')} | {m.get('specificity', 'N/A')} |\n"
+                )
+            rec = self.results.get("fold1_reconciliation")
+            if rec:
+                f.write("\n## Fold-1 (GSE248497) Reconciliation Note\n\n")
+                f.write(f"- {rec.get('explanation')}\n")
+                f.write(
+                    f"- Prior leaked full-corpus gene run: AUC={rec.get('prior_leaked_benchmark', {}).get('roc_auc')}, "
+                    f"Sens@0.50={rec.get('prior_leaked_benchmark', {}).get('recall')} "
+                    f"({rec.get('swapped_genes_from_full_corpus')} / 1,500 genes differed).\n"
+                )
+                f.write(
+                    f"- Reconciled leak-free Fold 1: AUC={rec.get('leak_free_fold1', {}).get('roc_auc')}, "
+                    f"Sens@0.50={rec.get('leak_free_fold1', {}).get('recall_at_0.50')}, "
+                    f"Sens@0.65={rec.get('leak_free_fold1', {}).get('recall_at_0.65')}.\n"
                 )
             f.write("\n## Paired DeLong Statistical Tests\n\n")
             for k, d in (self.results.get("delong_tests") or {}).items():
@@ -435,6 +355,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="ReSiPSC V3.0 real-corpus master benchmark")
     ap.add_argument("--model", default="results/final_model.pkl")
     ap.add_argument("--skip-multiseed", action="store_true")
+    ap.add_argument("--skip-spikein", action="store_true")
     args = ap.parse_args()
 
     t0 = time.time()
@@ -454,9 +375,16 @@ def main() -> int:
 
     # 1. Head-to-head real LSO Fold 1 evaluation vs genuine Kuroda / CellTypist-L2 / SingleR baselines
     fold_ids = _assign_cv_folds(units, n_folds=4)
+    verify_study_grouped_folds(units, fold_ids, print_mapping=False)
     tr_units = [u for u, f in zip(units, fold_ids) if f != 0]
     te_units = [u for u, f in zip(units, fold_ids) if f == 0]
-    genes_f = list(model.gene_names) if getattr(model, "gene_names", None) else _select_corpus_genes(tr_units, n_hvg=default_config().n_hvg)
+    verify_study_disjoint_split(tr_units, te_units, split_name="LSO-Fold1-Benchmark", print_mapping=True)
+
+    # Strictly leak-free Fold-1 gene selection from training studies only (SCI-02 fix)
+    seed_everything(42)
+    genes_f = _select_corpus_genes(tr_units, n_hvg=default_config().n_hvg)
+    full_genes = list(getattr(model, "gene_names", []) or [])
+    n_swapped = len(set(full_genes) - set(genes_f)) if full_genes else None
     X_tr, y_tr, _ = _assemble_matrix(tr_units, genes_f)
     X_te, y_te, _ = _assemble_matrix(te_units, genes_f)
 
@@ -473,9 +401,33 @@ def main() -> int:
     gres = mf.bio_gate.evaluate_matrix(X_te, genes_f, ev["prob"])
     p_v3 = np.asarray(gres["gated_probs"], dtype=np.float32)
     yhat_v3 = (p_v3 >= 0.5).astype(int)
+    yhat_v3_065 = (p_v3 >= 0.65).astype(int)
 
     bench.results["model_version"] = MODEL_VERSION
+    bench.results["study_disjoint_verified"] = True
     bench.results["resipsc_v3"] = bench.compute_metrics(y_te, yhat_v3, p_v3)
+    bench.results["resipsc_v3_at_evt_065"] = bench.compute_metrics(y_te, yhat_v3_065, p_v3)
+    bench.results["fold1_reconciliation"] = {
+        "n_test_cells": int(len(y_te)),
+        "n_test_psc": int(y_te.sum()),
+        "n_train_genes": len(genes_f),
+        "swapped_genes_from_full_corpus": n_swapped,
+        "prior_leaked_benchmark": {"roc_auc": 0.8663, "recall": 0.6506, "threshold": 0.5},
+        "leak_free_fold1": {
+            "roc_auc": bench.results["resipsc_v3"]["roc_auc"],
+            "pr_auc": bench.results["resipsc_v3"]["pr_auc"],
+            "recall_at_0.50": bench.results["resipsc_v3"]["recall"],
+            "specificity_at_0.50": bench.results["resipsc_v3"]["specificity"],
+            "recall_at_0.65": bench.results["resipsc_v3_at_evt_065"]["recall"],
+            "specificity_at_0.65": bench.results["resipsc_v3_at_evt_065"]["specificity"],
+        },
+        "explanation": (
+            "Same Fold-1 held-out cells (n=6,302, 1,912 PSC), seed (42), and cutoff (0.50). "
+            "Prior benchmark_results_v3.json read model.gene_names (1,500 HVGs selected over all 129 Drive units "
+            "including GSE248497, swapping 327 genes relative to tr_units-only selection), inflating AUC 0.8454 -> 0.8663 "
+            "and Recall@0.50 0.6156 -> 0.6506."
+        ),
+    }
 
     kur_pred, kur_prob = bench.run_kuroda_baseline(X_te, genes_f)
     ct_pred, ct_prob = bench.run_celltypist_baseline(X_tr, y_tr, X_te, genes_f)
@@ -493,10 +445,23 @@ def main() -> int:
     del X_tr, X_tr_s, X_te, X_te_s, mf
     gc.collect()
 
-    # 2. Real-cell spike-in titration via production score_chunk + AdaptiveDispositionClassifier
-    lod_summary, spikein_dash = bench.run_real_spikein_titration(model, units, replicates=2)
-    bench.results["spikein_titration"] = lod_summary
-    save_json(spikein_dash, "results/spikein_results.json")
+    # 2. Strictly OOF spike-in titration (never evaluates final_model.pkl on train cells)
+    if not args.skip_spikein:
+        lod_summary, spikein_dash = bench.run_real_spikein_titration(model, units, replicates=5)
+        bench.results["spikein_titration"] = lod_summary
+        save_json(spikein_dash, "results/spikein_results.json")
+    elif os.path.exists("results/spikein_results.json"):
+        sp_cached = load_json("results/spikein_results.json")
+        bench.results["spikein_titration"] = {
+            f"ratio_{a['ratio']}": {
+                "mean_recall": a["recall_mean"],
+                "std_recall": a["recall_std"],
+                "precision_mean": a["precision_mean"],
+                "estimated_fraction_pct": a["estimated_pct_mean"],
+                "typical_decision": a["typical_decision"],
+            }
+            for a in sp_cached.get("aggregated", [])
+        }
 
     # 3. Sync Drive CV summary into dashboard multisite_results.json cleanly
     drive_cv = load_json("results/drive_cv_results.json") if os.path.exists("results/drive_cv_results.json") else {}
@@ -510,6 +475,8 @@ def main() -> int:
                 "fold": f["fold"],
                 "held_out_sites": f.get("held_out_pos_studies", []),
                 "n_test": f.get("n_test_cells", 0),
+                "n_test_pos": f.get("n_test_pos", f.get("n_test_psc", 0)),
+                "n_test_neg": f.get("n_test_neg", 0),
                 "n_test_psc": f.get("n_test_psc", 0),
                 "ensemble": {
                     "roc_auc": auc_v,
@@ -528,9 +495,10 @@ def main() -> int:
                 "n_sites": drive_cv.get("n_unique_studies", 0),
                 "countries": ["Multi-center public real GEO / CellxGene / E-MTAB studies"],
                 "per_fold": per_fold_dash,
+                "macro_averages": drive_cv.get("macro_averages"),
                 "summary": [
                     {
-                        "model": "ensemble (resipsc v3.0)",
+                        "model": "ensemble (resipsc v3.0) — pooled (dominated by largest study)",
                         "roc_auc_mean": oof.get("roc_auc", round(float(np.mean(aucs)), 4) if aucs else 0.0),
                         "roc_auc_std": round(float(np.std(aucs)), 4) if aucs else 0.0,
                         "roc_auc_min": round(float(min(aucs)), 4) if aucs else 0.0,
@@ -543,31 +511,31 @@ def main() -> int:
             "results/multisite_results.json",
         )
 
-    # 4. Multi-seed stability check
+    # 4. Multi-seed stability check & gap summary sync
     if not args.skip_multiseed:
         bench.results["multi_seed"] = bench.run_multi_seed_stability(units, seeds=(42, 123, 456))
-        if os.path.exists("results/gap_fix_summary.json"):
-            gap_doc = load_json("results/gap_fix_summary.json")
-            gap_doc["title"] = f"resipsc {MODEL_VERSION} — real-corpus verification & benchmark"
-            gap_doc["generated_at_utc"] = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()) + " UTC"
-            for g in gap_doc.get("gaps", []):
-                if g.get("gap") == 1 and drive_cv.get("oof_metrics"):
-                    ci = drive_cv["oof_metrics"].get("roc_auc_ci95", [0.0, 0.0])
-                    g["roc_auc_ci95"] = {"lower": ci[0], "upper": ci[1]}
-                    g["roc_auc_mean"] = drive_cv["oof_metrics"]["roc_auc"]
-                    g["method"] = "1,000-iteration bootstrap 95% CI on real 4-fold Leave-Study-Out OOF predictions."
-                elif g.get("gap") == 2:
-                    g["resipsc_auc"] = bench.results["resipsc_v3"].get("roc_auc")
-                    g["kuroda_auc"] = bench.results["kuroda_3gene"].get("roc_auc")
-                    g["delong_p"] = bench.results["delong_tests"]["kuroda_3gene"].get("p_value")
-                    g["significant"] = bench.results["delong_tests"]["kuroda_3gene"].get("significant")
-                elif g.get("gap") == 5 and bench.results.get("multi_seed"):
-                    ms = bench.results["multi_seed"]
-                    g["per_seed"] = [{"seed": r["seed"], "auc": r["roc_auc"]} for r in ms["per_seed"]]
-                    g["mean"] = ms["mean_auc"]
-                    g["std"] = ms["std_auc"]
-                    g["method"] = "Full V3.0 ensemble retrained with seeds 42/123/456 on 6,000-cell stratified Fold-1 training split, evaluated on held-out GSE248497 Fold-1 test studies."
-            save_json(gap_doc, "results/gap_fix_summary.json")
+    if os.path.exists("results/gap_fix_summary.json"):
+        gap_doc = load_json("results/gap_fix_summary.json")
+        gap_doc["title"] = f"resipsc {MODEL_VERSION} — real-corpus verification & benchmark"
+        gap_doc["generated_at_utc"] = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()) + " UTC"
+        for g in gap_doc.get("gaps", []):
+            if g.get("gap") == 1 and drive_cv.get("oof_metrics"):
+                ci = drive_cv["oof_metrics"].get("roc_auc_ci95", [0.0, 0.0])
+                g["roc_auc_ci95"] = {"lower": ci[0], "upper": ci[1]}
+                g["roc_auc_mean"] = drive_cv["oof_metrics"]["roc_auc"]
+                g["method"] = "1,000-iteration bootstrap 95% CI on real 4-fold Leave-Study-Out OOF predictions."
+            elif g.get("gap") == 2:
+                g["resipsc_auc"] = bench.results["resipsc_v3"].get("roc_auc")
+                g["kuroda_auc"] = bench.results["kuroda_3gene"].get("roc_auc")
+                g["delong_p"] = bench.results["delong_tests"]["kuroda_3gene"].get("p_value")
+                g["significant"] = bench.results["delong_tests"]["kuroda_3gene"].get("significant")
+            elif g.get("gap") == 5 and bench.results.get("multi_seed"):
+                ms = bench.results["multi_seed"]
+                g["per_seed"] = [{"seed": r["seed"], "auc": r["roc_auc"]} for r in ms["per_seed"]]
+                g["mean"] = ms["mean_auc"]
+                g["std"] = ms["std_auc"]
+                g["method"] = "Full V3.0 ensemble retrained with seeds 42/123/456 on 6,000-cell stratified Fold-1 training split, evaluated on held-out GSE248497 Fold-1 test studies."
+        save_json(gap_doc, "results/gap_fix_summary.json")
 
     bench.results["runtime_seconds"] = round(time.time() - t0, 2)
     bench.save_results()

@@ -59,6 +59,13 @@ from scripts.drive_corpus import (
     load_unit_npz,
     run_task,
 )
+from scripts.eval_utils import (
+    binary_metrics_block,
+    compute_study_and_lineage_breakdown,
+    germ_layer_of,
+    verify_study_disjoint_split,
+    verify_study_grouped_folds,
+)
 
 LOGGER = get_logger("train_drive_all")
 
@@ -207,7 +214,9 @@ def _assign_cv_folds(units: List[Dict[str, Any]], n_folds: int = 4) -> List[int]
         study_fold[s] = f
         fold_neg_load[f] += study_neg[s]
 
-    return [study_fold[str(u["study_ids"][0])] for u in units]
+    folds = [study_fold[str(u["study_ids"][0])] for u in units]
+    verify_study_grouped_folds(units, folds, print_mapping=False)
+    return folds
 
 
 def _neg_core_bio_p95(units: List[Dict[str, Any]]) -> float:
@@ -334,6 +343,7 @@ def main() -> int:
 
     # --- STAGE 3: 4-Fold Leave-Study-Out CV (Zero Leakage) ------------------
     fold_ids = _assign_cv_folds(units, n_folds=4)
+    study_split_meta = verify_study_grouped_folds(units, fold_ids, print_mapping=True)
     p_oof_list = [None] * len(units)
     per_fold = []
 
@@ -341,6 +351,7 @@ def main() -> int:
         tr_units = [u for u, f in zip(units, fold_ids) if f != fold]
         te_units = [u for u, f in zip(units, fold_ids) if f == fold]
         te_idx_units = [i for i, f in enumerate(fold_ids) if f == fold]
+        verify_study_disjoint_split(tr_units, te_units, split_name=f"LSO-Fold-{fold+1}", print_mapping=True)
 
         genes_f = _select_corpus_genes(tr_units, n_hvg=cfg.n_hvg)
         X_tr, y_tr, _ = _assemble_matrix(tr_units, genes_f)
@@ -379,24 +390,37 @@ def main() -> int:
         spec_f = float(recall_score(1 - y_te, 1 - yhat_te, zero_division=0))
         prec_f = float(precision_score(y_te, yhat_te, zero_division=0))
         held_pos = sorted({str(u["study_ids"][0]) for u in te_units if (u["y"] == 1).any()})
+        te_all_studies = sorted({str(u["study_ids"][0]) for u in te_units})
+        fold_bd = compute_study_and_lineage_breakdown(
+            te_units, p_te, y_te, germ_layer_of, evt_cutoff=getattr(cfg, "evt_max_threshold", 0.65)
+        )
 
         fold_rec = {
             "fold": fold + 1,
             "held_out_pos_studies": held_pos,
+            "held_out_studies": te_all_studies,
+            "n_train_cells": int(len(y_tr)),
+            "n_train_pos": int(y_tr.sum()),
+            "n_train_neg": int((y_tr == 0).sum()),
             "n_test_units": len(te_units),
             "n_test_cells": int(len(y_te)),
+            "n_test_pos": int(y_te.sum()),
+            "n_test_neg": int((y_te == 0).sum()),
             "n_test_psc": int(y_te.sum()),
             "roc_auc": round(auc_f, 4),
             "pr_auc": round(pr_f, 4),
             "sensitivity": round(sens_f, 4),
             "specificity": round(spec_f, 4),
             "precision": round(prec_f, 4),
+            "metrics_at_0.50": binary_metrics_block(y_te, p_te, thr=0.50),
+            "metrics_at_evt": binary_metrics_block(y_te, p_te, thr=getattr(cfg, "evt_max_threshold", 0.65)),
+            "per_study": fold_bd["per_study"],
             "biogate_suppressed": n_sup_te,
             "mean_epistemic": round(float(np.mean(epi_te)), 4),
         }
         per_fold.append(fold_rec)
         print(
-            f"  [CV Fold {fold+1}/4] held_pos={held_pos} | n={len(y_te)} (psc={y_te.sum()}) | "
+            f"  [CV Fold {fold+1}/4] held_pos={held_pos} | n={len(y_te)} (pos={y_te.sum()}, neg={(y_te==0).sum()}) | "
             f"AUC={auc_f:.4f} PR={pr_f:.4f} Sens={sens_f:.4f} Spec={spec_f:.4f} "
             f"GateSup={n_sup_te} Epi={float(np.mean(epi_te)):.3f}",
             flush=True,
@@ -467,26 +491,60 @@ def main() -> int:
 
     pd.DataFrame(registry_rows).to_csv("results/dataset_registry.csv", index=False)
 
+    oof_bd = compute_study_and_lineage_breakdown(
+        units, p_oof, y_all, germ_layer_of, fold_ids=fold_ids, evt_cutoff=round(thr_eval, 4)
+    )
+    fold_macro = {
+        "roc_auc_mean": round(float(np.mean([f["roc_auc"] for f in per_fold])), 4),
+        "roc_auc_std": round(float(np.std([f["roc_auc"] for f in per_fold])), 4),
+        "pr_auc_mean": round(float(np.mean([f["pr_auc"] for f in per_fold])), 4),
+        "sens_0.50_mean": round(float(np.mean([f["sensitivity"] for f in per_fold])), 4),
+        "spec_0.50_mean": round(float(np.mean([f["specificity"] for f in per_fold])), 4),
+        "sens_evt_mean": round(float(np.mean([f["metrics_at_evt"]["sensitivity"] for f in per_fold])), 4),
+        "spec_evt_mean": round(float(np.mean([f["metrics_at_evt"]["specificity"] for f in per_fold])), 4),
+    }
+
+    pooled_block = {
+        "label": "pooled (dominated by largest study)",
+        "n_cells": int(len(y_all)),
+        "n_pos": int((y_all == 1).sum()),
+        "n_neg": int((y_all == 0).sum()),
+        "roc_auc": round(oof_auc, 4),
+        "roc_auc_ci95": [round(ci_lo, 4), round(ci_hi, 4)],
+        "pr_auc": round(oof_pr, 4),
+        "sensitivity": round(oof_sens, 4),
+        "specificity": round(oof_spec, 4),
+        "fpr": round(oof_fpr, 4),
+        "decision_threshold_used": round(thr_eval, 4),
+        "at_0.50": binary_metrics_block(y_all, p_oof, thr=0.50),
+    }
+
     cv_summary = {
         "scheme": "4-fold leave-study-group-out CV on real Google Drive corpus (V3.0)",
         "model_version": MODEL_VERSION,
+        "study_disjoint_verified": study_split_meta["study_disjoint_verified"],
+        "study_to_fold": study_split_meta["study_to_fold"],
+        "fold_to_studies": study_split_meta["fold_to_studies"],
         "n_biological_files_scanned": len(manifest),
         "n_active_units": len(units),
         "n_unique_studies": unique_studies,
         "total_cells": int(total_cells),
         "total_psc_cells": int(total_psc),
         "n_features": len(gene_list),
-        "oof_metrics": {
-            "roc_auc": round(oof_auc, 4),
-            "roc_auc_ci95": [round(ci_lo, 4), round(ci_hi, 4)],
-            "pr_auc": round(oof_pr, 4),
-            "sensitivity": round(oof_sens, 4),
-            "specificity": round(oof_spec, 4),
-            "fpr": round(oof_fpr, 4),
-            "decision_threshold_used": round(thr_eval, 4),
+        "oof_metrics": pooled_block,
+        "pooled (dominated by largest study)": pooled_block,
+        "macro_averages": {
+            "across_4_folds": fold_macro,
+            **oof_bd["macro_averages"],
         },
         "evt_calibration": evt_cal.to_dict(),
         "per_fold": per_fold,
+        "per_study_metrics": oof_bd["per_study"],
+        "per_lineage_metrics": {
+            "per_germ_layer": oof_bd["per_germ_layer"],
+            "per_germ_layer_clean_excluding_d11_d24": oof_bd["per_germ_layer_clean_excluding_d11_d24"],
+            "per_sublineage": oof_bd["per_sublineage"],
+        },
         "bio_threshold_p95": model.bio_threshold,
         "quantification_calibration": model.quantification,
         "runtime_seconds": round(time.time() - t0, 1),

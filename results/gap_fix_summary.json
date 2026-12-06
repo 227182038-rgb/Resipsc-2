@@ -1,6 +1,6 @@
 {
   "title": "resipsc resipsc-v3.0.0 \u2014 real-corpus verification & benchmark",
-  "generated_at_utc": "2026-11-28 11:15:46 UTC",
+  "generated_at_utc": "2026-12-06 09:41:13 UTC",
   "gaps": [
     {
       "gap": 1,
@@ -19,7 +19,7 @@
       "gap": 2,
       "title": "Kuroda 3-gene threshold head-to-head",
       "method": "Kuroda score = ESRG + CNMD + SFRP2 expression; threshold = 25th percentile of positive-class training scores. Both methods evaluated on identical 4-fold leave-one-site-out splits; DeLong z-test on paired ROC curves.",
-      "resipsc_auc": 0.8663,
+      "resipsc_auc": 0.8454,
       "kuroda_auc": 0.8119,
       "per_fold_resipsc": [
         0.8911,
@@ -37,7 +37,7 @@
         0.8001,
         0.763
       ],
-      "delong_p": 0.0,
+      "delong_p": 6.048e-08,
       "significant": true,
       "status": "closed"
     },

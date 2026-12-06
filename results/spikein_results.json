@@ -1,5 +1,7 @@
 {
-  "scheme": "High-scale 100,000-cell streamed real-cell PSC spike-in LOD sweep (0.0%-1.0%, n=5 replicates, V3.0 EVT+BioGate+Adaptive)",
+  "scheme": "High-scale 100,000-cell STRICTLY OOF streamed real-cell PSC spike-in LOD sweep (0.0%-1.0%, n=5 reps, SCI-01 fixed)",
+  "strictly_out_of_fold": true,
+  "final_model_scored_in_sample": false,
   "ratios": [
     1e-05,
     5e-05,
@@ -10,8 +12,12 @@
     0.01
   ],
   "n_base_cells": 100000,
-  "stream_100k_seconds": 53.38,
-  "bg_fpr_at_evt_cutoff": 0.0,
+  "stream_100k_seconds": 317.04,
+  "bg_fpr_at_evt_cutoff": 0.01128,
+  "bg_fp_count_100k": 1128,
+  "mature_somatic_only_fp_count": 7,
+  "mature_somatic_only_cells": 97566,
+  "mature_somatic_only_fpr_at_evt": 7.2e-05,
   "quantification_calibration": {
     "sens": 0.695,
     "fpr": 0.0199,
@@ -26,11 +32,11 @@
       "n_cells": 100001,
       "replicate": 1,
       "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.001,
-      "detected_psc": 1,
+      "precision": 0.0009,
+      "raw_measured_fraction_pct": 1.13699,
+      "detected_psc": 1137,
       "tp": 1,
-      "fp": 0,
+      "fp": 1136,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -42,11 +48,11 @@
       "n_cells": 100001,
       "replicate": 2,
       "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.001,
-      "detected_psc": 1,
+      "precision": 0.0008,
+      "raw_measured_fraction_pct": 1.18399,
+      "detected_psc": 1184,
       "tp": 1,
-      "fp": 0,
+      "fp": 1183,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -57,12 +63,12 @@
       "n_psc_spiked": 1,
       "n_cells": 100001,
       "replicate": 3,
-      "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.001,
-      "detected_psc": 1,
-      "tp": 1,
-      "fp": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "raw_measured_fraction_pct": 1.08099,
+      "detected_psc": 1081,
+      "tp": 0,
+      "fp": 1081,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -74,11 +80,11 @@
       "n_cells": 100001,
       "replicate": 4,
       "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.001,
-      "detected_psc": 1,
+      "precision": 0.0009,
+      "raw_measured_fraction_pct": 1.14299,
+      "detected_psc": 1143,
       "tp": 1,
-      "fp": 0,
+      "fp": 1142,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -90,11 +96,11 @@
       "n_cells": 100001,
       "replicate": 5,
       "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.001,
-      "detected_psc": 1,
+      "precision": 0.0009,
+      "raw_measured_fraction_pct": 1.10099,
+      "detected_psc": 1101,
       "tp": 1,
-      "fp": 0,
+      "fp": 1100,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -105,12 +111,12 @@
       "n_psc_spiked": 5,
       "n_cells": 100005,
       "replicate": 1,
-      "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.005,
-      "detected_psc": 5,
-      "tp": 5,
-      "fp": 0,
+      "recall": 0.8,
+      "precision": 0.0035,
+      "raw_measured_fraction_pct": 1.15494,
+      "detected_psc": 1155,
+      "tp": 4,
+      "fp": 1151,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -121,12 +127,12 @@
       "n_psc_spiked": 5,
       "n_cells": 100005,
       "replicate": 2,
-      "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.005,
-      "detected_psc": 5,
-      "tp": 5,
-      "fp": 0,
+      "recall": 0.4,
+      "precision": 0.0019,
+      "raw_measured_fraction_pct": 1.07995,
+      "detected_psc": 1080,
+      "tp": 2,
+      "fp": 1078,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -138,11 +144,11 @@
       "n_cells": 100005,
       "replicate": 3,
       "recall": 0.8,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.004,
-      "detected_psc": 4,
+      "precision": 0.0034,
+      "raw_measured_fraction_pct": 1.16394,
+      "detected_psc": 1164,
       "tp": 4,
-      "fp": 0,
+      "fp": 1160,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -153,12 +159,12 @@
       "n_psc_spiked": 5,
       "n_cells": 100005,
       "replicate": 4,
-      "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.005,
-      "detected_psc": 5,
-      "tp": 5,
-      "fp": 0,
+      "recall": 0.8,
+      "precision": 0.0035,
+      "raw_measured_fraction_pct": 1.15294,
+      "detected_psc": 1153,
+      "tp": 4,
+      "fp": 1149,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -169,12 +175,12 @@
       "n_psc_spiked": 5,
       "n_cells": 100005,
       "replicate": 5,
-      "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.005,
-      "detected_psc": 5,
-      "tp": 5,
-      "fp": 0,
+      "recall": 0.8,
+      "precision": 0.0035,
+      "raw_measured_fraction_pct": 1.13094,
+      "detected_psc": 1131,
+      "tp": 4,
+      "fp": 1127,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -186,11 +192,11 @@
       "n_cells": 20002,
       "replicate": 1,
       "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.01,
-      "detected_psc": 2,
+      "precision": 0.0083,
+      "raw_measured_fraction_pct": 1.19988,
+      "detected_psc": 240,
       "tp": 2,
-      "fp": 0,
+      "fp": 238,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -202,11 +208,11 @@
       "n_cells": 20002,
       "replicate": 2,
       "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.01,
-      "detected_psc": 2,
+      "precision": 0.0084,
+      "raw_measured_fraction_pct": 1.18988,
+      "detected_psc": 238,
       "tp": 2,
-      "fp": 0,
+      "fp": 236,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -217,12 +223,12 @@
       "n_psc_spiked": 2,
       "n_cells": 20002,
       "replicate": 3,
-      "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.01,
-      "detected_psc": 2,
-      "tp": 2,
-      "fp": 0,
+      "recall": 0.5,
+      "precision": 0.0044,
+      "raw_measured_fraction_pct": 1.12989,
+      "detected_psc": 226,
+      "tp": 1,
+      "fp": 225,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -234,11 +240,11 @@
       "n_cells": 20002,
       "replicate": 4,
       "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.01,
-      "detected_psc": 2,
+      "precision": 0.0094,
+      "raw_measured_fraction_pct": 1.06489,
+      "detected_psc": 213,
       "tp": 2,
-      "fp": 0,
+      "fp": 211,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -249,12 +255,12 @@
       "n_psc_spiked": 2,
       "n_cells": 20002,
       "replicate": 5,
-      "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.01,
-      "detected_psc": 2,
-      "tp": 2,
-      "fp": 0,
+      "recall": 0.5,
+      "precision": 0.0045,
+      "raw_measured_fraction_pct": 1.10989,
+      "detected_psc": 222,
+      "tp": 1,
+      "fp": 221,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -265,12 +271,12 @@
       "n_psc_spiked": 10,
       "n_cells": 20010,
       "replicate": 1,
-      "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.04998,
-      "detected_psc": 10,
-      "tp": 10,
-      "fp": 0,
+      "recall": 0.5,
+      "precision": 0.019,
+      "raw_measured_fraction_pct": 1.31434,
+      "detected_psc": 263,
+      "tp": 5,
+      "fp": 258,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -282,11 +288,11 @@
       "n_cells": 20010,
       "replicate": 2,
       "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.04998,
-      "detected_psc": 10,
+      "precision": 0.042,
+      "raw_measured_fraction_pct": 1.18941,
+      "detected_psc": 238,
       "tp": 10,
-      "fp": 0,
+      "fp": 228,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -297,12 +303,12 @@
       "n_psc_spiked": 10,
       "n_cells": 20010,
       "replicate": 3,
-      "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.04998,
-      "detected_psc": 10,
-      "tp": 10,
-      "fp": 0,
+      "recall": 0.6,
+      "precision": 0.0252,
+      "raw_measured_fraction_pct": 1.18941,
+      "detected_psc": 238,
+      "tp": 6,
+      "fp": 232,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -313,12 +319,12 @@
       "n_psc_spiked": 10,
       "n_cells": 20010,
       "replicate": 4,
-      "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.04998,
-      "detected_psc": 10,
-      "tp": 10,
-      "fp": 0,
+      "recall": 0.7,
+      "precision": 0.0295,
+      "raw_measured_fraction_pct": 1.18441,
+      "detected_psc": 237,
+      "tp": 7,
+      "fp": 230,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -329,12 +335,12 @@
       "n_psc_spiked": 10,
       "n_cells": 20010,
       "replicate": 5,
-      "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.04998,
-      "detected_psc": 10,
-      "tp": 10,
-      "fp": 0,
+      "recall": 0.6,
+      "precision": 0.0286,
+      "raw_measured_fraction_pct": 1.04948,
+      "detected_psc": 210,
+      "tp": 6,
+      "fp": 204,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -345,12 +351,12 @@
       "n_psc_spiked": 5,
       "n_cells": 5005,
       "replicate": 1,
-      "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.0999,
-      "detected_psc": 5,
-      "tp": 5,
-      "fp": 0,
+      "recall": 0.6,
+      "precision": 0.0476,
+      "raw_measured_fraction_pct": 1.25874,
+      "detected_psc": 63,
+      "tp": 3,
+      "fp": 60,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -362,11 +368,11 @@
       "n_cells": 5005,
       "replicate": 2,
       "recall": 0.8,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.07992,
-      "detected_psc": 4,
+      "precision": 0.0597,
+      "raw_measured_fraction_pct": 1.33866,
+      "detected_psc": 67,
       "tp": 4,
-      "fp": 0,
+      "fp": 63,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -377,12 +383,12 @@
       "n_psc_spiked": 5,
       "n_cells": 5005,
       "replicate": 3,
-      "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.0999,
-      "detected_psc": 5,
-      "tp": 5,
-      "fp": 0,
+      "recall": 0.6,
+      "precision": 0.0484,
+      "raw_measured_fraction_pct": 1.23876,
+      "detected_psc": 62,
+      "tp": 3,
+      "fp": 59,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -393,12 +399,12 @@
       "n_psc_spiked": 5,
       "n_cells": 5005,
       "replicate": 4,
-      "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.0999,
-      "detected_psc": 5,
-      "tp": 5,
-      "fp": 0,
+      "recall": 0.8,
+      "precision": 0.0667,
+      "raw_measured_fraction_pct": 1.1988,
+      "detected_psc": 60,
+      "tp": 4,
+      "fp": 56,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -409,12 +415,12 @@
       "n_psc_spiked": 5,
       "n_cells": 5005,
       "replicate": 5,
-      "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.0999,
-      "detected_psc": 5,
-      "tp": 5,
-      "fp": 0,
+      "recall": 0.8,
+      "precision": 0.0769,
+      "raw_measured_fraction_pct": 1.03896,
+      "detected_psc": 52,
+      "tp": 4,
+      "fp": 48,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -425,12 +431,12 @@
       "n_psc_spiked": 25,
       "n_cells": 5025,
       "replicate": 1,
-      "recall": 0.92,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.45771,
-      "detected_psc": 23,
-      "tp": 23,
-      "fp": 0,
+      "recall": 0.72,
+      "precision": 0.2368,
+      "raw_measured_fraction_pct": 1.51244,
+      "detected_psc": 76,
+      "tp": 18,
+      "fp": 58,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -441,12 +447,12 @@
       "n_psc_spiked": 25,
       "n_cells": 5025,
       "replicate": 2,
-      "recall": 0.96,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.47761,
-      "detected_psc": 24,
-      "tp": 24,
-      "fp": 0,
+      "recall": 0.68,
+      "precision": 0.2394,
+      "raw_measured_fraction_pct": 1.41294,
+      "detected_psc": 71,
+      "tp": 17,
+      "fp": 54,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -457,12 +463,12 @@
       "n_psc_spiked": 25,
       "n_cells": 5025,
       "replicate": 3,
-      "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.49751,
-      "detected_psc": 25,
-      "tp": 25,
-      "fp": 0,
+      "recall": 0.8,
+      "precision": 0.2439,
+      "raw_measured_fraction_pct": 1.63184,
+      "detected_psc": 82,
+      "tp": 20,
+      "fp": 62,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -473,12 +479,12 @@
       "n_psc_spiked": 25,
       "n_cells": 5025,
       "replicate": 4,
-      "recall": 0.96,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.47761,
-      "detected_psc": 24,
-      "tp": 24,
-      "fp": 0,
+      "recall": 0.8,
+      "precision": 0.2667,
+      "raw_measured_fraction_pct": 1.49254,
+      "detected_psc": 75,
+      "tp": 20,
+      "fp": 55,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -489,12 +495,12 @@
       "n_psc_spiked": 25,
       "n_cells": 5025,
       "replicate": 5,
-      "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.49751,
-      "detected_psc": 25,
-      "tp": 25,
-      "fp": 0,
+      "recall": 0.84,
+      "precision": 0.2763,
+      "raw_measured_fraction_pct": 1.51244,
+      "detected_psc": 76,
+      "tp": 21,
+      "fp": 55,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -505,13 +511,13 @@
       "n_psc_spiked": 50,
       "n_cells": 5050,
       "replicate": 1,
-      "recall": 0.98,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.9703,
-      "detected_psc": 49,
-      "tp": 49,
-      "fp": 0,
-      "estimated_fraction_pct": 0.0,
+      "recall": 0.86,
+      "precision": 0.3772,
+      "raw_measured_fraction_pct": 2.25743,
+      "detected_psc": 114,
+      "tp": 43,
+      "fp": 71,
+      "estimated_fraction_pct": 0.39613,
       "adaptive_decision": "HOLD"
     },
     {
@@ -521,12 +527,12 @@
       "n_psc_spiked": 50,
       "n_cells": 5050,
       "replicate": 2,
-      "recall": 0.96,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.9505,
-      "detected_psc": 48,
-      "tp": 48,
-      "fp": 0,
+      "recall": 0.74,
+      "precision": 0.3936,
+      "raw_measured_fraction_pct": 1.86139,
+      "detected_psc": 94,
+      "tp": 37,
+      "fp": 57,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -537,13 +543,13 @@
       "n_psc_spiked": 50,
       "n_cells": 5050,
       "replicate": 3,
-      "recall": 0.98,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.9703,
-      "detected_psc": 49,
-      "tp": 49,
-      "fp": 0,
-      "estimated_fraction_pct": 0.0,
+      "recall": 0.78,
+      "precision": 0.3824,
+      "raw_measured_fraction_pct": 2.0198,
+      "detected_psc": 102,
+      "tp": 39,
+      "fp": 63,
+      "estimated_fraction_pct": 0.04414,
       "adaptive_decision": "HOLD"
     },
     {
@@ -553,12 +559,12 @@
       "n_psc_spiked": 50,
       "n_cells": 5050,
       "replicate": 4,
-      "recall": 0.96,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.9505,
-      "detected_psc": 48,
-      "tp": 48,
-      "fp": 0,
+      "recall": 0.72,
+      "precision": 0.3789,
+      "raw_measured_fraction_pct": 1.88119,
+      "detected_psc": 95,
+      "tp": 36,
+      "fp": 59,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     },
@@ -569,12 +575,12 @@
       "n_psc_spiked": 50,
       "n_cells": 5050,
       "replicate": 5,
-      "recall": 0.96,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.9505,
-      "detected_psc": 48,
-      "tp": 48,
-      "fp": 0,
+      "recall": 0.78,
+      "precision": 0.4483,
+      "raw_measured_fraction_pct": 1.72277,
+      "detected_psc": 87,
+      "tp": 39,
+      "fp": 48,
       "estimated_fraction_pct": 0.0,
       "adaptive_decision": "HOLD"
     }
@@ -588,13 +594,13 @@
       "n_cells": 20000,
       "replicate": 1,
       "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.0,
-      "detected_psc": 0,
+      "precision": 0.0,
+      "raw_measured_fraction_pct": 1.045,
+      "detected_psc": 209,
       "tp": 0,
-      "fp": 0,
+      "fp": 209,
       "estimated_fraction_pct": 0.0,
-      "adaptive_decision": "RELEASE"
+      "adaptive_decision": "HOLD"
     },
     {
       "ratio": 0.0,
@@ -604,13 +610,13 @@
       "n_cells": 20000,
       "replicate": 2,
       "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.0,
-      "detected_psc": 0,
+      "precision": 0.0,
+      "raw_measured_fraction_pct": 0.97,
+      "detected_psc": 194,
       "tp": 0,
-      "fp": 0,
+      "fp": 194,
       "estimated_fraction_pct": 0.0,
-      "adaptive_decision": "RELEASE"
+      "adaptive_decision": "HOLD"
     },
     {
       "ratio": 0.0,
@@ -620,13 +626,13 @@
       "n_cells": 20000,
       "replicate": 3,
       "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.0,
-      "detected_psc": 0,
+      "precision": 0.0,
+      "raw_measured_fraction_pct": 0.955,
+      "detected_psc": 191,
       "tp": 0,
-      "fp": 0,
+      "fp": 191,
       "estimated_fraction_pct": 0.0,
-      "adaptive_decision": "RELEASE"
+      "adaptive_decision": "HOLD"
     },
     {
       "ratio": 0.0,
@@ -636,13 +642,13 @@
       "n_cells": 20000,
       "replicate": 4,
       "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.0,
-      "detected_psc": 0,
+      "precision": 0.0,
+      "raw_measured_fraction_pct": 1.145,
+      "detected_psc": 229,
       "tp": 0,
-      "fp": 0,
+      "fp": 229,
       "estimated_fraction_pct": 0.0,
-      "adaptive_decision": "RELEASE"
+      "adaptive_decision": "HOLD"
     },
     {
       "ratio": 0.0,
@@ -652,13 +658,13 @@
       "n_cells": 20000,
       "replicate": 5,
       "recall": 1.0,
-      "precision": 1.0,
-      "raw_measured_fraction_pct": 0.0,
-      "detected_psc": 0,
+      "precision": 0.0,
+      "raw_measured_fraction_pct": 1.14,
+      "detected_psc": 228,
       "tp": 0,
-      "fp": 0,
+      "fp": 228,
       "estimated_fraction_pct": 0.0,
-      "adaptive_decision": "RELEASE"
+      "adaptive_decision": "HOLD"
     }
   ],
   "aggregated": [
@@ -667,15 +673,15 @@
       "true_pct": 0.001,
       "n_base_cells": 100000,
       "n_psc_spiked": 1,
-      "recall_mean": 1.0,
-      "recall_std": 0.0,
+      "recall_mean": 0.8,
+      "recall_std": 0.4,
       "recall_ci95": [
-        1.0,
+        0.4,
         1.0
       ],
-      "precision_mean": 1.0,
+      "precision_mean": 0.0007,
       "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.001,
+      "raw_pct_mean": 1.12919,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     },
@@ -684,15 +690,15 @@
       "true_pct": 0.005,
       "n_base_cells": 100000,
       "n_psc_spiked": 5,
-      "recall_mean": 0.96,
-      "recall_std": 0.08,
+      "recall_mean": 0.72,
+      "recall_std": 0.16,
       "recall_ci95": [
-        0.88,
-        1.0
+        0.56,
+        0.8
       ],
-      "precision_mean": 1.0,
+      "precision_mean": 0.0032,
       "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.0048,
+      "raw_pct_mean": 1.13654,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     },
@@ -701,15 +707,15 @@
       "true_pct": 0.01,
       "n_base_cells": 20000,
       "n_psc_spiked": 2,
-      "recall_mean": 1.0,
-      "recall_std": 0.0,
+      "recall_mean": 0.8,
+      "recall_std": 0.2449,
       "recall_ci95": [
-        1.0,
+        0.6,
         1.0
       ],
-      "precision_mean": 1.0,
+      "precision_mean": 0.007,
       "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.01,
+      "raw_pct_mean": 1.13889,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     },
@@ -718,15 +724,15 @@
       "true_pct": 0.04998,
       "n_base_cells": 20000,
       "n_psc_spiked": 10,
-      "recall_mean": 1.0,
-      "recall_std": 0.0,
+      "recall_mean": 0.68,
+      "recall_std": 0.172,
       "recall_ci95": [
-        1.0,
-        1.0
+        0.56,
+        0.84
       ],
-      "precision_mean": 1.0,
+      "precision_mean": 0.0289,
       "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.04998,
+      "raw_pct_mean": 1.18541,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     },
@@ -735,15 +741,15 @@
       "true_pct": 0.0999,
       "n_base_cells": 5000,
       "n_psc_spiked": 5,
-      "recall_mean": 0.96,
-      "recall_std": 0.08,
+      "recall_mean": 0.72,
+      "recall_std": 0.098,
       "recall_ci95": [
-        0.88,
-        1.0
+        0.64,
+        0.8
       ],
-      "precision_mean": 1.0,
+      "precision_mean": 0.0599,
       "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.0959,
+      "raw_pct_mean": 1.21479,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     },
@@ -752,15 +758,15 @@
       "true_pct": 0.49751,
       "n_base_cells": 5000,
       "n_psc_spiked": 25,
-      "recall_mean": 0.968,
-      "recall_std": 0.0299,
+      "recall_mean": 0.768,
+      "recall_std": 0.0588,
       "recall_ci95": [
-        0.944,
-        0.992
+        0.72,
+        0.816
       ],
-      "precision_mean": 1.0,
+      "precision_mean": 0.2526,
       "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.48159,
+      "raw_pct_mean": 1.51244,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     },
@@ -769,15 +775,15 @@
       "true_pct": 0.9901,
       "n_base_cells": 5000,
       "n_psc_spiked": 50,
-      "recall_mean": 0.968,
-      "recall_std": 0.0098,
+      "recall_mean": 0.776,
+      "recall_std": 0.048,
       "recall_ci95": [
-        0.96,
-        0.976
+        0.736,
+        0.82
       ],
-      "precision_mean": 1.0,
-      "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.95842,
+      "precision_mean": 0.3961,
+      "estimated_pct_mean": 0.08805,
+      "raw_pct_mean": 1.94851,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     }
@@ -794,26 +800,26 @@
         1.0,
         1.0
       ],
-      "precision_mean": 1.0,
+      "precision_mean": 0.0,
       "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.0,
+      "raw_pct_mean": 1.051,
       "n_replicates": 5,
-      "typical_decision": "RELEASE"
+      "typical_decision": "HOLD"
     },
     {
       "ratio": 1e-05,
       "true_pct": 0.001,
       "n_base_cells": 100000,
       "n_psc_spiked": 1,
-      "recall_mean": 1.0,
-      "recall_std": 0.0,
+      "recall_mean": 0.8,
+      "recall_std": 0.4,
       "recall_ci95": [
-        1.0,
+        0.4,
         1.0
       ],
-      "precision_mean": 1.0,
+      "precision_mean": 0.0007,
       "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.001,
+      "raw_pct_mean": 1.12919,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     },
@@ -822,15 +828,15 @@
       "true_pct": 0.005,
       "n_base_cells": 100000,
       "n_psc_spiked": 5,
-      "recall_mean": 0.96,
-      "recall_std": 0.08,
+      "recall_mean": 0.72,
+      "recall_std": 0.16,
       "recall_ci95": [
-        0.88,
-        1.0
+        0.56,
+        0.8
       ],
-      "precision_mean": 1.0,
+      "precision_mean": 0.0032,
       "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.0048,
+      "raw_pct_mean": 1.13654,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     },
@@ -839,15 +845,15 @@
       "true_pct": 0.01,
       "n_base_cells": 20000,
       "n_psc_spiked": 2,
-      "recall_mean": 1.0,
-      "recall_std": 0.0,
+      "recall_mean": 0.8,
+      "recall_std": 0.2449,
       "recall_ci95": [
-        1.0,
+        0.6,
         1.0
       ],
-      "precision_mean": 1.0,
+      "precision_mean": 0.007,
       "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.01,
+      "raw_pct_mean": 1.13889,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     },
@@ -856,15 +862,15 @@
       "true_pct": 0.04998,
       "n_base_cells": 20000,
       "n_psc_spiked": 10,
-      "recall_mean": 1.0,
-      "recall_std": 0.0,
+      "recall_mean": 0.68,
+      "recall_std": 0.172,
       "recall_ci95": [
-        1.0,
-        1.0
+        0.56,
+        0.84
       ],
-      "precision_mean": 1.0,
+      "precision_mean": 0.0289,
       "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.04998,
+      "raw_pct_mean": 1.18541,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     },
@@ -873,15 +879,15 @@
       "true_pct": 0.0999,
       "n_base_cells": 5000,
       "n_psc_spiked": 5,
-      "recall_mean": 0.96,
-      "recall_std": 0.08,
+      "recall_mean": 0.72,
+      "recall_std": 0.098,
       "recall_ci95": [
-        0.88,
-        1.0
+        0.64,
+        0.8
       ],
-      "precision_mean": 1.0,
+      "precision_mean": 0.0599,
       "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.0959,
+      "raw_pct_mean": 1.21479,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     },
@@ -890,15 +896,15 @@
       "true_pct": 0.49751,
       "n_base_cells": 5000,
       "n_psc_spiked": 25,
-      "recall_mean": 0.968,
-      "recall_std": 0.0299,
+      "recall_mean": 0.768,
+      "recall_std": 0.0588,
       "recall_ci95": [
-        0.944,
-        0.992
+        0.72,
+        0.816
       ],
-      "precision_mean": 1.0,
+      "precision_mean": 0.2526,
       "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.48159,
+      "raw_pct_mean": 1.51244,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     },
@@ -907,21 +913,938 @@
       "true_pct": 0.9901,
       "n_base_cells": 5000,
       "n_psc_spiked": 50,
-      "recall_mean": 0.968,
-      "recall_std": 0.0098,
+      "recall_mean": 0.776,
+      "recall_std": 0.048,
       "recall_ci95": [
-        0.96,
-        0.976
+        0.736,
+        0.82
       ],
-      "precision_mean": 1.0,
-      "estimated_pct_mean": 0.0,
-      "raw_pct_mean": 0.95842,
+      "precision_mean": 0.3961,
+      "estimated_pct_mean": 0.08805,
+      "raw_pct_mean": 1.94851,
       "n_replicates": 5,
       "typical_decision": "HOLD"
     }
   ],
-  "limit_of_detection_fraction": 1e-05,
-  "headline": "Streamed real-cell V3.0 spike-in sweep down to 0.001% (1 in 100,000 cells, n=5 replicates, 95% bootstrap CI)",
+  "sample_level_benchmark_oof": {
+    "scheme": "Held-out OOF sample-level spike-in & unspiked false-alarm benchmark (>=50 replicates per level & lineage)",
+    "provenance": "Strictly out-of-fold predictions from 4-fold Leave-Study-Out CV; final_model.pkl never scored on training cells.",
+    "evt_cutoff": 0.65,
+    "n_sample_cells_per_replicate": 10000,
+    "n_replicates": 50,
+    "n_held_out_psc_pool": 4180,
+    "n_held_out_psc_studies": 6,
+    "per_lineage": {
+      "ectoderm": {
+        "n_held_out_negatives": 5170,
+        "n_studies": 20,
+        "rule_of_three_fpr_bound": 0.00058,
+        "cell_fpr_at_0.65": 0.024952,
+        "cell_fpr_at_0.65_ci95": [
+          0.02104,
+          0.029569
+        ],
+        "cell_fpr_at_0.50": 0.030948,
+        "cell_fpr_at_0.50_ci95": [
+          0.026564,
+          0.036028
+        ],
+        "levels": {
+          "pct_0.0": {
+            "target_pct": 0.0,
+            "true_pct": 0.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 0,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.16,
+            "mean_fp_per_sample": 247.9,
+            "mean_tp_per_sample": 0.0,
+            "false_alarm_rate": 1.0,
+            "false_alarm_ci95": [
+              0.9287,
+              1.0
+            ],
+            "cell_fpr_in_batches": 0.02479
+          },
+          "pct_10.0": {
+            "target_pct": 10.0,
+            "true_pct": 10.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1000,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 228.62,
+            "mean_tp_per_sample": 691.82,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6918,
+            "mean_precision": 0.7517
+          },
+          "pct_1.0": {
+            "target_pct": 1.0,
+            "true_pct": 1.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 100,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 250.24,
+            "mean_tp_per_sample": 69.12,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6912,
+            "mean_precision": 0.2167
+          },
+          "pct_0.1": {
+            "target_pct": 0.1,
+            "true_pct": 0.1,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 10,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.38,
+            "mean_fp_per_sample": 247.94,
+            "mean_tp_per_sample": 6.98,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.698,
+            "mean_precision": 0.0274
+          },
+          "pct_0.01": {
+            "target_pct": 0.01,
+            "true_pct": 0.01,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.16,
+            "mean_fp_per_sample": 247.12,
+            "mean_tp_per_sample": 0.76,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.76,
+            "mean_precision": 0.0031
+          }
+        }
+      },
+      "ectoderm_clean": {
+        "n_held_out_negatives": 3670,
+        "n_studies": 19,
+        "rule_of_three_fpr_bound": 0.000817,
+        "cell_fpr_at_0.65": 0.0,
+        "cell_fpr_at_0.65_ci95": [
+          0.0,
+          0.001046
+        ],
+        "cell_fpr_at_0.50": 0.000272,
+        "cell_fpr_at_0.50_ci95": [
+          4.8e-05,
+          0.001542
+        ],
+        "levels": {
+          "pct_0.0": {
+            "target_pct": 0.0,
+            "true_pct": 0.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 0,
+            "n_replicates": 50,
+            "sample_non_release_rate": 0.0,
+            "sample_non_release_ci95": [
+              0.0,
+              0.0713
+            ],
+            "sample_any_flagged_rate": 0.0,
+            "sample_any_flagged_ci95": [
+              0.0,
+              0.0713
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 0.0,
+            "false_alarm_rate": 0.0,
+            "false_alarm_ci95": [
+              0.0,
+              0.0713
+            ],
+            "cell_fpr_in_batches": 0.0
+          },
+          "pct_10.0": {
+            "target_pct": 10.0,
+            "true_pct": 10.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1000,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 696.6,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6966,
+            "mean_precision": 1.0
+          },
+          "pct_1.0": {
+            "target_pct": 1.0,
+            "true_pct": 1.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 100,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 68.08,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6808,
+            "mean_precision": 1.0
+          },
+          "pct_0.1": {
+            "target_pct": 0.1,
+            "true_pct": 0.1,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 10,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 7.1,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.71,
+            "mean_precision": 1.0
+          },
+          "pct_0.01": {
+            "target_pct": 0.01,
+            "true_pct": 0.01,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1,
+            "n_replicates": 50,
+            "sample_non_release_rate": 0.68,
+            "sample_non_release_ci95": [
+              0.5419,
+              0.7924
+            ],
+            "sample_any_flagged_rate": 0.68,
+            "sample_any_flagged_ci95": [
+              0.5419,
+              0.7924
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 0.68,
+            "detection_rate": 0.68,
+            "detection_rate_ci95": [
+              0.5419,
+              0.7924
+            ],
+            "mean_psc_cell_recall": 0.68,
+            "mean_precision": 0.68
+          }
+        }
+      },
+      "mesoderm": {
+        "n_held_out_negatives": 3468,
+        "n_studies": 24,
+        "rule_of_three_fpr_bound": 0.000865,
+        "cell_fpr_at_0.65": 0.047578,
+        "cell_fpr_at_0.65_ci95": [
+          0.04098,
+          0.055177
+        ],
+        "cell_fpr_at_0.50": 0.051903,
+        "cell_fpr_at_0.50_ci95": [
+          0.045003,
+          0.059794
+        ],
+        "levels": {
+          "pct_0.0": {
+            "target_pct": 0.0,
+            "true_pct": 0.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 0,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 484.7,
+            "mean_tp_per_sample": 0.0,
+            "false_alarm_rate": 1.0,
+            "false_alarm_ci95": [
+              0.9287,
+              1.0
+            ],
+            "cell_fpr_in_batches": 0.04847
+          },
+          "pct_10.0": {
+            "target_pct": 10.0,
+            "true_pct": 10.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1000,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 429.18,
+            "mean_tp_per_sample": 696.06,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6961,
+            "mean_precision": 0.6187
+          },
+          "pct_1.0": {
+            "target_pct": 1.0,
+            "true_pct": 1.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 100,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 475.06,
+            "mean_tp_per_sample": 68.66,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6866,
+            "mean_precision": 0.1265
+          },
+          "pct_0.1": {
+            "target_pct": 0.1,
+            "true_pct": 0.1,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 10,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 473.2,
+            "mean_tp_per_sample": 6.68,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.668,
+            "mean_precision": 0.014
+          },
+          "pct_0.01": {
+            "target_pct": 0.01,
+            "true_pct": 0.01,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 475.68,
+            "mean_tp_per_sample": 0.56,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.56,
+            "mean_precision": 0.0012
+          }
+        }
+      },
+      "endoderm": {
+        "n_held_out_negatives": 1831,
+        "n_studies": 11,
+        "rule_of_three_fpr_bound": 0.001638,
+        "cell_fpr_at_0.65": 0.0,
+        "cell_fpr_at_0.65_ci95": [
+          0.0,
+          0.002094
+        ],
+        "cell_fpr_at_0.50": 0.0,
+        "cell_fpr_at_0.50_ci95": [
+          0.0,
+          0.002094
+        ],
+        "levels": {
+          "pct_0.0": {
+            "target_pct": 0.0,
+            "true_pct": 0.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 0,
+            "n_replicates": 50,
+            "sample_non_release_rate": 0.0,
+            "sample_non_release_ci95": [
+              0.0,
+              0.0713
+            ],
+            "sample_any_flagged_rate": 0.0,
+            "sample_any_flagged_ci95": [
+              0.0,
+              0.0713
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 0.0,
+            "false_alarm_rate": 0.0,
+            "false_alarm_ci95": [
+              0.0,
+              0.0713
+            ],
+            "cell_fpr_in_batches": 0.0
+          },
+          "pct_10.0": {
+            "target_pct": 10.0,
+            "true_pct": 10.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1000,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 692.0,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.692,
+            "mean_precision": 1.0
+          },
+          "pct_1.0": {
+            "target_pct": 1.0,
+            "true_pct": 1.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 100,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 69.58,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6958,
+            "mean_precision": 1.0
+          },
+          "pct_0.1": {
+            "target_pct": 0.1,
+            "true_pct": 0.1,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 10,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 6.72,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.672,
+            "mean_precision": 1.0
+          },
+          "pct_0.01": {
+            "target_pct": 0.01,
+            "true_pct": 0.01,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1,
+            "n_replicates": 50,
+            "sample_non_release_rate": 0.7,
+            "sample_non_release_ci95": [
+              0.5625,
+              0.809
+            ],
+            "sample_any_flagged_rate": 0.7,
+            "sample_any_flagged_ci95": [
+              0.5625,
+              0.809
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 0.7,
+            "detection_rate": 0.7,
+            "detection_rate_ci95": [
+              0.5625,
+              0.809
+            ],
+            "mean_psc_cell_recall": 0.7,
+            "mean_precision": 0.7
+          }
+        }
+      },
+      "other_somatic": {
+        "n_held_out_negatives": 3930,
+        "n_studies": 32,
+        "rule_of_three_fpr_bound": 0.000763,
+        "cell_fpr_at_0.65": 0.0,
+        "cell_fpr_at_0.65_ci95": [
+          0.0,
+          0.000977
+        ],
+        "cell_fpr_at_0.50": 0.000254,
+        "cell_fpr_at_0.50_ci95": [
+          4.5e-05,
+          0.00144
+        ],
+        "levels": {
+          "pct_0.0": {
+            "target_pct": 0.0,
+            "true_pct": 0.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 0,
+            "n_replicates": 50,
+            "sample_non_release_rate": 0.0,
+            "sample_non_release_ci95": [
+              0.0,
+              0.0713
+            ],
+            "sample_any_flagged_rate": 0.0,
+            "sample_any_flagged_ci95": [
+              0.0,
+              0.0713
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 0.0,
+            "false_alarm_rate": 0.0,
+            "false_alarm_ci95": [
+              0.0,
+              0.0713
+            ],
+            "cell_fpr_in_batches": 0.0
+          },
+          "pct_10.0": {
+            "target_pct": 10.0,
+            "true_pct": 10.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1000,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 694.42,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6944,
+            "mean_precision": 1.0
+          },
+          "pct_1.0": {
+            "target_pct": 1.0,
+            "true_pct": 1.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 100,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 69.48,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6948,
+            "mean_precision": 1.0
+          },
+          "pct_0.1": {
+            "target_pct": 0.1,
+            "true_pct": 0.1,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 10,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 6.92,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.692,
+            "mean_precision": 1.0
+          },
+          "pct_0.01": {
+            "target_pct": 0.01,
+            "true_pct": 0.01,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1,
+            "n_replicates": 50,
+            "sample_non_release_rate": 0.6,
+            "sample_non_release_ci95": [
+              0.4618,
+              0.7239
+            ],
+            "sample_any_flagged_rate": 0.6,
+            "sample_any_flagged_ci95": [
+              0.4618,
+              0.7239
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 0.0,
+            "mean_tp_per_sample": 0.6,
+            "detection_rate": 0.6,
+            "detection_rate_ci95": [
+              0.4618,
+              0.7239
+            ],
+            "mean_psc_cell_recall": 0.6,
+            "mean_precision": 0.6
+          }
+        }
+      },
+      "all_non_psc_somatic": {
+        "n_held_out_negatives": 14399,
+        "n_studies": 87,
+        "rule_of_three_fpr_bound": 0.000208,
+        "cell_fpr_at_0.65": 0.020418,
+        "cell_fpr_at_0.65_ci95": [
+          0.018233,
+          0.022859
+        ],
+        "cell_fpr_at_0.50": 0.023682,
+        "cell_fpr_at_0.50_ci95": [
+          0.021323,
+          0.026296
+        ],
+        "levels": {
+          "pct_0.0": {
+            "target_pct": 0.0,
+            "true_pct": 0.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 0,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 205.62,
+            "mean_tp_per_sample": 0.0,
+            "false_alarm_rate": 1.0,
+            "false_alarm_ci95": [
+              0.9287,
+              1.0
+            ],
+            "cell_fpr_in_batches": 0.020562
+          },
+          "pct_10.0": {
+            "target_pct": 10.0,
+            "true_pct": 10.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1000,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 1.0,
+            "mean_fp_per_sample": 182.96,
+            "mean_tp_per_sample": 695.1,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6951,
+            "mean_precision": 0.7918
+          },
+          "pct_1.0": {
+            "target_pct": 1.0,
+            "true_pct": 1.0,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 100,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.74,
+            "mean_fp_per_sample": 203.18,
+            "mean_tp_per_sample": 69.94,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.6994,
+            "mean_precision": 0.2566
+          },
+          "pct_0.1": {
+            "target_pct": 0.1,
+            "true_pct": 0.1,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 10,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 201.62,
+            "mean_tp_per_sample": 7.18,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.718,
+            "mean_precision": 0.0344
+          },
+          "pct_0.01": {
+            "target_pct": 0.01,
+            "true_pct": 0.01,
+            "n_sample_cells": 10000,
+            "n_psc_spiked": 1,
+            "n_replicates": 50,
+            "sample_non_release_rate": 1.0,
+            "sample_non_release_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_any_flagged_rate": 1.0,
+            "sample_any_flagged_ci95": [
+              0.9287,
+              1.0
+            ],
+            "sample_quarantine_rate": 0.0,
+            "mean_fp_per_sample": 202.4,
+            "mean_tp_per_sample": 0.54,
+            "detection_rate": 1.0,
+            "detection_rate_ci95": [
+              0.9287,
+              1.0
+            ],
+            "mean_psc_cell_recall": 0.54,
+            "mean_precision": 0.0026
+          }
+        }
+      }
+    }
+  },
+  "limit_of_detection_fraction": "precision-limited_by_day2_day5_mesoderm_FPs",
+  "headline": "Strictly OOF 100k-cell real-cohort spike-in sweep (SCI-01 fix; never evaluates final_model.pkl on training cells)",
   "wet_lab_reference_lines": [
     {
       "label": "lncRNA flow (published LOD)",
