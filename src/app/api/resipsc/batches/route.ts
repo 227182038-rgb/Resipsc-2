@@ -1,14 +1,19 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { existsSync, readdirSync, readFileSync, statSync } from "fs";
 import path from "path";
 
 import { PROJECT_ROOT } from "@/lib/resipsc-server";
+import { requireRole, ROLES } from "@/lib/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** GET /api/resipsc/batches — list previous QC reports (newest first). */
-export async function GET() {
+export async function GET(req: NextRequest) {
+  // Authentication required
+  const authResult = await requireRole(req, [ROLES.OPERATOR, ROLES.REVIEWER, ROLES.ADMIN]);
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const dir = path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, "results", "qc_reports");
     if (!existsSync(dir)) {
@@ -52,7 +57,7 @@ export async function GET() {
     return NextResponse.json({ status: "ok", batches: valid, n: valid.length });
   } catch (err) {
     return NextResponse.json(
-      { status: "error", message: err instanceof Error ? err.message : String(err) },
+      { error: { code: "INTERNAL_ERROR", message: err instanceof Error ? err.message : String(err), id: "BATCHES_GET_001" } },
       { status: 500 },
     );
   }

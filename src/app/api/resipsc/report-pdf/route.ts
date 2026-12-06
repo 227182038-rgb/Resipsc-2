@@ -5,6 +5,7 @@ import path from "path";
 import { tmpdir } from "os";
 
 import { PROJECT_ROOT, pythonBin } from "@/lib/resipsc-server";
+import { requireRole, ROLES } from "@/lib/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,6 +18,10 @@ export const dynamic = "force-dynamic";
  * (results/qc_reports/X.json) or JSON-encoded.
  */
 export async function GET(req: NextRequest) {
+  // Authentication required
+  const authResult = await requireRole(req, [ROLES.OPERATOR, ROLES.REVIEWER, ROLES.ADMIN]);
+  if (authResult instanceof NextResponse) return authResult;
+
   const tmpDir = mkdtempSync(path.join(tmpdir(), "resipsc-pdf-"));
   try {
     const url = new URL(req.url);
@@ -35,7 +40,7 @@ export async function GET(req: NextRequest) {
     }
     if (!reportPath) {
       return NextResponse.json(
-        { status: "error", message: "path query parameter is required" },
+        { error: { code: "VALIDATION_ERROR", message: "path query parameter is required" } },
         { status: 400 },
       );
     }
@@ -45,7 +50,7 @@ export async function GET(req: NextRequest) {
       : path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, reportPath);
     if (!existsSync(abs)) {
       return NextResponse.json(
-        { status: "error", message: `report not found: ${reportPath}` },
+        { error: { code: "FILE_NOT_FOUND", message: `report not found: ${reportPath}` } },
         { status: 404 },
       );
     }
@@ -96,8 +101,7 @@ export async function GET(req: NextRequest) {
     if (proc.code !== 0 || !existsSync(outPdf)) {
       return NextResponse.json(
         {
-          status: "error",
-          message: "PDF rendering failed",
+          error: { code: "INTERNAL_ERROR", message: "PDF rendering failed", id: "REPORT_PDF_GET_001" },
           detail: proc.stderr.split("\n").slice(-8).join("\n").slice(0, 2000),
         },
         { status: 500 },
@@ -117,7 +121,7 @@ export async function GET(req: NextRequest) {
     });
   } catch (err) {
     return NextResponse.json(
-      { status: "error", message: err instanceof Error ? err.message : String(err) },
+      { error: { code: "INTERNAL_ERROR", message: err instanceof Error ? err.message : String(err), id: "REPORT_PDF_GET_002" } },
       { status: 500 },
     );
   } finally {

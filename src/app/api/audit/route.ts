@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import path from "path";
 
 import { PROJECT_ROOT, runPython } from "@/lib/resipsc-server";
+import { requireRole, ROLES } from "@/lib/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,6 +15,10 @@ export const dynamic = "force-dynamic";
  * Response includes the recomputed hash-chain integrity check.
  */
 export async function GET(req: NextRequest) {
+  // Authentication required
+  const authResult = await requireRole(req, [ROLES.REVIEWER, ROLES.ADMIN]);
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const url = new URL(req.url);
     const args = [
@@ -60,7 +65,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(parsed);
   } catch (err) {
     return NextResponse.json(
-      { status: "error", message: err instanceof Error ? err.message : String(err) },
+      { error: { code: "INTERNAL_ERROR", message: err instanceof Error ? err.message : String(err) } },
       { status: 500 },
     );
   }

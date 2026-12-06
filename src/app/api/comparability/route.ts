@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import path from "path";
 
 import { PROJECT_ROOT, runPython } from "@/lib/resipsc-server";
+import { requireRole, ROLES } from "@/lib/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,6 +15,10 @@ export const dynamic = "force-dynamic";
  * (seed 123) on the frozen golden corpus — a realistic promotion gate demo.
  */
 export async function POST(req: NextRequest) {
+  // Authentication required
+  const authResult = await requireRole(req, [ROLES.REVIEWER, ROLES.ADMIN]);
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const body = (await req.json().catch(() => ({}))) as {
       old?: string;
@@ -52,8 +57,7 @@ export async function POST(req: NextRequest) {
     if (!ok && parsed.status !== "ok") {
       return NextResponse.json(
         {
-          status: "error",
-          message: (parsed.message as string) ?? `comparability failed (exit ${code})`,
+          error: { code: "INTERNAL_ERROR", message: (parsed.message as string) ?? `comparability failed (exit ${code})`, id: "COMPARABILITY_POST_001" },
           detail: stderr.split("\n").slice(-8).join("\n").slice(0, 2000),
         },
         { status: 500 },
@@ -62,7 +66,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(parsed);
   } catch (err) {
     return NextResponse.json(
-      { status: "error", message: err instanceof Error ? err.message : String(err) },
+      { error: { code: "INTERNAL_ERROR", message: err instanceof Error ? err.message : String(err), id: "COMPARABILITY_POST_002" } },
       { status: 500 },
     );
   }

@@ -3,6 +3,7 @@ import { existsSync } from "fs";
 import path from "path";
 
 import { PROJECT_ROOT, parseLastJsonLine, pj, runPython, safeStr } from "@/lib/resipsc-server";
+import { requireRole, ROLES } from "@/lib/auth";
 
 function sanitizeReportPath(rawPath: string): string | null {
   if (!rawPath) return "";
@@ -15,6 +16,10 @@ function sanitizeReportPath(rawPath: string): string | null {
 }
 
 export async function POST(req: NextRequest) {
+  // Authentication required - requires ADMIN for electronic signatures
+  const authResult = await requireRole(req, [ROLES.ADMIN]);
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const body = (await req.json()) as Record<string, unknown>;
     const batchId = safeStr(body?.batch_id, 64).trim();
@@ -26,7 +31,7 @@ export async function POST(req: NextRequest) {
 
     if (!batchId || !signer) {
       return NextResponse.json(
-        { status: "error", message: "batch_id and signer are required" },
+        { error: { code: "VALIDATION_ERROR", message: "batch_id and signer are required" } },
         { status: 400 },
       );
     }
@@ -48,7 +53,7 @@ export async function POST(req: NextRequest) {
       const safeReport = sanitizeReportPath(rawReportPath);
       if (safeReport === null) {
         return NextResponse.json(
-          { status: "error", message: "Invalid report_path" },
+          { error: { code: "VALIDATION_ERROR", message: "Invalid report_path" } },
           { status: 400 },
         );
       }
@@ -64,15 +69,14 @@ export async function POST(req: NextRequest) {
     }
     return NextResponse.json(
       {
-        status: "error",
-        message: String(parsed?.message || "Electronic signature failed"),
+        error: { code: "INTERNAL_ERROR", message: String(parsed?.message || "Electronic signature failed"), id: "SIGN_POST_001" },
         detail: res.stderr.slice(-500),
       },
       { status: 500 },
     );
   } catch (err) {
     return NextResponse.json(
-      { status: "error", message: err instanceof Error ? err.message : String(err) },
+      { error: { code: "INTERNAL_ERROR", message: err instanceof Error ? err.message : String(err), id: "SIGN_POST_002" } },
       { status: 500 },
     );
   }

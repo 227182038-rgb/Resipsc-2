@@ -3,6 +3,7 @@ import { mkdirSync, readdirSync, rmSync, statSync, writeFileSync, existsSync } f
 import path from "path";
 
 import { PROJECT_ROOT } from "@/lib/resipsc-server";
+import { requireRole, ROLES } from "@/lib/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,6 +23,10 @@ const UPLOAD_ROOT = () =>
  *  - body is raw octet-stream; query carries uploadId/index/totalChunks.
  */
 export async function POST(req: NextRequest) {
+  // Authentication required
+  const authResult = await requireRole(req, [ROLES.OPERATOR, ROLES.REVIEWER, ROLES.ADMIN]);
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const url = new URL(req.url);
     const uploadId = (url.searchParams.get("uploadId") ?? "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
@@ -30,7 +35,7 @@ export async function POST(req: NextRequest) {
 
     if (!uploadId || !Number.isInteger(index) || index < 0) {
       return NextResponse.json(
-        { status: "error", message: "uploadId and index query params are required" },
+        { error: { code: "VALIDATION_ERROR", message: "uploadId and index query params are required" } },
         { status: 400 },
       );
     }
@@ -58,11 +63,11 @@ export async function POST(req: NextRequest) {
 
     const buf = Buffer.from(await req.arrayBuffer());
     if (buf.length === 0) {
-      return NextResponse.json({ status: "error", message: "empty chunk" }, { status: 400 });
+      return NextResponse.json({ error: { code: "VALIDATION_ERROR", message: "empty chunk" } }, { status: 400 });
     }
     if (buf.length > 16 * 1024 * 1024) {
       return NextResponse.json(
-        { status: "error", message: `chunk too large (${buf.length} bytes > 16 MB)` },
+        { error: { code: "PAYLOAD_TOO_LARGE", message: `chunk too large (${buf.length} bytes > 16 MB)` } },
         { status: 413 },
       );
     }
@@ -89,14 +94,18 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     return NextResponse.json(
-      { status: "error", message: err instanceof Error ? err.message : String(err) },
+      { error: { code: "INTERNAL_ERROR", message: err instanceof Error ? err.message : String(err), id: "CHUNK_POST_001" } },
       { status: 500 },
     );
   }
 }
 
 /** GET: list incomplete upload sessions (debug/monitoring). */
-export async function GET() {
+export async function GET(req: NextRequest) {
+  // Authentication required
+  const authResult = await requireRole(req, [ROLES.ADMIN]);
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const root = UPLOAD_ROOT();
     if (!existsSync(root)) {
@@ -113,7 +122,7 @@ export async function GET() {
     return NextResponse.json({ status: "ok", sessions });
   } catch (err) {
     return NextResponse.json(
-      { status: "error", message: err instanceof Error ? err.message : String(err) },
+      { error: { code: "INTERNAL_ERROR", message: err instanceof Error ? err.message : String(err), id: "CHUNK_GET_001" } },
       { status: 500 },
     );
   }

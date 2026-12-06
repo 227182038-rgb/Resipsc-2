@@ -11,6 +11,7 @@ import path from "path";
 import { freemem } from "os";
 
 import { PROJECT_ROOT, parseLastJsonLine, pythonBin } from "@/lib/resipsc-server";
+import { requireRole, ROLES } from "@/lib/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,12 +27,16 @@ export const dynamic = "force-dynamic";
  * sequential by protocol).
  */
 export async function POST(req: NextRequest) {
+  // Authentication required
+  const authResult = await requireRole(req, [ROLES.OPERATOR, ROLES.REVIEWER, ROLES.ADMIN]);
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     // memory guard before spawning Python (PART 3.6)
     const freeMb = freemem() / 1e6;
     if (freeMb < 400) {
       return NextResponse.json(
-        { status: "error", message: `Insufficient RAM: ${Math.round(freeMb)} MB free (< 400 MB)` },
+        { error: { code: "INSUFFICIENT_MEMORY", message: `Insufficient RAM: ${Math.round(freeMb)} MB free (< 400 MB)` } },
         { status: 507 },
       );
     }
@@ -45,7 +50,7 @@ export async function POST(req: NextRequest) {
     const uploadId = (body.uploadId ?? "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
     const batchId = (body.batchId ?? "").trim() || `ASSEMBLED-${uploadId.slice(0, 10).toUpperCase()}`;
     if (!uploadId) {
-      return NextResponse.json({ status: "error", message: "uploadId is required" }, { status: 400 });
+      return NextResponse.json({ error: { code: "VALIDATION_ERROR", message: "uploadId is required" } }, { status: 400 });
     }
 
     const sessionDir = path.join(
@@ -56,7 +61,7 @@ export async function POST(req: NextRequest) {
     );
     if (!existsSync(sessionDir)) {
       return NextResponse.json(
-        { status: "error", message: `no upload session found for ${uploadId}` },
+        { error: { code: "FILE_NOT_FOUND", message: `no upload session found for ${uploadId}` } },
         { status: 404 },
       );
     }
@@ -67,15 +72,14 @@ export async function POST(req: NextRequest) {
       .sort();
     if (parts.length === 0) {
       return NextResponse.json(
-        { status: "error", message: "no chunks received for this uploadId" },
+        { error: { code: "VALIDATION_ERROR", message: "no chunks received for this uploadId" } },
         { status: 400 },
       );
     }
     if (body.totalChunks && parts.length < body.totalChunks) {
       return NextResponse.json(
         {
-          status: "error",
-          message: `incomplete upload: ${parts.length}/${body.totalChunks} chunks`,
+          error: { code: "VALIDATION_ERROR", message: `incomplete upload: ${parts.length}/${body.totalChunks} chunks` },
         },
         { status: 400 },
       );
@@ -86,7 +90,7 @@ export async function POST(req: NextRequest) {
       0,
     );
     if (totalBytes === 0) {
-      return NextResponse.json({ status: "error", message: "assembled file is empty" }, { status: 400 });
+      return NextResponse.json({ error: { code: "VALIDATION_ERROR", message: "assembled file is empty" } }, { status: 400 });
     }
 
     // memory guard: the sequential stitch below needs ~1 chunk of RAM, but the
@@ -96,8 +100,7 @@ export async function POST(req: NextRequest) {
     if (freeMbForQc < neededMb) {
       return NextResponse.json(
         {
-          status: "error",
-          message: `Insufficient RAM for QC of a ${(totalBytes / 1e6).toFixed(0)} MB file: ${Math.round(freeMbForQc)} MB free (need ${Math.round(neededMb)})`,
+          error: { code: "INSUFFICIENT_MEMORY", message: `Insufficient RAM for QC of a ${(totalBytes / 1e6).toFixed(0)} MB file: ${Math.round(freeMbForQc)} MB free (need ${Math.round(neededMb)})` },
         },
         { status: 507 },
       );
@@ -121,13 +124,13 @@ export async function POST(req: NextRequest) {
       }
     } catch (e) {
       return NextResponse.json(
-        { status: "error", message: `stitch failed: ${e instanceof Error ? e.message : String(e)}` },
+        { error: { code: "INTERNAL_ERROR", message: `stitch failed: ${e instanceof Error ? e.message : String(e)}`, id: "ASSEMBLE_POST_001" } },
         { status: 500 },
       );
     }
     if (written !== totalBytes) {
       return NextResponse.json(
-        { status: "error", message: `size validation failed during stitch (${written} vs ${totalBytes} bytes)` },
+        { error: { code: "INTERNAL_ERROR", message: `size validation failed during stitch (${written} vs ${totalBytes} bytes)`, id: "ASSEMBLE_POST_002" } },
         { status: 500 },
       );
     }
@@ -212,8 +215,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     return NextResponse.json(
       {
-        status: "error",
-        message: err instanceof Error ? err.message : String(err),
+        error: { code: "INTERNAL_ERROR", message: err instanceof Error ? err.message : String(err), id: "ASSEMBLE_POST_003" },
         hint: "If the upload contained a partial JSON body, the file may be corrupt — re-upload.",
       },
       { status: 500 },
