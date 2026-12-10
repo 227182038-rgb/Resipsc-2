@@ -1,0 +1,1 @@
+- [auto-train-workflow](auto-train-workflow.md) — Automated training workflow for 2000 datasets
