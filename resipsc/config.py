@@ -119,3 +119,113 @@ def default_config() -> Config:
         spikein_replicates=3,
         n_jobs=min(4, max(1, (os.cpu_count() or 2) - 1)),
     )
+
+
+def config_for_2000_datasets(
+    target_datasets: int = 2000,
+    ram_gb: float = None,
+    cell_multiplier: float = 1.0,
+) -> Config:
+    """Generate a Config optimized for 2000+ datasets.
+
+    This config scales max_cells_per_dataset based on available RAM to ensure
+    the training matrix fits within memory constraints. Memory formula:
+    total_cells * n_features * 4 bytes (float32) / 1024^3 = GB
+
+    Args:
+        target_datasets: Target number of datasets (default 2000)
+        ram_gb: RAM in GB (auto-detected if None)
+        cell_multiplier: Cell count multiplier for tuning (1.0 = baseline)
+
+    Returns:
+        Config optimized for 2000-dataset scale
+    """
+    if ram_gb is None:
+        ram_gb = total_ram_gb()
+
+    # Memory budgeting: use at most 40% of RAM for training matrix
+    # with 1500 genes and float32 = 4 bytes per value
+    # max_cells = (ram_gb * 0.4 * 1024^3) / (target_datasets * 1500 * 4)
+    # Leave 40% headroom for model training overhead
+    max_cells = int((ram_gb * 0.4 * 1024 * 1024 * 1024) / (target_datasets * 1500 * 4))
+
+    # Ensure reasonable bounds based on typical biology
+    max_cells = min(max_cells, 2000)  # Cap at 2000 cells per dataset
+    max_cells = max(max_cells, 100)   # Minimum 100 cells per dataset
+
+    # Apply cell_multiplier if specified
+    max_cells = int(max_cells * cell_multiplier)
+
+    # Scale n_jobs for parallelization (respect CPU limits)
+    n_jobs = min(8, max(4, (os.cpu_count() or 4) - 2))
+
+    # Adjust training parameters based on RAM
+    ae_epochs = 15 if ram_gb >= 16 else 10
+    transformer_epochs = 3 if ram_gb >= 16 else 2
+    xgb_n_estimators = 100 if ram_gb >= 16 else 80
+    rf_n_estimators = 100 if ram_gb >= 16 else 80
+
+    # For 2000 datasets, we keep transformer disabled due to scale
+    # (can be enabled if memory permits and needed)
+    skip_transformer = True
+
+    return Config(
+        n_hvg=1500,
+        max_cells_per_dataset=max_cells,
+        random_state=42,
+        xgb_n_estimators=xgb_n_estimators,
+        xgb_max_depth=4,
+        xgb_learning_rate=0.1,
+        rf_n_estimators=rf_n_estimators,
+        svm_kernel="linear",
+        mlp_hidden=(64, 32) if ram_gb < 16 else (128, 64),
+        mlp_epochs=60 if ram_gb < 16 else 80,
+        ae_epochs=ae_epochs,
+        ae_latent=32,
+        transformer_epochs=transformer_epochs,
+        transformer_dim=32,
+        skip_transformer=skip_transformer,
+    )
+
+
+def validate_config_for_scale(config: Config, n_datasets: int) -> Dict[str, Any]:
+    """Validate that config can handle the specified number of datasets.
+
+    Returns a dict with validation results and recommendations.
+    """
+    ram_gb = total_ram_gb()
+    n_jobs = config.n_jobs or 4
+
+    # Estimate memory usage (conservative)
+    cells_per_dataset = config.max_cells_per_dataset
+    total_cells_est = cells_per_dataset * n_datasets
+    training_matrix_mb = total_cells_est * 1500 * 4 / 1024 / 1024  # float32
+
+    results = {
+        "valid": True,
+        "ram_gb": ram_gb,
+        "estimated_total_cells": total_cells_est,
+        "estimated_training_matrix_mb": training_matrix_mb,
+        "estimated_training_matrix_gb": training_matrix_mb / 1024,
+        "ram_margin_gb": ram_gb - training_matrix_mb / 1024,
+        "recommendations": [],
+    }
+
+    # Check if RAM is sufficient (need 3x for safety margin)
+    if training_matrix_mb / 1024 > ram_gb * 0.5:
+        results["valid"] = False
+        results["recommendations"].append(
+            f"RAM insufficient: training matrix ~{training_matrix_mb/1024:.1f}GB exceeds 50% of {ram_gb:.1f}GB RAM"
+        )
+
+    if n_datasets > 500:
+        results["recommendations"].append(
+            "Consider streaming/chunked matrix assembly for 500+ datasets"
+        )
+
+    if n_jobs < 4:
+        results["recommendations"].append(
+            f"Increase n_jobs (currently {n_jobs}) for better parallelization"
+        )
+
+    return results

@@ -1,0 +1,30 @@
+{
+  "scheme": "streaming-virtual-2000-datasets",
+  "model_version": "resipsc-v3.0.0-virtual",
+  "n_datasets": 50,
+  "cells_per_dataset": 262,
+  "batch_size": 25,
+  "chunk_size": 200,
+  "total_cells": 13100,
+  "n_hvg": 500,
+  "oof_metrics": {
+    "roc_auc": 0.4759,
+    "pr_auc": 0.1239,
+    "sensitivity": 0.0088,
+    "specificity": 0.9913,
+    "fpr": 0.0087,
+    "decision_threshold": 0.3598
+  },
+  "evt_calibration": {
+    "fitted": true,
+    "n_neg_fit": 11397,
+    "tail_quantile": 0.95,
+    "target_fpr": 0.008,
+    "u_anchor": 0.31572,
+    "gpd_shape_xi": -0.27795,
+    "gpd_scale_beta": 0.03071,
+    "exceed_prob": 0.05001,
+    "evt_cutoff_prob": 0.3598
+  },
+  "runtime_seconds": 110.9
+}

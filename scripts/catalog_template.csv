@@ -1,0 +1,18 @@
+# Catalog template for additional datasets
+# Copy this file to dataset_catalog.csv and fill in the paths to additional datasets
+#
+# Columns:
+# - dataset_id: Unique identifier for the dataset
+# - source_path: Full path to the dataset file (h5ad, mtx.gz, csv.gz, etc.)
+# - study_id: Study/group identifier for cross-validation
+# - folder_group: Folder/group name (e.g., "Additional", "GEO", "CellxGene")
+# - lineage: Cell lineage/tissue type (e.g., "pluripotent", "mesoderm", "ectoderm")
+# - protocol: Sequencing protocol (e.g., "10x Chromium", "Smart-seq2")
+# - psc_mode: Label mode - "pos" for PSC positive, "neg" for negative/somatic, "mixed_celltype" for mixed
+# - max_cells: Maximum cells to extract (optional, default from config)
+#
+# Example:
+# dataset_id,source_path,study_id,folder_group,lineage,protocol,psc_mode,max_cells
+# GEO_GSE123456,/path/to/GSE123456.h5ad,GSE123456,GEO,pluripotent,10x Chromium,pos,384
+# CELLXGENE_001,/path/to/dataset.h5ad,tissue_liver,Liver,ectoderm,10x Chromium,neg,200
+dataset_id,source_path,study_id,folder_group,lineage,protocol,psc_mode,max_cells

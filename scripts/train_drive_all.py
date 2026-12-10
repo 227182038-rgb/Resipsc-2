@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""train_drive_all.py — Automated ingestion & training on all 229 biological
-datasets from Google Drive:
+"""train_drive_all.py — Automated ingestion & training on real biological datasets
+to a maximum of 2000 datasets for ResiPSC v2 Final model training.
+
+Supports:
   - G:\\My Drive\\Datasets P&N Inventory\\Positive (51 files)
   - G:\\My Drive\\Datasets P&N Inventory\\Negative (67 files)
   - G:\\My Drive\\Datasets Resipsc (111 files)
+  - CellxGene public mosaic API datasets (up to 2000 total)
+  - Catalog CSV files (optional additional datasets)
 
 Pipeline:
   1. Parallel, resumable extraction via drive_corpus.py -> data/drive_extracted/
+     Supports up to 2000 datasets via build_extended_task_list()
   2. Strict leave-study-group-out 4-fold CV (zero gene/scaling leakage)
   3. Full production ResipscEnsemble fit on the entire real Drive corpus
   4. Empirical quantification & biomarker threshold calibration
@@ -43,7 +48,7 @@ from sklearn.metrics import (
 
 from resipsc.compliance.audit import AuditTrail
 from resipsc.compliance.model_card import generate_model_card
-from resipsc.config import default_config
+from resipsc.config import config_for_2000_datasets, default_config, validate_config_for_scale
 from resipsc.data.preprocessing import scale_with
 from resipsc.features.markers import CORE_MARKERS
 from resipsc.models.ensemble import MODEL_VERSION, ResipscEnsemble
@@ -56,6 +61,7 @@ from scripts.drive_corpus import (
     CACHE_DIR,
     MANDATORY_GENES,
     build_all_tasks,
+    build_extended_task_list,
     load_unit_npz,
     run_task,
 )
@@ -240,18 +246,34 @@ def _neg_core_bio_p95(units: List[Dict[str, Any]]) -> float:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--workers", type=int, default=2)
-    ap.add_argument("--extract-only", action="store_true")
-    ap.add_argument("--skip-extract", action="store_true")
+    ap = argparse.ArgumentParser(description="Train ResiPSC model on real biological datasets (up to 2000 max)")
+    ap.add_argument("--workers", type=int, default=2, help="Number of parallel workers for extraction")
+    ap.add_argument("--extract-only", action="store_true", help="Only perform extraction, skip training")
+    ap.add_argument("--skip-extract", action="store_true", help="Skip extraction, use cached data")
+    ap.add_argument("--target-datasets", type=int, default=2000, help="Target number of datasets (default 2000)")
+    ap.add_argument("--catalog-files", nargs="*", default=[], help="Paths to catalog CSV files")
+    ap.add_argument("--cellxgene-sample-rate", type=float, default=0.1, help="CellxGene API sample rate")
     args = ap.parse_args()
 
     t0 = time.time()
     seed_everything(42)
-    cfg = default_config()
-    print(f"=== V3.0 TRAINING ENV: {memory_status_mb()} | n_hvg={cfg.n_hvg} | workers={args.workers} ===", flush=True)
 
-    tasks, manifest = build_all_tasks()
+    # Use optimized config for target dataset scale
+    cfg = config_for_2000_datasets(target_datasets=args.target_datasets, ram_gb=None, cell_multiplier=1.0)
+
+    # Validate config for scale
+    validation = validate_config_for_scale(cfg, n_datasets=args.target_datasets)
+    if not validation["valid"]:
+        print("WARNING: Config validation issues: " + str(validation['recommendations']), flush=True)
+    print(f"=== V3.0 TRAINING ENV: {memory_status_mb()['total_mb']:.1f}MB | n_hvg={cfg.n_hvg} | max_cells/dataset={cfg.max_cells_per_dataset} | workers={args.workers} ===", flush=True)
+
+    # Build extended task list (supports up to 2000 datasets)
+    tasks, manifest = build_extended_task_list(
+        config_max_cells=cfg.max_cells_per_dataset,
+        catalog_files=args.catalog_files,
+        cellxgene_sample_rate=args.cellxgene_sample_rate,
+        target_datasets=args.target_datasets
+    )
     print(f"=== DRIVE CORPUS: {len(manifest)} biological files -> {len(tasks)} extraction units ===", flush=True)
 
     # --- STAGE 1: Extraction ------------------------------------------------
@@ -286,7 +308,7 @@ def main() -> int:
                     if res["status"] != "CACHED" or done % 25 == 0 or done == len(work):
                         print(f"  [{done}/{len(work)}] {res['unit_id']} | {res['status']} | cells={res.get('n_cells',0)} psc={res.get('n_psc',0)} ({res.get('seconds',0)}s)", flush=True)
 
-    # Save comprehensive 229-file ingestion manifest
+    # Save comprehensive ingestion manifest (supports up to 2000 files)
     for row in manifest:
         uid = row["unit_id"]
         tr = task_results.get(uid)
@@ -575,7 +597,7 @@ def main() -> int:
         },
         training_data=training_data,
         results_dir="results",
-        notes="Trained end-to-end on real Google Drive 229-file corpus with leave-study-out CV.",
+        notes=f"Trained end-to-end on real Google Drive corpus with leave-study-out CV. Scale: {len(manifest)} files, {total_cells} cells, {len(units)} units, {unique_studies} studies.",
     )
 
     try:
