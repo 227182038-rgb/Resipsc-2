@@ -114,7 +114,10 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD curl -f http://localhost:3000/api/health || exit 1
 
 # Start command - use production server, not dev
-CMD ["npm", "run", "start"]
+CMD ["node", ".next/server.js"]
+
+# Label for version tracking
+LABEL security.hardening.phase="3"
 
 # Labels for security scanning
 LABEL org.opencontainers.image.source="https://github.com/resipsc/resipsc" \
