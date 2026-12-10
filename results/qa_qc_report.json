@@ -1,0 +1,336 @@
+{
+  "timestamp": "2026-12-10T07:06:55.784985",
+  "passed": true,
+  "issue_counts": {
+    "code": 177,
+    "model": 0,
+    "regulatory": 0,
+    "documentation": 1
+  },
+  "issues": {
+    "code": [
+      {
+        "file": "build_comparative_pdf.py",
+        "line": 386,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "build_report_pdf.py",
+        "line": 358,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "create_resipsc_report.py",
+        "line": 302,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "create_resipsc_report.py",
+        "line": 305,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "create_resipsc_report.py",
+        "line": 309,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "fix_all_bom.py",
+        "line": 39,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "fix_bench2.py",
+        "line": 13,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "fix_bench3.py",
+        "line": 17,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "fix_benchmark.py",
+        "line": 19,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "fix_bench_complete.py",
+        "line": 10,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "fix_bench_complete.py",
+        "line": 18,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "fix_bench_final.py",
+        "line": 7,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "fix_bench_final.py",
+        "line": 11,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "fix_bench_final.py",
+        "line": 19,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "fix_bench_final2.py",
+        "line": 12,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "fix_bytes.py",
+        "line": 11,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "fix_line79.py",
+        "line": 7,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "fix_line79.py",
+        "line": 11,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "fix_line79.py",
+        "line": 19,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "fix_pipeline.py",
+        "line": 9,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "fix_pipeline_bytes.py",
+        "line": 11,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "fix_scvi.py",
+        "line": 10,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "run_v3_pipeline.py",
+        "line": 254,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "run_v3_pipeline.py",
+        "line": 256,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "run_v3_pipeline.py",
+        "line": 258,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 25,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 28,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 31,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 32,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 33,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 37,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 40,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 43,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 44,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 45,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 49,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 57,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 58,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 59,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 60,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 61,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 64,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 65,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 66,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 67,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 68,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "scan_drive.py",
+        "line": 69,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "resipsc\\cli.py",
+        "line": 42,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "resipsc\\cli.py",
+        "line": 50,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      },
+      {
+        "file": "resipsc\\cli.py",
+        "line": 53,
+        "severity": "warning",
+        "message": "Potential debug print statement"
+      }
+    ],
+    "model": [],
+    "regulatory": [],
+    "documentation": [
+      {
+        "file": "scripts\\run_benchmark.py",
+        "line": 1,
+        "severity": "warning",
+        "message": "Missing module docstring"
+      }
+    ]
+  },
+  "stats": {
+    "model_size_mb": 3.9,
+    "multisite_results.json_exists": true,
+    "spikein_results.json_exists": true,
+    "lineage_results.json_exists": true,
+    "gap_fix_summary.json_exists": true,
+    "model_card_exists": true,
+    "config_hash": "b22ded4e025cd53b",
+    "best_roc_auc": 0.8871,
+    "audit_event_count": 256,
+    "chained_events": 256
+  }
+}

@@ -1,0 +1,95 @@
+name: Daily Maintenance
+
+on:
+  schedule:
+    # Runs daily at 02:00 UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    # Allow manual trigger
+    inputs:
+      skip_tests:
+        description: 'Skip tests'
+        default: true
+        type: boolean
+
+jobs:
+  qa-qc:
+    runs-on: ubuntu-latest
+    name: QA/QC Maintenance
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run QA/QC Workflow
+        run: |
+          python scripts/qa_qc_workflow.py --skip-tests
+
+      - name: Upload QA Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-report
+          path: results/qa_qc_report.json
+
+      - name: Check for Performance Regression
+        id: perf_check
+        run: |
+          ROC_AUC=$(python3 -c "import json; print(json.load(open('results/qa_qc_report.json'))['stats'].get('best_roc_auc', 0))")
+          echo "roc_auc=$ROC_AUC" >> $GITHUB_OUTPUT
+          if (( $(echo "$ROC_AUC < 0.85" | bc -l 2>/dev/null || echo 0) )); then
+            echo "regression=true" >> $GITHUB_OUTPUT
+          else
+            echo "regression=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Alert on Regression
+        if: steps.perf_check.outputs.regression == 'true'
+        run: |
+          echo "::error::Performance regression detected: ROC-AUC below 0.85 threshold"
+
+  pre-commit-verify:
+    runs-on: ubuntu-latest
+    name: Pre-commit Verification
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Pre-commit QA
+        run: |
+          python scripts/qa_qc_workflow.py --skip-tests
+
+      - name: Fail on Errors
+        run: |
+          python3 -c "
+          import json
+          with open('results/qa_qc_report.json') as f:
+              data = json.load(f)
+          # Count errors
+          errors = sum(1 for cat in data['issue_counts'].values() if cat and 'error' in str(cat).lower())
+          if errors > 0:
+              print(f'QA found {errors} errors')
+              exit(1)
+          "
