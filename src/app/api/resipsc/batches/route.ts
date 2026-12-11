@@ -16,21 +16,21 @@ export async function GET(req: NextRequest) {
 
   try {
     const dir = path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, "results", "qc_reports");
-    if (!existsSync(dir)) {
+    if (!existsSync(/*turbopackIgnore: true*/ dir)) {
       return NextResponse.json({ status: "ok", batches: [], n: 0 });
     }
-    const files = readdirSync(dir)
+    const files = readdirSync(/*turbopackIgnore: true*/ dir)
       .filter((f) => f.endsWith(".json"))
       .map((f) => {
-        const full = path.join(dir, f);
-        const st = statSync(full);
+        const full = path.join(/*turbopackIgnore: true*/ dir, f);
+        const st = statSync(/*turbopackIgnore: true*/ full);
         return { f, full, mtime: st.mtimeMs };
       })
       .sort((a, b) => b.mtime - a.mtime);
 
     const batches = files.slice(0, 50).map(({ f, full, mtime }) => {
       try {
-        const r = JSON.parse(readFileSync(full, "utf-8")) as Record<string, unknown>;
+        const r = JSON.parse(readFileSync(/*turbopackIgnore: true*/ full, "utf-8")) as Record<string, unknown>;
         const rm = (r.report_metadata ?? {}) as Record<string, unknown>;
         return {
           file: `results/qc_reports/${f}`,
@@ -55,9 +55,9 @@ export async function GET(req: NextRequest) {
 
     const valid = batches.filter(Boolean) as NonNullable<(typeof batches)[number]>[];
     return NextResponse.json({ status: "ok", batches: valid, n: valid.length });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: { code: "INTERNAL_ERROR", message: err instanceof Error ? err.message : String(err), id: "BATCHES_GET_001" } },
+      { error: { code: "INTERNAL_ERROR", message: "Internal server error", id: "BATCHES_GET_001" } },
       { status: 500 },
     );
   }

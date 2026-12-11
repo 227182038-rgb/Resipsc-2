@@ -2,83 +2,133 @@ import { NextRequest, NextResponse } from "next/server";
 import { mkdirSync, readdirSync, rmSync, statSync, writeFileSync, existsSync } from "fs";
 import path from "path";
 
-import { PROJECT_ROOT } from "@/lib/resipsc-server";
+import { PROJECT_ROOT, sanitizeUploadedDataFilename } from "@/lib/resipsc-server";
 import { requireRole, ROLES } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const MAX_CHUNKS = 512;
+const MAX_CHUNK_BYTES = 16 * 1024 * 1024;
+const MAX_SESSION_BYTES = 1024 * 1024 * 1024; // 1 GB
+const MAX_ACTIVE_SESSIONS = 25;
+const RESERVED_UPLOAD_IDS = new Set(["assembled", "chunks"]);
 
 const UPLOAD_ROOT = () =>
   path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, "data", "uploads");
 
 /**
- * POST /api/resipsc/chunk — receive ONE 1 MB chunk of a file.
- *
- * Chunked upload protocol (PART 3.3):
- *  - uploads are SEQUENTIAL on the client (MAX_PARALLEL = 1) to avoid the
- *    race condition where parallel chunk 0 cleanup deletes sibling chunks;
- *  - each chunk is stored as data/uploads/<uploadId>/part_<index>.bin;
- *  - NEVER unlink on chunk 0 — cleanup only happens for sessions older
- *    than 2 hours (stale session sweep below);
- *  - body is raw octet-stream; query carries uploadId/index/totalChunks.
+ * POST /api/resipsc/chunk — receive ONE chunk of a file with bounds and extension checks.
  */
 export async function POST(req: NextRequest) {
-  // Authentication required
+  const limited = checkRateLimit(req, "resipsc_chunk", 240, 60_000);
+  if (limited) return limited;
+
   const authResult = await requireRole(req, [ROLES.OPERATOR, ROLES.REVIEWER, ROLES.ADMIN]);
   if (authResult instanceof NextResponse) return authResult;
 
   try {
     const url = new URL(req.url);
-    const uploadId = (url.searchParams.get("uploadId") ?? "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
+    const rawUploadId = (url.searchParams.get("uploadId") ?? "").trim();
+    const uploadId = rawUploadId.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
     const index = Number(url.searchParams.get("index") ?? "-1");
     const totalChunks = Number(url.searchParams.get("totalChunks") ?? "0");
+    const rawFileName = url.searchParams.get("fileName");
 
-    if (!uploadId || !Number.isInteger(index) || index < 0) {
+    if (
+      !uploadId ||
+      uploadId.length < 4 ||
+      uploadId !== rawUploadId ||
+      RESERVED_UPLOAD_IDS.has(uploadId.toLowerCase()) ||
+      !Number.isInteger(index) ||
+      index < 0 ||
+      !Number.isInteger(totalChunks) ||
+      totalChunks < 1 ||
+      totalChunks > MAX_CHUNKS ||
+      index >= totalChunks
+    ) {
       return NextResponse.json(
-        { error: { code: "VALIDATION_ERROR", message: "uploadId and index query params are required" } },
+        { error: { code: "VALIDATION_ERROR", message: "Invalid uploadId, index, or totalChunks query parameter" } },
         { status: 400 },
       );
     }
 
-    const sessionDir = path.join(UPLOAD_ROOT(), uploadId);
-    mkdirSync(sessionDir, { recursive: true });
+    if (rawFileName && !sanitizeUploadedDataFilename(rawFileName)) {
+      return NextResponse.json(
+        { error: { code: "VALIDATION_ERROR", message: "Unsupported file extension" } },
+        { status: 400 },
+      );
+    }
 
-    // stale session cleanup: remove dirs untouched for 2 hours (never our own)
+    const uploadRoot = UPLOAD_ROOT();
+    mkdirSync(/*turbopackIgnore: true*/ uploadRoot, { recursive: true });
+
+    // Stale session cleanup: remove upload session dirs untouched for 2 hours
     try {
       const now = Date.now();
-      for (const entry of readdirSync(UPLOAD_ROOT())) {
-        const d = path.join(UPLOAD_ROOT(), entry);
+      for (const entry of readdirSync(/*turbopackIgnore: true*/ uploadRoot)) {
+        const d = path.join(/*turbopackIgnore: true*/ uploadRoot, entry);
         try {
-          const st = statSync(d);
+          const st = statSync(/*turbopackIgnore: true*/ d);
           if (st.isDirectory() && now - st.mtimeMs > 2 * 3600 * 1000) {
-            rmSync(d, { recursive: true, force: true });
+            rmSync(/*turbopackIgnore: true*/ d, { recursive: true, force: true });
           }
         } catch {
           /* ignore */
         }
       }
     } catch {
-      /* uploads root may not exist yet */
+      /* ignore */
+    }
+
+    const sessionDir = path.join(/*turbopackIgnore: true*/ uploadRoot, uploadId);
+    if (!existsSync(/*turbopackIgnore: true*/ sessionDir)) {
+      const activeCount = readdirSync(/*turbopackIgnore: true*/ uploadRoot).filter((entry) => {
+        if (RESERVED_UPLOAD_IDS.has(entry.toLowerCase())) return false;
+        try {
+          return statSync(/*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ uploadRoot, entry)).isDirectory();
+        } catch {
+          return false;
+        }
+      }).length;
+      if (activeCount >= MAX_ACTIVE_SESSIONS) {
+        return NextResponse.json(
+          { error: { code: "TOO_MANY_SESSIONS", message: "Too many concurrent upload sessions active" } },
+          { status: 429 },
+        );
+      }
     }
 
     const buf = Buffer.from(await req.arrayBuffer());
     if (buf.length === 0) {
       return NextResponse.json({ error: { code: "VALIDATION_ERROR", message: "empty chunk" } }, { status: 400 });
     }
-    if (buf.length > 16 * 1024 * 1024) {
+    if (buf.length > MAX_CHUNK_BYTES) {
       return NextResponse.json(
         { error: { code: "PAYLOAD_TOO_LARGE", message: `chunk too large (${buf.length} bytes > 16 MB)` } },
         { status: 413 },
       );
     }
 
-    const partPath = path.join(sessionDir, `part_${String(index).padStart(6, "0")}.bin`);
-    writeFileSync(partPath, buf);
+    mkdirSync(/*turbopackIgnore: true*/ sessionDir, { recursive: true });
 
-    // report progress (received parts / declared total)
+    const currentBytes = readdirSync(/*turbopackIgnore: true*/ sessionDir)
+      .filter((f) => /^part_\d{6}\.bin$/.test(f))
+      .reduce((s, f) => s + statSync(/*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ sessionDir, f)).size, 0);
+    if (currentBytes + buf.length > MAX_SESSION_BYTES) {
+      return NextResponse.json(
+        { error: { code: "PAYLOAD_TOO_LARGE", message: "Upload session exceeds 1 GB quota" } },
+        { status: 413 },
+      );
+    }
+
+    const partPath = path.join(/*turbopackIgnore: true*/ sessionDir, `part_${String(index).padStart(6, "0")}.bin`);
+    writeFileSync(/*turbopackIgnore: true*/ partPath, buf);
+
     let received = 0;
     try {
-      received = readdirSync(sessionDir).filter((f) => f.endsWith(".bin")).length;
+      received = readdirSync(/*turbopackIgnore: true*/ sessionDir).filter((f) => f.endsWith(".bin")).length;
     } catch {
       received = 1;
     }
@@ -89,40 +139,42 @@ export async function POST(req: NextRequest) {
       index,
       bytes: buf.length,
       received_chunks: received,
-      total_chunks: totalChunks || null,
+      total_chunks: totalChunks,
       part_path: `data/uploads/${uploadId}/part_${String(index).padStart(6, "0")}.bin`,
     });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: { code: "INTERNAL_ERROR", message: err instanceof Error ? err.message : String(err), id: "CHUNK_POST_001" } },
+      { error: { code: "INTERNAL_ERROR", message: "Internal server error", id: "CHUNK_POST_001" } },
       { status: 500 },
     );
   }
 }
 
-/** GET: list incomplete upload sessions (debug/monitoring). */
+/** GET: list incomplete upload sessions (admin monitoring). */
 export async function GET(req: NextRequest) {
-  // Authentication required
   const authResult = await requireRole(req, [ROLES.ADMIN]);
   if (authResult instanceof NextResponse) return authResult;
 
   try {
     const root = UPLOAD_ROOT();
-    if (!existsSync(root)) {
+    if (!existsSync(/*turbopackIgnore: true*/ root)) {
       return NextResponse.json({ status: "ok", sessions: [] });
     }
-    const sessions = readdirSync(root)
-      .filter((d) => statSync(path.join(root, d)).isDirectory())
+    const sessions = readdirSync(/*turbopackIgnore: true*/ root)
+      .filter((d) => !RESERVED_UPLOAD_IDS.has(d.toLowerCase()) && statSync(/*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ root, d)).isDirectory())
       .map((d) => {
-        const dir = path.join(root, d);
-        const parts = readdirSync(dir).filter((f) => f.endsWith(".bin"));
-        const bytes = parts.reduce((s, f) => s + statSync(path.join(dir, f)).size, 0);
-        return { uploadId: d, parts: parts.length, bytes, modified: statSync(dir).mtime.toISOString() };
+        const dir = path.join(/*turbopackIgnore: true*/ root, d);
+        const parts = readdirSync(/*turbopackIgnore: true*/ dir).filter((f) => f.endsWith(".bin"));
+        const bytes = parts.reduce(
+          (s, f) => s + statSync(/*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ dir, f)).size,
+          0,
+        );
+        return { uploadId: d, parts: parts.length, bytes, modified: statSync(/*turbopackIgnore: true*/ dir).mtime.toISOString() };
       });
     return NextResponse.json({ status: "ok", sessions });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: { code: "INTERNAL_ERROR", message: err instanceof Error ? err.message : String(err), id: "CHUNK_GET_001" } },
+      { error: { code: "INTERNAL_ERROR", message: "Internal server error", id: "CHUNK_GET_001" } },
       { status: 500 },
     );
   }

@@ -115,8 +115,12 @@ def run_lint_check(project_root: Path) -> Tuple[List[Issue], List[str]]:
     issues = []
     suggestions = []
 
-    # Check for common patterns
-    py_files = list(project_root.glob('**/*.py'))
+    # Check for common patterns (skip virtualenvs, build dirs, and vendored code)
+    excluded_dirs = {'venv', '.venv', 'node_modules', '.next', '.git', 'E--', '__pycache__'}
+    py_files = [
+        p for p in project_root.glob('**/*.py')
+        if not any(part in excluded_dirs for part in p.relative_to(project_root).parts)
+    ]
 
     for py_file in py_files[:50]:  # Limit for performance
         try:
@@ -467,7 +471,7 @@ def check_compliance_modules(project_root: Path) -> Tuple[List[Issue], List[str]
         module_path = compliance_dir / module
         if not module_path.exists():
             issues.append(Issue(
-                file=f'reipsc/compliance/{module}',
+                file=f'resipsc/compliance/{module}',
                 line=0,
                 severity='warning',
                 message=f'Compliance module missing: {module}',

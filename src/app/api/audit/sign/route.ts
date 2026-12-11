@@ -1,37 +1,53 @@
 import { NextRequest, NextResponse } from "next/server";
 import { existsSync } from "fs";
-import path from "path";
 
-import { PROJECT_ROOT, parseLastJsonLine, pj, runPython, safeStr } from "@/lib/resipsc-server";
-import { requireRole, ROLES } from "@/lib/auth";
+import {
+  PROJECT_ROOT,
+  parseLastJsonLine,
+  pj,
+  runPython,
+  safeStr,
+  sanitizeBatchId,
+  sanitizePathUnderRoot,
+} from "@/lib/resipsc-server";
+import { requireRole, ROLES, verifySigningCredential } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
 
-function sanitizeReportPath(rawPath: string): string | null {
-  if (!rawPath) return "";
-  if (rawPath.includes("..") || rawPath.includes("\0")) return null;
-  const abs = path.isAbsolute(rawPath) ? rawPath : pj(PROJECT_ROOT, rawPath);
-  const rootNorm = path.normalize(PROJECT_ROOT);
-  const absNorm = path.normalize(abs);
-  if (!absNorm.startsWith(rootNorm + path.sep) && absNorm !== rootNorm) return null;
-  return existsSync(absNorm) ? absNorm : null;
+function safeCliText(raw: unknown, fallback: string, maxLen: number): string {
+  const val = safeStr(raw, maxLen).trim().replace(/^-+/, "");
+  return val || fallback;
 }
 
 export async function POST(req: NextRequest) {
-  // Authentication required - requires ADMIN for electronic signatures
+  const limited = checkRateLimit(req, "audit_sign", 20, 60_000);
+  if (limited) return limited;
+
   const authResult = await requireRole(req, [ROLES.ADMIN]);
   if (authResult instanceof NextResponse) return authResult;
 
   try {
-    const body = (await req.json()) as Record<string, unknown>;
-    const batchId = safeStr(body?.batch_id, 64).trim();
-    const signer = safeStr(body?.signer, 120).trim();
-    const role = safeStr(body?.role, 80).trim() || "QA Reviewer";
-    const meaning = safeStr(body?.meaning, 120).trim() || "QA Disposition Review & Approval";
-    const reason = safeStr(body?.reason, 300).trim() || meaning;
+    const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+
+    // 21 CFR Part 11 (§11.200): require password/credential re-verification at signing time
+    const credential = typeof body?.credential === "string" ? body.credential : undefined;
+    const reauth = verifySigningCredential(authResult.userId, credential);
+    if (!reauth.ok) {
+      return NextResponse.json(
+        { error: { code: reauth.code, message: `Signature re-authentication failed: ${reauth.message}` } },
+        { status: reauth.status },
+      );
+    }
+
+    const batchId = sanitizeBatchId(body?.batch_id, "");
+    const signer = safeCliText(body?.signer, authResult.userId, 120);
+    const role = safeCliText(body?.role, "QA Reviewer", 80);
+    const meaning = safeCliText(body?.meaning, "QA Disposition Review & Approval", 120);
+    const reason = safeCliText(body?.reason, meaning, 300);
     const rawReportPath = safeStr(body?.report_path, 400).trim();
 
     if (!batchId || !signer) {
       return NextResponse.json(
-        { error: { code: "VALIDATION_ERROR", message: "batch_id and signer are required" } },
+        { error: { code: "VALIDATION_ERROR", message: "Valid batch_id and signer are required" } },
         { status: 400 },
       );
     }
@@ -41,7 +57,7 @@ export async function POST(req: NextRequest) {
       "--batch-id",
       batchId,
       "--signer",
-      signer,
+      `${signer} [session:${authResult.userId}]`,
       "--role",
       role,
       "--meaning",
@@ -50,16 +66,17 @@ export async function POST(req: NextRequest) {
       reason,
     ];
     if (rawReportPath) {
-      const safeReport = sanitizeReportPath(rawReportPath);
-      if (safeReport === null) {
+      const safeReport = sanitizePathUnderRoot(rawReportPath, {
+        subdirs: ["results"],
+        extensions: [".json"],
+      });
+      if (!safeReport || !existsSync(/*turbopackIgnore: true*/ safeReport)) {
         return NextResponse.json(
           { error: { code: "VALIDATION_ERROR", message: "Invalid report_path" } },
           { status: 400 },
         );
       }
-      if (safeReport) {
-        args.push("--report-path", safeReport);
-      }
+      args.push("--report-path", safeReport);
     }
 
     const res = await runPython(args, 30_000);
@@ -70,13 +87,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error: { code: "INTERNAL_ERROR", message: String(parsed?.message || "Electronic signature failed"), id: "SIGN_POST_001" },
-        detail: res.stderr.slice(-500),
       },
       { status: 500 },
     );
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: { code: "INTERNAL_ERROR", message: err instanceof Error ? err.message : String(err), id: "SIGN_POST_002" } },
+      { error: { code: "INTERNAL_ERROR", message: "Internal server error", id: "SIGN_POST_002" } },
       { status: 500 },
     );
   }

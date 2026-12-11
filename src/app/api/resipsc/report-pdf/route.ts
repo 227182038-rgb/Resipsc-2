@@ -4,30 +4,41 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "fs";
 import path from "path";
 import { tmpdir } from "os";
 
-import { PROJECT_ROOT, pythonBin } from "@/lib/resipsc-server";
+import {
+  PROJECT_ROOT,
+  buildSubprocessEnv,
+  pythonBin,
+  sanitizePathUnderRoot,
+} from "@/lib/resipsc-server";
 import { requireRole, ROLES } from "@/lib/auth";
+import { acquireConcurrencySlot, checkRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
  * GET /api/resipsc/report-pdf?path=<json-or-plain>
- *
- * Renders the 14-page QC report PDF via scripts/render_qc_pdf.py and
- * streams it back. The `path` query parameter may be plain
- * (results/qc_reports/X.json) or JSON-encoded.
  */
 export async function GET(req: NextRequest) {
-  // Authentication required
+  const limited = checkRateLimit(req, "resipsc_pdf", 20, 60_000);
+  if (limited) return limited;
+
   const authResult = await requireRole(req, [ROLES.OPERATOR, ROLES.REVIEWER, ROLES.ADMIN]);
   if (authResult instanceof NextResponse) return authResult;
+
+  const releaseSlot = acquireConcurrencySlot("pdf", 2);
+  if (!releaseSlot) {
+    return NextResponse.json(
+      { error: { code: "BUSY", message: "PDF renderer busy. Try again shortly." } },
+      { status: 429 },
+    );
+  }
 
   const tmpDir = mkdtempSync(path.join(tmpdir(), "resipsc-pdf-"));
   try {
     const url = new URL(req.url);
     const raw = url.searchParams.get("path") ?? "";
 
-    // accept both plain and JSON-encoded path values
     let reportPath = raw;
     if (raw.startsWith("%22") || raw.startsWith('"') || raw.startsWith("%7B")) {
       try {
@@ -45,31 +56,28 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const abs = path.isAbsolute(reportPath)
-      ? reportPath
-      : path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, reportPath);
-    if (!existsSync(abs)) {
+    const abs = sanitizePathUnderRoot(reportPath, {
+      subdirs: ["results"],
+      extensions: [".json"],
+    });
+    if (!abs) {
       return NextResponse.json(
-        { error: { code: "FILE_NOT_FOUND", message: `report not found: ${reportPath}` } },
+        { error: { code: "INVALID_PATH", message: "Invalid report path: must be a .json file under results/" } },
+        { status: 400 },
+      );
+    }
+    if (!existsSync(/*turbopackIgnore: true*/ abs)) {
+      return NextResponse.json(
+        { error: { code: "FILE_NOT_FOUND", message: "Report file not found" } },
         { status: 404 },
       );
     }
 
-    const outPdf = path.join(tmpDir, "report.pdf");
+    const outPdf = path.join(/*turbopackIgnore: true*/ tmpDir, "report.pdf");
     const proc = await new Promise<{ code: number; stdout: string; stderr: string }>((resolve) => {
-      const env: Record<string, string> = {
-        PYTHONWARNINGS: "ignore",
-        PYTHONUNBUFFERED: "1",
-        OMP_NUM_THREADS: "4",
-        MKL_NUM_THREADS: "4",
-        OPENBLAS_NUM_THREADS: "4",
-      };
-      for (const [k, v] of Object.entries(process.env)) {
-        if (k === "DATABASE_URL" || k === "DATABASE_URL_FILE") continue;
-        if (typeof v === "string") env[k] = v;
-      }
+      const bin = pythonBin();
       const p = spawn(
-        pythonBin(),
+        /*turbopackIgnore: true*/ bin,
         [
           path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, "scripts", "render_qc_pdf.py"),
           "--report",
@@ -77,7 +85,7 @@ export async function GET(req: NextRequest) {
           "--out",
           outPdf,
         ],
-        { cwd: PROJECT_ROOT, env: env as unknown as NodeJS.ProcessEnv },
+        { cwd: PROJECT_ROOT, env: buildSubprocessEnv() },
       );
       let stdout = "";
       let stderr = "";
@@ -98,18 +106,20 @@ export async function GET(req: NextRequest) {
       });
     });
 
-    if (proc.code !== 0 || !existsSync(outPdf)) {
+    if (proc.code !== 0 || !existsSync(/*turbopackIgnore: true*/ outPdf)) {
       return NextResponse.json(
         {
           error: { code: "INTERNAL_ERROR", message: "PDF rendering failed", id: "REPORT_PDF_GET_001" },
-          detail: proc.stderr.split("\n").slice(-8).join("\n").slice(0, 2000),
+          ...(process.env.NODE_ENV !== "production"
+            ? { detail: proc.stderr.split("\n").slice(-8).join("\n").slice(0, 1000) }
+            : {}),
         },
         { status: 500 },
       );
     }
 
-    const bytes = readFileSync(outPdf);
-    const batchHint = path.basename(abs).split("_")[0];
+    const bytes = readFileSync(/*turbopackIgnore: true*/ outPdf);
+    const batchHint = path.basename(abs).split("_")[0].replace(/[^a-zA-Z0-9_-]/g, "_") || "batch";
     return new NextResponse(new Uint8Array(bytes), {
       status: 200,
       headers: {
@@ -119,14 +129,15 @@ export async function GET(req: NextRequest) {
         "Cache-Control": "no-store",
       },
     });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: { code: "INTERNAL_ERROR", message: err instanceof Error ? err.message : String(err), id: "REPORT_PDF_GET_002" } },
+      { error: { code: "INTERNAL_ERROR", message: "Internal server error", id: "REPORT_PDF_GET_002" } },
       { status: 500 },
     );
   } finally {
+    releaseSlot();
     try {
-      rmSync(tmpDir, { recursive: true, force: true });
+      rmSync(/*turbopackIgnore: true*/ tmpDir, { recursive: true, force: true });
     } catch {
       /* best effort */
     }

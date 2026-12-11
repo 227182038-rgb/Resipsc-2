@@ -28,7 +28,9 @@ import {
   FileUp,
   FlaskConical,
   Gauge,
+  KeyRound,
   Loader2,
+  LogOut,
   Microscope,
   RefreshCw,
   Server,
@@ -87,15 +89,34 @@ function sstr(v: unknown, max = 200): string {
   if (typeof v === "number" || typeof v === "boolean") return String(v);
   return "";
 }
+function apiErrorMsg(json: AnyRec, fallback: string): string {
+  const errObj = rec(json.error);
+  return sstr(errObj.message, 300) || sstr(json.message, 300) || fallback;
+}
+
+type Role = "operator" | "reviewer" | "admin";
+interface SessionUser {
+  userId: string;
+  role: Role;
+}
 
 /* ================================================================== */
 /* main page                                                            */
 /* ================================================================== */
 
 export default function Home() {
+  const [authChecked, setAuthChecked] = useState(false);
+  const [sessionUser, setSessionUser] = useState<SessionUser | null>(null);
+  const [authConfigured, setAuthConfigured] = useState(true);
+  const [loginUserId, setLoginUserId] = useState("qa-admin");
+  const [loginRole, setLoginRole] = useState<Role>("admin");
+  const [loginAccessCode, setLoginAccessCode] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authErr, setAuthErr] = useState<string | null>(null);
+
   const [api, setApi] = useState<AnyRec | null>(null);
   const [apiErr, setApiErr] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   const [batchId, setBatchId] = useState("BATCH-001");
   const [report, setReport] = useState<QcReport | null>(null);
@@ -111,26 +132,123 @@ export default function Home() {
   const [pdfBusy, setPdfBusy] = useState(false);
   const [comparability, setComparability] = useState<AnyRec | null>(null);
   const [compBusy, setCompBusy] = useState(false);
+  const [compErr, setCompErr] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
+
+  const fetchBenchmarksData = useCallback(async (): Promise<AnyRec> => {
+    const res = await fetch("/api/resipsc", { cache: "no-store" });
+    const json = (await res.json().catch(() => ({}))) as AnyRec;
+    if (!res.ok || json.status !== "ok") {
+      throw new Error(apiErrorMsg(json, `API error (HTTP ${res.status})`));
+    }
+    return json;
+  }, []);
 
   const loadBenchmarks = useCallback(async () => {
     setLoading(true);
     setApiErr(null);
     try {
-      const res = await fetch("/api/resipsc", { cache: "no-store" });
-      const json = (await res.json()) as AnyRec;
-      if (json.status !== "ok") throw new Error(sstr(json.message, 300) || "API error");
+      const json = await fetchBenchmarksData();
       setApi(json);
     } catch (e) {
       setApiErr(e instanceof Error ? e.message : String(e));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fetchBenchmarksData]);
 
   useEffect(() => {
-    void loadBenchmarks();
-  }, [loadBenchmarks]);
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/auth/session", { cache: "no-store" });
+        const json = (await res.json().catch(() => ({}))) as AnyRec;
+        if (cancelled) return;
+        setAuthConfigured(json.authConfigured !== false);
+        if (json.authenticated && json.user && typeof json.user === "object") {
+          const u = rec(json.user);
+          const roleVal = sstr(u.role, 20);
+          const role: Role =
+            roleVal === "admin" || roleVal === "reviewer" || roleVal === "operator"
+              ? roleVal
+              : "operator";
+          setSessionUser({ userId: sstr(u.userId, 64) || "operator", role });
+          setLoading(true);
+          try {
+            const data = await fetchBenchmarksData();
+            if (!cancelled) setApi(data);
+          } catch (e) {
+            if (!cancelled) setApiErr(e instanceof Error ? e.message : String(e));
+          } finally {
+            if (!cancelled) setLoading(false);
+          }
+        }
+      } catch {
+        if (!cancelled) setAuthErr("Unable to verify session status");
+      } finally {
+        if (!cancelled) setAuthChecked(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchBenchmarksData]);
+
+  const handleSignIn = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      setAuthBusy(true);
+      setAuthErr(null);
+      try {
+        const res = await fetch("/api/auth/session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: loginUserId.trim() || "operator",
+            role: loginRole,
+            accessCode: loginAccessCode,
+          }),
+        });
+        const json = (await res.json().catch(() => ({}))) as AnyRec;
+        if (!res.ok || json.status !== "ok") {
+          throw new Error(apiErrorMsg(json, `Sign-in failed (HTTP ${res.status})`));
+        }
+        const u = rec(json.user);
+        const serverRoleVal = sstr(u.role, 20);
+        const serverRole: Role =
+          serverRoleVal === "admin" || serverRoleVal === "reviewer" || serverRoleVal === "operator"
+            ? serverRoleVal
+            : loginRole;
+        setSessionUser({
+          userId: sstr(u.userId, 64) || loginUserId.trim(),
+          role: serverRole,
+        });
+        setLoginAccessCode("");
+        await loadBenchmarks();
+      } catch (err) {
+        setAuthErr(err instanceof Error ? err.message : String(err));
+      } finally {
+        setAuthBusy(false);
+      }
+    },
+    [loginUserId, loginRole, loginAccessCode, loadBenchmarks],
+  );
+
+  const handleSignOut = useCallback(async () => {
+    try {
+      await fetch("/api/auth/session", { method: "DELETE" });
+    } catch {
+      /* ignore network failure during local sign-out cleanup */
+    } finally {
+      setSessionUser(null);
+      setApi(null);
+      setApiErr(null);
+      setReport(null);
+      setComparability(null);
+      setCompErr(null);
+      setQcErr(null);
+    }
+  }, []);
 
   /* ------------------- QC: Method 1 (async streaming job queue + sync fallback) ------------------- */
   const runQcOnPath = useCallback(
@@ -158,11 +276,11 @@ export default function Home() {
               const status = sstr(j.status, 24);
               const cd = Number(j.chunks_done) || 0;
               const ct = Number(j.chunks_total) || 0;
-              const pct = Number(j.progress_pct) || 0;
+              const pctVal = Number(j.progress_pct) || 0;
               setQcBusy(
                 ct > 0
-                  ? `Streaming QC (${sstr(j.stage, 24)}): chunk ${cd}/${ct} (${pct.toFixed(0)}%)…`
-                  : `Streaming QC (${sstr(j.stage, 24)}): ${pct.toFixed(0)}%…`,
+                  ? `Streaming QC (${sstr(j.stage, 24)}): chunk ${cd}/${ct} (${pctVal.toFixed(0)}%)…`
+                  : `Streaming QC (${sstr(j.stage, 24)}): ${pctVal.toFixed(0)}%…`,
               );
               if (status === "COMPLETED" && j.result && typeof j.result === "object") {
                 const rep = j.result as AnyRec;
@@ -184,9 +302,9 @@ export default function Home() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ filePath, batchId: targetBatch }),
         });
-        const json = (await res.json()) as AnyRec;
+        const json = (await res.json().catch(() => ({}))) as AnyRec;
         if (!res.ok || json.status !== "ok") {
-          throw new Error(sstr(json.message, 400) || `QC failed (HTTP ${res.status})`);
+          throw new Error(apiErrorMsg(json, `QC failed (HTTP ${res.status})`));
         }
         setReport(json as QcReport);
         setBatchId(sstr(json.batch_id, 40) || targetBatch);
@@ -199,49 +317,9 @@ export default function Home() {
     [batchId],
   );
 
-  /* ------------------- QC: Methods 2 & 3 (file) ------------------- */
-  const runQcOnFile = useCallback(
-    async (file: File, id?: string) => {
-      const useBatchId = id || batchId || "BATCH-UPLOAD";
-      setQcErr(null);
-      setReport(null);
-
-      if (file.size <= 5 * 1024 * 1024) {
-        // ---- Method 2: direct multipart upload --------------------
-        setQcBusy(`Uploading ${file.name} (${(file.size / 1e6).toFixed(2)} MB) directly…`);
-        try {
-          const form = new FormData();
-          form.append("file", file);
-          form.append("batchId", useBatchId);
-          const res = await fetch("/api/resipsc", { method: "POST", body: form });
-          const json = (await res.json()) as AnyRec;
-          if (!res.ok || json.status !== "ok") {
-            // fall back to chunked upload if direct fails (spec 5.1)
-            await chunkedUpload(file, useBatchId);
-            return;
-          }
-          setReport(json as QcReport);
-        } catch {
-          // network hiccup — retry once via chunked path
-          await chunkedUpload(file, useBatchId);
-        } finally {
-          setQcBusy(null);
-        }
-      } else {
-        // ---- Method 3: sequential chunked upload --------------------
-        await chunkedUpload(file, useBatchId);
-      }
-    },
-    [batchId],
-  );
-
+  /* ------------------- QC: Method 3 (sequential chunked upload) ------------------- */
   const chunkedUpload = useCallback(
     async (file: File, useBatchId: string) => {
-      // PART 3.3: SEQUENTIAL uploads (MAX_PARALLEL = 1) — never parallel.
-      // Chunk size is adaptive for memory safety on modest servers:
-      // 1 MB (spec default) for files up to 100 MB; 16 MB above that, which
-      // caps the request count for very large uploads without changing the
-      // sequential protocol or the stitch logic.
       const CHUNK = file.size > 100 * 1024 * 1024 ? 16 * 1024 * 1024 : 1024 * 1024;
       const totalChunks = Math.ceil(file.size / CHUNK);
       const uploadId = `up_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
@@ -255,17 +333,18 @@ export default function Home() {
           const blob = file.slice(i * CHUNK, Math.min((i + 1) * CHUNK, file.size));
           const buf = await blob.arrayBuffer();
 
-          // 3 retries per chunk with exponential backoff (1s, 2s, 3s)
           let ok = false;
           let lastErr = "";
           for (let attempt = 0; attempt < 3 && !ok; attempt++) {
             try {
               const res = await fetch(
-                `/api/resipsc/chunk?uploadId=${encodeURIComponent(uploadId)}&index=${i}&totalChunks=${totalChunks}`,
+                `/api/resipsc/chunk?uploadId=${encodeURIComponent(uploadId)}&index=${i}&totalChunks=${totalChunks}&fileName=${encodeURIComponent(file.name)}`,
                 { method: "POST", body: buf },
               );
-              const json = (await res.json()) as AnyRec;
-              if (!res.ok || json.status !== "ok") throw new Error(sstr(json.message, 200) || `chunk ${i} failed`);
+              const json = (await res.json().catch(() => ({}))) as AnyRec;
+              if (!res.ok || json.status !== "ok") {
+                throw new Error(apiErrorMsg(json, `chunk ${i} failed (HTTP ${res.status})`));
+              }
               ok = true;
             } catch (e) {
               lastErr = e instanceof Error ? e.message : String(e);
@@ -299,9 +378,9 @@ export default function Home() {
             batchId: useBatchId,
           }),
         });
-        const json = (await res.json()) as AnyRec;
+        const json = (await res.json().catch(() => ({}))) as AnyRec;
         if (!res.ok || json.status !== "ok") {
-          throw new Error(sstr(json.message, 400) || `assembly failed (HTTP ${res.status})`);
+          throw new Error(apiErrorMsg(json, `assembly failed (HTTP ${res.status})`));
         }
         setReport(json as QcReport);
       } catch (e) {
@@ -312,6 +391,46 @@ export default function Home() {
       }
     },
     [],
+  );
+
+  /* ------------------- QC: Methods 2 & 3 (file) ------------------- */
+  const runQcOnFile = useCallback(
+    async (file: File, id?: string) => {
+      const useBatchId = id || batchId || "BATCH-UPLOAD";
+      setQcErr(null);
+      setReport(null);
+
+      if (file.size <= 5 * 1024 * 1024) {
+        // ---- Method 2: direct multipart upload --------------------
+        setQcBusy(`Uploading ${file.name} (${(file.size / 1e6).toFixed(2)} MB) directly…`);
+        try {
+          const form = new FormData();
+          form.append("file", file);
+          form.append("batchId", useBatchId);
+          const res = await fetch("/api/resipsc", { method: "POST", body: form });
+          const json = (await res.json().catch(() => ({}))) as AnyRec;
+          if (!res.ok || json.status !== "ok") {
+            if (res.status === 401 || res.status === 403) {
+              throw new Error(apiErrorMsg(json, `Unauthorized (HTTP ${res.status})`));
+            }
+            await chunkedUpload(file, useBatchId);
+            return;
+          }
+          setReport(json as QcReport);
+        } catch (err) {
+          if (err instanceof Error && /Unauthorized|Authentication|Insufficient permissions/i.test(err.message)) {
+            setQcErr(err.message);
+          } else {
+            await chunkedUpload(file, useBatchId);
+          }
+        } finally {
+          setQcBusy(null);
+        }
+      } else {
+        await chunkedUpload(file, useBatchId);
+      }
+    },
+    [batchId, chunkedUpload],
   );
 
   /* ------------------- PDF download ------------------- */
@@ -326,7 +445,7 @@ export default function Home() {
       );
       if (!res.ok) {
         const j = (await res.json().catch(() => ({}))) as AnyRec;
-        throw new Error(sstr(j.message, 300) || `PDF failed (HTTP ${res.status})`);
+        throw new Error(apiErrorMsg(j, `PDF failed (HTTP ${res.status})`));
       }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -347,16 +466,20 @@ export default function Home() {
   /* ------------------- comparability ------------------- */
   const runComparability = useCallback(async () => {
     setCompBusy(true);
+    setCompErr(null);
     try {
       const res = await fetch("/api/comparability", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ trainCandidate: true }),
       });
-      const json = (await res.json()) as AnyRec;
+      const json = (await res.json().catch(() => ({}))) as AnyRec;
+      if (!res.ok || json.status !== "ok") {
+        throw new Error(apiErrorMsg(json, `Comparability failed (HTTP ${res.status})`));
+      }
       setComparability(rec(json.comparison));
     } catch (e) {
-      setQcErr(e instanceof Error ? e.message : String(e));
+      setCompErr(e instanceof Error ? e.message : String(e));
     } finally {
       setCompBusy(false);
     }
@@ -403,21 +526,35 @@ export default function Home() {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {modelStatus.ready ? (
-                <Badge className="border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-50">
-                  <ShieldCheck className="mr-1 h-3.5 w-3.5" /> model ready · {sstr(modelStatus.size_mb, 8)} MB
-                </Badge>
+              {sessionUser ? (
+                <>
+                  {modelStatus.ready ? (
+                    <Badge className="border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-50">
+                      <ShieldCheck className="mr-1 h-3.5 w-3.5" /> model ready · {sstr(modelStatus.size_mb, 8)} MB
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline" className="border-amber-300 text-amber-700">
+                      model not trained
+                    </Badge>
+                  )}
+                  <Badge variant="outline" className="border-teal-300 text-teal-800">
+                    21 CFR Part 11 audit trail
+                  </Badge>
+                  <Badge variant="outline" className="border-slate-300 bg-slate-100 font-mono text-slate-800">
+                    {sessionUser.userId} ({sessionUser.role})
+                  </Badge>
+                  <Button size="sm" variant="outline" onClick={() => void loadBenchmarks()} className="border-slate-300">
+                    <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => void handleSignOut()} className="border-slate-300 text-slate-700">
+                    <LogOut className="mr-1.5 h-3.5 w-3.5" /> Sign out
+                  </Button>
+                </>
               ) : (
-                <Badge variant="outline" className="border-amber-300 text-amber-700">
-                  model not trained
+                <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-800">
+                  <KeyRound className="mr-1 h-3.5 w-3.5" /> Authentication required
                 </Badge>
               )}
-              <Badge variant="outline" className="border-teal-300 text-teal-800">
-                21 CFR Part 11 audit trail
-              </Badge>
-              <Button size="sm" variant="outline" onClick={() => void loadBenchmarks()} className="border-slate-300">
-                <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh
-              </Button>
             </div>
           </div>
         </div>
@@ -436,6 +573,95 @@ export default function Home() {
         </div>
       </div>
 
+      {!authChecked ? (
+        <div className="mx-auto mt-10 max-w-md px-4">
+          <Card>
+            <CardContent className="flex items-center justify-center gap-2 py-8 text-sm text-slate-600">
+              <Loader2 className="h-4 w-4 animate-spin text-teal-700" /> Checking session…
+            </CardContent>
+          </Card>
+        </div>
+      ) : !sessionUser ? (
+        <div className="mx-auto mt-10 max-w-md px-4">
+          <Card className="border-teal-200 shadow-sm">
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-base text-slate-900">
+                <KeyRound className="h-4 w-4 text-teal-700" /> 21 CFR Part 11 Session Sign-In
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={(e) => void handleSignIn(e)} className="space-y-4">
+                <p className="text-xs leading-relaxed text-slate-600">
+                  All QC inference, calibration drift, ICH Q5E comparability, and audit endpoints require an
+                  authenticated HMAC-signed session.
+                </p>
+                <div className="space-y-1">
+                  <label className="block text-xs font-medium text-slate-700">Operator / Reviewer ID</label>
+                  <Input
+                    value={loginUserId}
+                    onChange={(e) => setLoginUserId(e.target.value)}
+                    placeholder="qa-admin"
+                    required
+                    className="font-mono text-sm"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-xs font-medium text-slate-700">Role (RBAC)</label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(["operator", "reviewer", "admin"] as const).map((r) => (
+                      <Button
+                        key={r}
+                        type="button"
+                        size="sm"
+                        variant={loginRole === r ? "default" : "outline"}
+                        onClick={() => setLoginRole(r)}
+                        className={
+                          loginRole === r
+                            ? "bg-teal-700 text-white hover:bg-teal-800 capitalize"
+                            : "border-slate-300 text-slate-700 capitalize"
+                        }
+                      >
+                        {r}
+                      </Button>
+                    ))}
+                  </div>
+                  <p className="text-[11px] text-slate-500">
+                    Operator: QC &amp; calibration · Reviewer: + audit &amp; comparability · Admin: + Part 11 e-signatures
+                  </p>
+                </div>
+                {!authConfigured && (
+                  <div className="rounded-md border border-amber-300 bg-amber-50 p-2 text-[11px] text-amber-900">
+                    Server credentials are not configured. Set <code>RESIPSC_ADMIN_CODE</code> /{" "}
+                    <code>RESIPSC_REVIEWER_CODE</code> / <code>RESIPSC_OPERATOR_CODE</code> (or{" "}
+                    <code>RESIPSC_USERS_JSON</code>) and <code>AUTH_SECRET</code> in the environment.
+                  </div>
+                )}
+                <div className="space-y-1">
+                  <label className="block text-xs font-medium text-slate-700">Access Credential</label>
+                  <Input
+                    type="password"
+                    value={loginAccessCode}
+                    onChange={(e) => setLoginAccessCode(e.target.value)}
+                    placeholder="Enter role credential or password"
+                    required
+                    className="font-mono text-sm"
+                  />
+                </div>
+                {authErr && (
+                  <div className="rounded-md border border-rose-300 bg-rose-50 p-2 text-xs text-rose-800">
+                    {authErr}
+                  </div>
+                )}
+                <Button type="submit" disabled={authBusy} className="w-full bg-teal-700 text-white hover:bg-teal-800">
+                  {authBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
+                  {authBusy ? "Signing in…" : "Start Authenticated Session"}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      ) : (
+      <>
       {apiErr && (
         <div className="mx-auto mt-3 max-w-7xl rounded-md border border-rose-300 bg-rose-50 px-4 py-2 text-sm text-rose-800">
           API error: {apiErr} — ensure the Python model pipeline is trained (results/final_model.pkl).
@@ -652,6 +878,11 @@ export default function Home() {
                   {compBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Activity className="mr-2 h-4 w-4" />}
                   {compBusy ? "Running comparability… (~1 min)" : "Run ICH Q5E comparability"}
                 </Button>
+                {compErr && (
+                  <div className="rounded-md border border-rose-300 bg-rose-50 p-2 text-xs text-rose-800">
+                    {compErr}
+                  </div>
+                )}
                 {comparability && (
                   <div className="grid gap-2 md:grid-cols-4">
                     <Stat label="Verdict" value={sstr(comparability.verdict, 40)} sub="acceptance criteria" />
@@ -757,9 +988,12 @@ export default function Home() {
               <CardContent className="space-y-2">
                 {arr(spikein.wet_lab_reference_lines).map((w, i) => {
                   const pctv = Number(w.pct) || 0;
-                  const detected = spikein.limit_of_detection_fraction !== null
-                    ? pctv >= Number(spikein.limit_of_detection_fraction)
-                    : false;
+                  const lodPct =
+                    spikein.limit_of_detection_fraction !== null &&
+                    spikein.limit_of_detection_fraction !== undefined
+                      ? 100 * Number(spikein.limit_of_detection_fraction)
+                      : null;
+                  const detected = lodPct !== null ? pctv >= lodPct : false;
                   return (
                     <div
                       key={i}
@@ -1043,6 +1277,8 @@ export default function Home() {
           </TabsContent>
         </Tabs>
       </div>
+      </>
+      )}
 
       {/* ================= footer ================= */}
       <footer className="mt-10 border-t border-slate-200 bg-white">
@@ -1199,23 +1435,42 @@ function CalibrationTab() {
   const [filePath, setFilePath] = useState("data/pbmc3k_raw.h5ad");
   const [batchId, setBatchId] = useState("DRIFT-CHECK");
 
+  const fetchCalibration = useCallback(async (): Promise<AnyRec> => {
+    const res = await fetch("/api/calibration", { cache: "no-store" });
+    const json = (await res.json().catch(() => ({}))) as AnyRec;
+    if (!res.ok) {
+      throw new Error(apiErrorMsg(json, `Calibration fetch failed (HTTP ${res.status})`));
+    }
+    return json;
+  }, []);
+
   const load = useCallback(async () => {
     setBusy(true);
     setErr(null);
     try {
-      const res = await fetch("/api/calibration", { cache: "no-store" });
-      const json = (await res.json()) as AnyRec;
+      const json = await fetchCalibration();
       setCal(json);
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(false);
     }
-  }, []);
+  }, [fetchCalibration]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let cancelled = false;
+    (async () => {
+      try {
+        const json = await fetchCalibration();
+        if (!cancelled) setCal(json);
+      } catch (e) {
+        if (!cancelled) setErr(e instanceof Error ? e.message : String(e));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchCalibration]);
 
   const runCheck = useCallback(async () => {
     setBusy(true);
@@ -1226,8 +1481,10 @@ function CalibrationTab() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ filePath, batchId }),
       });
-      const json = (await res.json()) as AnyRec;
-      if (json.status !== "ok") throw new Error(sstr(json.message, 300) || "check failed");
+      const json = (await res.json().catch(() => ({}))) as AnyRec;
+      if (!res.ok || json.status !== "ok") {
+        throw new Error(apiErrorMsg(json, `check failed (HTTP ${res.status})`));
+      }
       await load();
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));

@@ -181,24 +181,22 @@ export function ElevatedQcReport({
 
   const reportId = str(rm.report_id, 64);
   const [signedEntries, setSignedEntries] = useState<Array<{ reportId: string; sig: AnyRec }>>([]);
-  const allSigs = useMemo(
-    () => [
-      ...arr(rm.electronic_signatures),
-      ...signedEntries.filter((x) => !reportId || x.reportId === reportId).map((x) => x.sig),
-    ],
-    [rm.electronic_signatures, signedEntries, reportId],
-  );
+  const allSigs = [
+    ...arr(rm.electronic_signatures),
+    ...signedEntries.filter((x) => !reportId || x.reportId === reportId).map((x) => x.sig),
+  ];
   const [signOpen, setSignOpen] = useState(false);
   const [signer, setSigner] = useState("");
   const [signerRole, setSignerRole] = useState("QA Reviewer");
   const [signMeaning, setSignMeaning] = useState("QA Disposition Review & Approval");
   const [signReason, setSignReason] = useState("");
+  const [signCredential, setSignCredential] = useState("");
   const [signBusy, setSignBusy] = useState(false);
   const [signErr, setSignErr] = useState<string | null>(null);
 
   const handleApplySignature = async () => {
-    if (!signer.trim()) {
-      setSignErr("Signer name is required.");
+    if (!signer.trim() || !signCredential) {
+      setSignErr("Signer name and admin re-authentication credential are required.");
       return;
     }
     setSignBusy(true);
@@ -213,12 +211,14 @@ export function ElevatedQcReport({
           role: signerRole.trim() || "QA Reviewer",
           meaning: signMeaning.trim() || "QA Disposition Review & Approval",
           reason: signReason.trim() || signMeaning.trim(),
+          credential: signCredential,
           report_path: str(r.saved_report_path, 300),
         }),
       });
       const json = (await resp.json()) as AnyRec;
       if (!resp.ok || json.status !== "ok") {
-        throw new Error(str(json.message, 300) || `Sign failed (${resp.status})`);
+        const errObj = rec(json.error);
+        throw new Error(str(errObj.message, 300) || str(json.message, 300) || `Sign failed (${resp.status})`);
       }
       if (json.signature && typeof json.signature === "object") {
         setSignedEntries((prev) => [...prev, { reportId, sig: json.signature as AnyRec }]);
@@ -226,6 +226,7 @@ export function ElevatedQcReport({
       setSignOpen(false);
       setSigner("");
       setSignReason("");
+      setSignCredential("");
     } catch (e) {
       setSignErr(e instanceof Error ? e.message : String(e));
     } finally {
@@ -275,12 +276,13 @@ export function ElevatedQcReport({
   const heatTop = arr(heat.top_cells);
   const heatBottom = arr(heat.bottom_cells);
   const heatMax = useMemo(() => {
+    const h = rec(r.gene_heatmap);
     let m = 0;
-    for (const c of [...heatTop, ...heatBottom]) {
+    for (const c of [...arr(h.top_cells), ...arr(h.bottom_cells)]) {
       for (const v of arr2num(c.values)) m = Math.max(m, v);
     }
     return m || 1;
-  }, [heatTop, heatBottom]);
+  }, [r.gene_heatmap]);
 
   const savedPath = str(r.saved_report_path, 300);
 
@@ -1099,12 +1101,21 @@ export function ElevatedQcReport({
                   className="bg-white text-xs"
                 />
               </div>
-              <Input
-                placeholder="Disposition rationale / Part 11 attestation reason"
-                value={signReason}
-                onChange={(e) => setSignReason(e.target.value)}
-                className="bg-white text-xs"
-              />
+              <div className="grid gap-2 md:grid-cols-2">
+                <Input
+                  placeholder="Disposition rationale / Part 11 attestation reason"
+                  value={signReason}
+                  onChange={(e) => setSignReason(e.target.value)}
+                  className="bg-white text-xs"
+                />
+                <Input
+                  type="password"
+                  placeholder="Admin signing credential (21 CFR Part 11 re-auth)"
+                  value={signCredential}
+                  onChange={(e) => setSignCredential(e.target.value)}
+                  className="bg-white text-xs"
+                />
+              </div>
               {signErr && <div className="text-xs text-rose-700">{signErr}</div>}
               <div className="flex gap-2">
                 <Button

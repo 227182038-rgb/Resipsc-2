@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { headers } from "next/headers";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "resipsc working group" }],
   icons: {
-    icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
+    icon: "/logo.svg",
   },
   openGraph: {
     title: "resipsc v2.0",
@@ -38,11 +39,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Reading x-nonce activates dynamic rendering so Next.js injects CSP nonces into page scripts.
+  await headers();
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body

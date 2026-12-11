@@ -81,10 +81,12 @@ class PKISigner:
         private_key_path: Optional[Union[str, Path]] = None,
         public_key_path: Optional[Union[str, Path]] = None,
         key_label: str = "resipsc-signing-key",
+        passphrase: Optional[str] = None,
     ) -> None:
         self.private_key_path = Path(private_key_path) if private_key_path else None
         self.public_key_path = Path(public_key_path) if public_key_path else None
         self.key_label = key_label
+        self._passphrase = passphrase
         self._private_key = None
         self._public_key = None
 
@@ -114,13 +116,17 @@ class PKISigner:
         # Save private key (encrypted with best available encryption)
         if self.private_key_path:
             self.private_key_path.parent.mkdir(parents=True, exist_ok=True)
-            # Use password-based encryption from environment variable or generate secure passphrase
-            passphrase = os.environ.get("PRIVATE_KEY_PASSPHRASE", "")
+            # Use provided passphrase, environment variable, or a secure random passphrase
+            passphrase = self._passphrase if self._passphrase is not None else os.environ.get("PRIVATE_KEY_PASSPHRASE", "")
             if passphrase:
                 encryption = serialization.BestAvailableEncryption(passphrase.encode('utf-8'))
             else:
-                # Use a secure random passphrase if no environment variable set
                 import secrets
+                warnings.warn(
+                    "PRIVATE_KEY_PASSPHRASE not set; generated private key is encrypted with an "
+                    "ephemeral random passphrase and cannot be reloaded from disk in future sessions.",
+                    RuntimeWarning,
+                )
                 passphrase_bytes = secrets.token_bytes(32)
                 encryption = serialization.BestAvailableEncryption(passphrase_bytes)
             pem = private_key.private_bytes(
@@ -148,8 +154,9 @@ class PKISigner:
         if not HAS_CRYPTOGRAPHY:
             raise RuntimeError("cryptography library required to load keys")
         pem = Path(path).read_bytes()
-        # Get passphrase from environment variable for decrypted key access
-        passphrase = os.environ.get("PRIVATE_KEY_PASSPHRASE", "").encode('utf-8')
+        # Get passphrase from instance or environment variable for decrypted key access
+        raw_passphrase = self._passphrase if self._passphrase is not None else os.environ.get("PRIVATE_KEY_PASSPHRASE", "")
+        passphrase = raw_passphrase.encode('utf-8')
         return serialization.load_pem_private_key(pem, password=passphrase or None, backend=default_backend())
 
     def _load_public_key(self, path: Union[str, Path]) -> ec.EllipticCurvePublicKey:
@@ -223,10 +230,9 @@ class HashChainAudit:
         self._load_existing()
 
     def _compute_genesis_hash(self) -> str:
-        """Compute the genesis hash for the chain."""
+        """Compute the deterministic genesis hash for the chain."""
         genesis_data = {
             "genesis": True,
-            "created": datetime.now(timezone.utc).isoformat(),
             "system": "resipsc-v3.1",
         }
         return hashlib.sha256(json.dumps(genesis_data, sort_keys=True).encode()).hexdigest()
@@ -504,29 +510,52 @@ def validate_21_cfr_part_11_requirements(
     else:
         results["checks"]["audit_trail_exists"] = True
 
-    # Check: Audit trail has signatures
+    # Check: Audit trail has signatures & valid hash chain
     if audit_path.exists():
-        audit_data = json.loads(audit_path.read_text())
-        entries = audit_data if isinstance(audit_data, list) else []
-        signed_count = sum(1 for e in entries if e.get('signature'))
+        raw_text = audit_path.read_text(encoding="utf-8").strip()
+        entries: List[Dict[str, Any]] = []
+        if raw_text:
+            try:
+                parsed = json.loads(raw_text)
+                entries = parsed if isinstance(parsed, list) else []
+            except json.JSONDecodeError:
+                entries = [json.loads(line) for line in raw_text.splitlines() if line.strip()]
+        signed_count = sum(1 for e in entries if e.get("signature"))
         results["checks"]["audit_trail_signed"] = signed_count > 0
         results["checks"]["audit_trail_entries"] = len(entries)
+        if not entries or signed_count == 0:
+            results["issues"].append("Audit trail contains no signed entries")
 
-    # Check: Hash chain verification
-    if audit_path.exists():
-        # Simple chain check
-        audit_data = json.loads(audit_path.read_text())
-        entries = audit_data if isinstance(audit_data, list) else []
         if entries:
             current_hash = None
             chain_valid = True
             for entry in entries:
-                if current_hash is not None:
-                    if entry.get('prev_hash') != current_hash:
+                if current_hash is not None and entry.get("prev_hash") != current_hash:
+                    chain_valid = False
+                    break
+                if all(k in entry for k in ("timestamp_utc", "operation", "actor", "resource", "prev_hash", "summary_hash")):
+                    known = {"timestamp_utc", "operation", "actor", "resource", "summary_hash", "prev_hash", "signature"}
+                    payload_data = entry.get("data") if isinstance(entry.get("data"), dict) else {
+                        k: v for k, v in entry.items() if k not in known
+                    }
+                    entry_data = {
+                        "timestamp_utc": entry["timestamp_utc"],
+                        "operation": entry["operation"],
+                        "actor": entry["actor"],
+                        "resource": entry["resource"],
+                        "prev_hash": entry["prev_hash"],
+                        "data": payload_data,
+                    }
+                    expected_hash = hashlib.sha256(
+                        json.dumps(entry_data, sort_keys=True).encode()
+                    ).hexdigest()
+                    if entry.get("summary_hash") != expected_hash:
                         chain_valid = False
                         break
-                current_hash = entry.get('summary_hash')
+                current_hash = entry.get("summary_hash")
             results["checks"]["hash_chain_valid"] = chain_valid
+            if not chain_valid:
+                results["issues"].append("Audit trail hash chain integrity check failed")
 
     # Check: Model artifact has hash
     if model_path.exists():

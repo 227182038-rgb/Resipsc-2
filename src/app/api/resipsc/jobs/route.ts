@@ -4,33 +4,34 @@ import { existsSync } from "fs";
 import path from "path";
 
 import {
+  ALLOWED_DATA_EXTENSIONS,
   LowMemoryError,
   PROJECT_ROOT,
   assertMemory,
+  buildSubprocessEnv,
   parseLastJsonLine,
   pj,
   pythonBin,
   runPython,
   safeStr,
+  sanitizeBatchId,
+  sanitizePathUnderRoot,
 } from "@/lib/resipsc-server";
 import { requireRole, ROLES } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
 
-function sanitizePathUnderRoot(rawPath: string): string | null {
-  if (!rawPath || rawPath.includes("..") || rawPath.includes("\0")) return null;
-  const abs = path.isAbsolute(rawPath) ? rawPath : pj(PROJECT_ROOT, rawPath);
-  const rootNorm = path.normalize(PROJECT_ROOT);
-  const absNorm = path.normalize(abs);
-  if (!absNorm.startsWith(rootNorm + path.sep) && absNorm !== rootNorm) return null;
-  return absNorm;
+function clampFiniteInt(raw: unknown, fallback: number, min: number, max: number): number {
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(max, Math.max(min, Math.trunc(num)));
 }
 
 export async function GET(req: NextRequest) {
-  // Authentication required
-  const authResult = await requireRole(req, [ROLES.OPERATOR]);
+  const authResult = await requireRole(req, [ROLES.OPERATOR, ROLES.REVIEWER, ROLES.ADMIN]);
   if (authResult instanceof NextResponse) return authResult;
 
   try {
-    const limit = Math.min(100, Math.max(1, Number(req.nextUrl.searchParams.get("limit") || 25)));
+    const limit = clampFiniteInt(req.nextUrl.searchParams.get("limit") ?? 25, 25, 1, 100);
     const res = await runPython(
       [pj(PROJECT_ROOT, "scripts", "qc_jobs.py"), "--list", "--limit", String(limit)],
       30_000,
@@ -40,41 +41,58 @@ export async function GET(req: NextRequest) {
       return NextResponse.json(parsed, { status: 200 });
     }
     return NextResponse.json(
-      { error: { code: "INTERNAL_ERROR", message: "Failed to list QC jobs", id: "JOBS_GET_001" }, detail: res.stderr.slice(-500) },
+      { error: { code: "INTERNAL_ERROR", message: "Failed to list QC jobs", id: "JOBS_GET_001" } },
       { status: 500 },
     );
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: { code: "INTERNAL_ERROR", message: "Internal server error", id: "JOBS_GET_002" }, message: err instanceof Error ? err.message : String(err) },
+      { error: { code: "INTERNAL_ERROR", message: "Internal server error", id: "JOBS_GET_002" } },
       { status: 500 },
     );
   }
 }
 
 export async function POST(req: NextRequest) {
-  // Authentication required
+  const limited = checkRateLimit(req, "resipsc_jobs", 15, 60_000);
+  if (limited) return limited;
+
   const authResult = await requireRole(req, [ROLES.OPERATOR, ROLES.REVIEWER, ROLES.ADMIN]);
   if (authResult instanceof NextResponse) return authResult;
 
   try {
     assertMemory();
-    const body = (await req.json()) as Record<string, unknown>;
+    const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
     const rawFilePath = safeStr(body?.file_path, 400).trim();
     if (!rawFilePath) {
-      return NextResponse.json({ error: { code: "VALIDATION_ERROR", message: "file_path is required" } }, { status: 400 });
-    }
-    const absPath = sanitizePathUnderRoot(rawFilePath);
-    if (!absPath || !existsSync(absPath)) {
       return NextResponse.json(
-        { error: { code: "VALIDATION_ERROR", message: `Invalid or missing file_path under project root: ${rawFilePath}` } },
+        { error: { code: "VALIDATION_ERROR", message: "file_path is required" } },
+        { status: 400 },
+      );
+    }
+    const absPath = sanitizePathUnderRoot(rawFilePath, {
+      subdirs: ["data", "results"],
+      extensions: [...ALLOWED_DATA_EXTENSIONS],
+    });
+    if (!absPath || !existsSync(/*turbopackIgnore: true*/ absPath)) {
+      return NextResponse.json(
+        { error: { code: "VALIDATION_ERROR", message: "Invalid or missing supported file_path under data/ or results/" } },
         { status: 400 },
       );
     }
 
     const cleanBase = path.basename(absPath, path.extname(absPath)).replace(/[^a-zA-Z0-9_-]/g, "");
-    const batchId = safeStr(body?.batch_id, 48).trim() || `${cleanBase.slice(0, 18).toUpperCase() || "BATCH"}`;
-    const maxCells = Math.min(200_000, Math.max(100, Number(body?.max_cells || 100_000)));
-    const chunkSize = Math.min(5_000, Math.max(200, Number(body?.chunk_size || 2_000)));
+    const batchId = sanitizeBatchId(
+      body?.batch_id,
+      cleanBase.slice(0, 18).toUpperCase() || "BATCH",
+    );
+    if (!batchId) {
+      return NextResponse.json(
+        { error: { code: "VALIDATION_ERROR", message: "Invalid batch_id format" } },
+        { status: 400 },
+      );
+    }
+    const maxCells = clampFiniteInt(body?.max_cells ?? 100_000, 100_000, 100, 200_000);
+    const chunkSize = clampFiniteInt(body?.chunk_size ?? 2_000, 2_000, 200, 5_000);
 
     const enq = await runPython(
       [
@@ -90,27 +108,15 @@ export async function POST(req: NextRequest) {
     const parsed = parseLastJsonLine<{ status: string; job?: { job_id: string } }>(enq.stdout);
     if (!enq.ok || !parsed?.job?.job_id) {
       return NextResponse.json(
-        { error: { code: "INTERNAL_ERROR", message: "Failed to enqueue QC job", id: "JOBS_POST_001" }, detail: enq.stderr.slice(-500) },
+        { error: { code: "INTERNAL_ERROR", message: "Failed to enqueue QC job", id: "JOBS_POST_001" } },
         { status: 500 },
       );
     }
 
     const jobId = parsed.job.job_id;
-    const workerEnv: Record<string, string> = {
-      PYTHONWARNINGS: "ignore",
-      PYTHONUNBUFFERED: "1",
-      OMP_NUM_THREADS: "4",
-      MKL_NUM_THREADS: "4",
-      OPENBLAS_NUM_THREADS: "4",
-      HDF5_USE_FILE_LOCKING: "FALSE",
-    };
-    for (const [k, v] of Object.entries(process.env)) {
-      if (k === "DATABASE_URL" || k === "DATABASE_URL_FILE") continue;
-      if (typeof v === "string" && !(k in workerEnv)) workerEnv[k] = v;
-    }
-
+    const bin = pythonBin();
     const worker = spawn(
-      pythonBin(),
+      /*turbopackIgnore: true*/ bin,
       [
         pj(PROJECT_ROOT, "scripts", "qc_jobs.py"),
         "--run-job",
@@ -127,7 +133,7 @@ export async function POST(req: NextRequest) {
         detached: true,
         stdio: "ignore",
         windowsHide: true,
-        env: workerEnv as unknown as NodeJS.ProcessEnv,
+        env: buildSubprocessEnv(),
       },
     );
     worker.unref();
@@ -135,10 +141,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ status: "ok", job: parsed.job }, { status: 202 });
   } catch (err) {
     if (err instanceof LowMemoryError) {
-      return NextResponse.json({ error: { code: "INSUFFICIENT_MEMORY", message: err.message } }, { status: 507 });
+      return NextResponse.json(
+        { error: { code: "INSUFFICIENT_MEMORY", message: err.message } },
+        { status: 507 },
+      );
     }
     return NextResponse.json(
-      { error: { code: "INTERNAL_ERROR", message: "Internal server error", id: "JOBS_POST_002" }, message: err instanceof Error ? err.message : String(err) },
+      { error: { code: "INTERNAL_ERROR", message: "Internal server error", id: "JOBS_POST_002" } },
       { status: 500 },
     );
   }

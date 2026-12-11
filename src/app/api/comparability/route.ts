@@ -1,23 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
+import { existsSync } from "fs";
 import path from "path";
 
-import { PROJECT_ROOT, runPython } from "@/lib/resipsc-server";
+import { PROJECT_ROOT, runPython, sanitizePathUnderRoot } from "@/lib/resipsc-server";
 import { requireRole, ROLES } from "@/lib/auth";
+import { acquireConcurrencySlot, checkRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
  * POST /api/comparability — ICH Q5E comparability between two model versions.
- *
- * Body: { old?, new?, trainCandidate? }
- * Defaults: old = results/final_model.pkl, new = freshly trained candidate
- * (seed 123) on the frozen golden corpus — a realistic promotion gate demo.
  */
 export async function POST(req: NextRequest) {
-  // Authentication required
+  const limited = checkRateLimit(req, "comparability", 5, 60_000);
+  if (limited) return limited;
+
   const authResult = await requireRole(req, [ROLES.REVIEWER, ROLES.ADMIN]);
   if (authResult instanceof NextResponse) return authResult;
+
+  const releaseSlot = acquireConcurrencySlot("comparability", 1);
+  if (!releaseSlot) {
+    return NextResponse.json(
+      { error: { code: "BUSY", message: "A comparability study is already running. Try again shortly." } },
+      { status: 429 },
+    );
+  }
 
   try {
     const body = (await req.json().catch(() => ({}))) as {
@@ -29,23 +37,36 @@ export async function POST(req: NextRequest) {
       path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, "scripts", "comparability_api.py"),
     ];
     if (body.old) {
-      const abs = path.isAbsolute(body.old)
-        ? body.old
-        : path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, body.old);
+      const abs = sanitizePathUnderRoot(body.old, {
+        subdirs: ["results", "models"],
+        extensions: [".pkl", ".joblib"],
+      });
+      if (!abs || !existsSync(/*turbopackIgnore: true*/ abs)) {
+        return NextResponse.json(
+          { error: { code: "VALIDATION_ERROR", message: "Invalid or missing old model path under results/ or models/" } },
+          { status: 400 },
+        );
+      }
       args.push("--old", abs);
     }
     if (body.new) {
-      const abs = path.isAbsolute(body.new)
-        ? body.new
-        : path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, body.new);
+      const abs = sanitizePathUnderRoot(body.new, {
+        subdirs: ["results", "models"],
+        extensions: [".pkl", ".joblib"],
+      });
+      if (!abs || !existsSync(/*turbopackIgnore: true*/ abs)) {
+        return NextResponse.json(
+          { error: { code: "VALIDATION_ERROR", message: "Invalid or missing new model path under results/ or models/" } },
+          { status: 400 },
+        );
+      }
       args.push("--new", abs);
     }
     if (body.trainCandidate !== false) {
       args.push("--train-candidate");
     }
 
-    // candidate training can take up to ~2 minutes on 2 cores
-    const { ok, code, stdout, stderr } = await runPython(args, 420_000);
+    const { ok, code, stdout } = await runPython(args, 420_000);
     const lines = stdout.trim().split("\n");
     const last = lines[lines.length - 1] || "{}";
     let parsed: Record<string, unknown> = {};
@@ -58,16 +79,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error: { code: "INTERNAL_ERROR", message: (parsed.message as string) ?? `comparability failed (exit ${code})`, id: "COMPARABILITY_POST_001" },
-          detail: stderr.split("\n").slice(-8).join("\n").slice(0, 2000),
         },
         { status: 500 },
       );
     }
     return NextResponse.json(parsed);
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: { code: "INTERNAL_ERROR", message: err instanceof Error ? err.message : String(err), id: "COMPARABILITY_POST_002" } },
+      { error: { code: "INTERNAL_ERROR", message: "Internal server error", id: "COMPARABILITY_POST_002" } },
       { status: 500 },
     );
+  } finally {
+    releaseSlot();
   }
 }

@@ -16,6 +16,7 @@ import json
 import os
 import sys
 import time
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -33,6 +34,29 @@ from resipsc.utils.logging import get_logger
 from resipsc.utils.seed import seed_everything
 
 LOGGER = get_logger("comparability_api")
+
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _validate_model_path(raw_path: str) -> str:
+    if not raw_path or "\x00" in raw_path or ".." in raw_path:
+        raise ValueError("Invalid model path")
+    candidate = Path(raw_path)
+    if not candidate.is_absolute():
+        candidate = Path(PROJECT_ROOT) / candidate
+    resolved = candidate.resolve()
+    allowed_roots = [
+        (Path(PROJECT_ROOT) / "results").resolve(),
+        (Path(PROJECT_ROOT) / "models").resolve(),
+    ]
+    if not any(resolved.is_relative_to(r) for r in allowed_roots):
+        raise ValueError("Model path must reside under results/ or models/")
+    if resolved.suffix.lower() not in (".pkl", ".joblib"):
+        raise ValueError("Model path must have .pkl or .joblib extension")
+    if not resolved.is_file():
+        raise FileNotFoundError(f"Model file not found: {resolved}")
+    return str(resolved)
+
 
 
 def golden_dataset():
@@ -62,9 +86,10 @@ def main() -> int:
     t0 = time.time()
     ads, cfg = golden_dataset()
 
-    old_model = load_pickle(args.old)
-    new_path = args.new
-    if new_path and os.path.exists(new_path):
+    old_path = _validate_model_path(args.old)
+    old_model = load_pickle(old_path)
+    new_path = _validate_model_path(args.new) if args.new else None
+    if new_path:
         new_model = load_pickle(new_path)
     else:
         # train a realistic candidate with a different seed
@@ -102,10 +127,10 @@ def main() -> int:
     ce = ComparabilityEngine()
     comparison = ce.compare(
         yg, p_old, p_new,
-        old_version=f"resipsc@{os.path.getmtime(args.old):.0f}",
+        old_version=f"resipsc@{os.path.getmtime(old_path):.0f}",
         new_version=f"candidate@{os.path.getmtime(new_path):.0f}",
     )
-    comparison["old_model_path"] = args.old
+    comparison["old_model_path"] = old_path
     comparison["new_model_path"] = new_path
     comparison["old_auc"] = round(float(roc_auc_score(yg, p_old)), 4)
     comparison["new_auc"] = round(float(roc_auc_score(yg, p_new)), 4)

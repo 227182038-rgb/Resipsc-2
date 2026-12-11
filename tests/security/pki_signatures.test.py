@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent / "resipsc"))
 
 try:
     from compliance.pki_signatures import (
+        HAS_CRYPTOGRAPHY,
         PKISigner,
         HashChainAudit,
         AuditEntry,
@@ -29,7 +30,6 @@ try:
         hash_file_chain,
         validate_21_cfr_part_11_requirements,
     )
-    HAS_CRYPTOGRAPHY = True
 except ImportError:
     HAS_CRYPTOGRAPHY = False
 
@@ -93,9 +93,11 @@ class TestPKISigner(unittest.TestCase):
         data = {"test": "data", "count": 42}
         signature = signer.sign(data)
 
-        # Signature should be hex string
+        # Signature should be a valid non-empty DER hex string (P-384 DER ~204-208 hex chars)
         self.assertIsInstance(signature, str)
-        self.assertEqual(len(signature), 128)  # 64 bytes = 128 hex chars
+        self.assertGreaterEqual(len(signature), 128)
+        self.assertEqual(len(signature) % 2, 0)
+        bytes.fromhex(signature)
 
         # Verify should succeed
         self.assertTrue(signer.verify(data, signature))
@@ -181,7 +183,9 @@ class TestHashChainAudit(unittest.TestCase):
 
         # Verify hash chain
         self.assertEqual(len(audit._entries), 1)
-        self.assertEqual(len(entry1.signature), 128)  # ECDSA signature
+        if HAS_CRYPTOGRAPHY:
+            self.assertGreaterEqual(len(entry1.signature), 128)
+            bytes.fromhex(entry1.signature)
 
         # Create second entry
         entry2 = audit.entry(
@@ -272,12 +276,14 @@ class Test21CFRPart11Compliance(unittest.TestCase):
             audit_path.write_text(json.dumps([
                 {"timestamp_utc": "2024-01-01T00:00:00Z", "operation": "TEST", "actor": "user",
                  "resource": "/api/test", "summary_hash": hashlib.sha256(b"test").hexdigest(),
-                 "prev_hash": "0" * 64, "signature": "", "data": {}})
+                 "prev_hash": "0" * 64, "signature": "", "data": {}}
             ]))
 
             results = validate_21_cfr_part_11_requirements(model_path, audit_path)
-            # Should check for signatures
+            # Unsigned audit trail must fail compliance
             self.assertIn("audit_trail_signed", results["checks"])
+            self.assertFalse(results["checks"]["audit_trail_signed"])
+            self.assertFalse(results["compliant"])
 
 
 def compute_file_hash(path, algorithm="sha256"):

@@ -1,16 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 import { spawn } from "child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync } from "fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, statSync } from "fs";
 import path from "path";
 import { freemem } from "os";
 
-import { PROJECT_ROOT, parseLastJsonLine, pythonBin } from "@/lib/resipsc-server";
+import {
+  ALLOWED_DATA_EXTENSIONS,
+  PROJECT_ROOT,
+  buildSubprocessEnv,
+  parseLastJsonLine,
+  pythonBin,
+  sanitizeBatchId,
+  sanitizePathUnderRoot,
+  sanitizeUploadedDataFilename,
+} from "@/lib/resipsc-server";
 import { requireRole, ROLES } from "@/lib/auth";
+import { acquireConcurrencySlot, checkRateLimit } from "@/lib/rate-limit";
 
 function readJsonSafe(filePath: string): unknown {
   try {
-    if (!existsSync(filePath)) return null;
-    return JSON.parse(readFileSync(filePath, "utf-8"));
+    if (!existsSync(/*turbopackIgnore: true*/ filePath)) return null;
+    return JSON.parse(readFileSync(/*turbopackIgnore: true*/ filePath, "utf-8"));
   } catch {
     return null;
   }
@@ -19,46 +29,15 @@ function readJsonSafe(filePath: string): unknown {
 function modelStatus(): { ready: boolean; path: string; size_mb: number } {
   const rel = path.join("results", "final_model.pkl");
   const abs = path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, rel);
-  if (!existsSync(abs)) {
+  if (!existsSync(/*turbopackIgnore: true*/ abs)) {
     return { ready: false, path: rel, size_mb: 0 };
   }
   try {
-    const sizeMb = Math.round((statSync(abs).size / (1024 * 1024)) * 100) / 100;
+    const sizeMb = Math.round((statSync(/*turbopackIgnore: true*/ abs).size / (1024 * 1024)) * 100) / 100;
     return { ready: sizeMb > 0, path: rel, size_mb: sizeMb };
   } catch {
     return { ready: false, path: rel, size_mb: 0 };
   }
-}
-
-// -- Security: sanitize user-supplied paths to prevent path traversal --
-/**
- * Sanitize a file path by:
- * 1. Rejecting paths containing '..' sequences
- * 2. Resolving against PROJECT_ROOT
- * 3. Verifying the resolved path is under PROJECT_ROOT
- * Returns the safe absolute path, or null if validation fails.
- */
-function sanitizeFilePath(filePath: string): string | null {
-  // 1. Reject paths containing directory traversal sequences
-  if (filePath.includes("..")) {
-    return null;
-  }
-  // 2. Reject null bytes (another traversal technique)
-  if (filePath.includes("\0")) {
-    return null;
-  }
-  // 3. Resolve against PROJECT_ROOT
-  const abs = path.isAbsolute(filePath)
-    ? filePath
-    : path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, filePath);
-  // 4. Verify the resolved path starts with PROJECT_ROOT
-  //    (path.normalize handles platform-specific separators)
-  const normalizedProjRoot = path.normalize(PROJECT_ROOT);
-  const normalizedAbs = path.normalize(abs);
-  if (!normalizedAbs.startsWith(normalizedProjRoot + path.sep) && normalizedAbs !== normalizedProjRoot) {
-    return null;
-  }
-  return abs;
 }
 
 /** Spawn the QC python and parse its report. */
@@ -76,20 +55,10 @@ async function runQc(
     path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, "results", "final_model.pkl"),
   ];
   return await new Promise((resolve) => {
-    const env: Record<string, string> = {
-      PYTHONWARNINGS: "ignore",
-      PYTHONUNBUFFERED: "1",
-      OMP_NUM_THREADS: "4",
-      MKL_NUM_THREADS: "4",
-      OPENBLAS_NUM_THREADS: "4",
-    };
-    for (const [k, v] of Object.entries(process.env)) {
-      if (k === "DATABASE_URL" || k === "DATABASE_URL_FILE") continue;
-      if (typeof v === "string") env[k] = v;
-    }
-    const proc = spawn(pythonBin(), args, {
+    const bin = pythonBin();
+    const proc = spawn(/*turbopackIgnore: true*/ bin, args, {
       cwd: PROJECT_ROOT,
-      env: env as unknown as NodeJS.ProcessEnv,
+      env: buildSubprocessEnv(),
     });
     let out = "";
     let errOut = "";
@@ -100,9 +69,9 @@ async function runQc(
       errOut += d.toString();
     });
     const timer = setTimeout(() => proc.kill("SIGKILL"), 300_000);
-    proc.on("error", (e) => {
+    proc.on("error", () => {
       clearTimeout(timer);
-      resolve({ status: 500, body: { status: "error", message: `spawn failed: ${e}` } });
+      resolve({ status: 500, body: { status: "error", message: "QC worker failed to start" } });
     });
     proc.on("close", (code) => {
       clearTimeout(timer);
@@ -119,7 +88,9 @@ async function runQc(
           body: {
             status: "error",
             message: `QC pipeline failed (exit ${code})`,
-            detail: errOut.split("\n").slice(-8).join("\n").slice(0, 2000),
+            ...(process.env.NODE_ENV !== "production"
+              ? { detail: errOut.split("\n").slice(-8).join("\n").slice(0, 1000) }
+              : {}),
           },
         });
       }
@@ -129,7 +100,6 @@ async function runQc(
 
 /** GET: benchmark results + model status for the dashboard. */
 export async function GET(req: NextRequest) {
-  // Authentication required
   const authResult = await requireRole(req, [ROLES.OPERATOR, ROLES.REVIEWER, ROLES.ADMIN]);
   if (authResult instanceof NextResponse) return authResult;
 
@@ -145,8 +115,8 @@ export async function GET(req: NextRequest) {
 
     let registry: Array<Record<string, unknown>> = [];
     try {
-      const csv = (await import("fs")).readFileSync(
-        path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, "results", "dataset_registry.csv"),
+      const csv = readFileSync(
+        /*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, "results", "dataset_registry.csv"),
         "utf-8",
       );
       const lines = csv.trim().split("\n");
@@ -173,9 +143,9 @@ export async function GET(req: NextRequest) {
       dataset_registry: registry,
       training: trainingCorpus ?? null,
     });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: { code: "INTERNAL_ERROR", message: "Internal server error", id: "GET_001" }, message: err instanceof Error ? err.message : String(err) },
+      { error: { code: "INTERNAL_ERROR", message: "Internal server error", id: "GET_001" } },
       { status: 500 },
     );
   }
@@ -183,9 +153,19 @@ export async function GET(req: NextRequest) {
 
 /** POST: file-path QC (JSON) or direct upload QC (multipart, < 5 MB). */
 export async function POST(req: NextRequest) {
-  // Authentication required
+  const limited = checkRateLimit(req, "resipsc_qc", 20, 60_000);
+  if (limited) return limited;
+
   const authResult = await requireRole(req, [ROLES.OPERATOR, ROLES.REVIEWER, ROLES.ADMIN]);
   if (authResult instanceof NextResponse) return authResult;
+
+  const releaseSlot = acquireConcurrencySlot("qc", 2);
+  if (!releaseSlot) {
+    return NextResponse.json(
+      { error: { code: "BUSY", message: "QC worker pool is busy. Try again shortly." } },
+      { status: 429 },
+    );
+  }
 
   try {
     const freeMb = freemem() / 1e6;
@@ -205,32 +185,33 @@ export async function POST(req: NextRequest) {
         batchId?: string;
       };
       const filePath = (body.filePath ?? "").trim();
-      const batchId = (body.batchId ?? "").trim() || "BATCH-000";
+      const batchId = sanitizeBatchId(body.batchId, "BATCH-000");
 
-      // --- Path sanitization ---
-      const safePath = sanitizeFilePath(filePath);
+      if (!filePath || !batchId) {
+        return NextResponse.json(
+          { error: { code: "VALIDATION_ERROR", message: "Valid filePath and batchId are required" } },
+          { status: 400 },
+        );
+      }
+
+      const safePath = sanitizePathUnderRoot(filePath, {
+        subdirs: ["data", "results"],
+        extensions: [...ALLOWED_DATA_EXTENSIONS],
+      });
       if (!safePath) {
         return NextResponse.json(
-          { error: { code: "INVALID_PATH", message: "Invalid file path: path traversal or outside allowed directory detected" } },
+          { error: { code: "INVALID_PATH", message: "Invalid file path: must be a supported data file under data/ or results/" } },
           { status: 400 },
         );
       }
 
-      if (!filePath) {
+      if (!existsSync(/*turbopackIgnore: true*/ safePath)) {
         return NextResponse.json(
-          { error: { code: "VALIDATION_ERROR", message: "filePath is required" } },
-          { status: 400 },
-        );
-      }
-      // Use the sanitized path for the existence check and QC execution
-      const abs = safePath;
-      if (!existsSync(abs)) {
-        return NextResponse.json(
-          { error: { code: "FILE_NOT_FOUND", message: `file not found: ${filePath}` } },
+          { error: { code: "FILE_NOT_FOUND", message: "Input file not found" } },
           { status: 404 },
         );
       }
-      const { status, body: out } = await runQc(abs, batchId);
+      const { status, body: out } = await runQc(safePath, batchId);
       return NextResponse.json(out, { status });
     }
 
@@ -238,10 +219,22 @@ export async function POST(req: NextRequest) {
     if (contentType.includes("multipart/form-data")) {
       const form = await req.formData();
       const file = form.get("file");
-      const batchId = String(form.get("batchId") ?? "").trim() || "BATCH-UPLOAD";
-      if (!(file instanceof File)) {
+      const batchId = sanitizeBatchId(form.get("batchId"), "BATCH-UPLOAD");
+      if (!(file instanceof File) || !batchId) {
         return NextResponse.json(
-          { error: { code: "VALIDATION_ERROR", message: "file field is required" } },
+          { error: { code: "VALIDATION_ERROR", message: "Valid file field and batchId are required" } },
+          { status: 400 },
+        );
+      }
+      const safeName = sanitizeUploadedDataFilename(file.name);
+      if (!safeName) {
+        return NextResponse.json(
+          {
+            error: {
+              code: "VALIDATION_ERROR",
+              message: `Unsupported file extension. Allowed: ${ALLOWED_DATA_EXTENSIONS.join(", ")}`,
+            },
+          },
           { status: 400 },
         );
       }
@@ -257,12 +250,18 @@ export async function POST(req: NextRequest) {
         );
       }
       const uploadDir = path.join(/*turbopackIgnore: true*/ PROJECT_ROOT, "data", "uploads");
-      mkdirSync(uploadDir, { recursive: true });
-      const safeName = (file.name || "upload.h5ad").replace(/[^\w.-]/g, "_").slice(-80);
-      const dest = path.join(uploadDir, `direct_${Date.now()}_${safeName}`);
+      mkdirSync(/*turbopackIgnore: true*/ uploadDir, { recursive: true });
+      const dest = path.join(/*turbopackIgnore: true*/ uploadDir, `direct_${Date.now()}_${safeName}`);
       const buf = Buffer.from(await file.arrayBuffer());
-      writeFileSync(dest, buf);
+      writeFileSync(/*turbopackIgnore: true*/ dest, buf);
       const { status, body: out } = await runQc(dest, batchId);
+      if (status !== 200) {
+        try {
+          rmSync(/*turbopackIgnore: true*/ dest, { force: true });
+        } catch {
+          /* ignore */
+        }
+      }
       return NextResponse.json(out, { status });
     }
 
@@ -270,10 +269,12 @@ export async function POST(req: NextRequest) {
       { error: { code: "UNSUPPORTED_MEDIA_TYPE", message: "unsupported content type (use JSON or multipart)" } },
       { status: 400 },
     );
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: { code: "INTERNAL_ERROR", message: "Internal server error", id: "POST_001" }, message: err instanceof Error ? err.message : String(err) },
+      { error: { code: "INTERNAL_ERROR", message: "Internal server error", id: "POST_001" } },
       { status: 500 },
     );
+  } finally {
+    releaseSlot();
   }
 }

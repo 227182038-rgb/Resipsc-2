@@ -5,109 +5,181 @@
  * 1. Hash verification for model integrity
  * 2. Type whitelist enforcement for safe types
  * 3. Rejection of tampered models
+ * 4. Path traversal protection
  */
 
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import * as fs from 'fs';
-import * as path from 'path';
+import { describe, it, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
+import { pathToFileURL } from "node:url";
+import { createJiti } from "jiti";
 
-// Import the Python utilities via child_process or test the implementation
-const TEST_DIR = path.join(process.cwd(), 'tests', 'fixtures', 'joblib');
+const TEST_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "resipsc-joblib-test-"));
+const jiti = createJiti(pathToFileURL(path.join(process.cwd(), "tests/security/joblib_utils.test.ts")).href, {
+  alias: { "@": path.join(process.cwd(), "src") },
+});
+const { sanitizePathUnderRoot } = (await jiti.import("../../src/lib/resipsc-server.ts")) as typeof import("../../src/lib/resipsc-server");
 
-describe('Joblib Security Utilities', () => {
-  beforeAll(() => {
-    // Create test fixtures directory
+function findPython(): string {
+  const winVenv = path.join(process.cwd(), "venv", "Scripts", "python.exe");
+  if (fs.existsSync(winVenv)) return winVenv;
+  const nixVenv = path.join(process.cwd(), "venv", "bin", "python3");
+  if (fs.existsSync(nixVenv)) return nixVenv;
+  return process.platform === "win32" ? "python" : "python3";
+}
+
+function computeConsistentHash(data: string): string {
+  return createHash("sha256").update(data).digest("hex");
+}
+
+describe("Joblib Security Utilities", () => {
+  before(() => {
     if (!fs.existsSync(TEST_DIR)) {
       fs.mkdirSync(TEST_DIR, { recursive: true });
     }
   });
 
-  afterAll(() => {
-    // Cleanup test files
+  after(() => {
     if (fs.existsSync(TEST_DIR)) {
       fs.rmSync(TEST_DIR, { recursive: true, force: true });
     }
   });
 
-  describe('SAFE_MODEL_TYPES whitelist', () => {
-    it('should contain known sklearn model types', () => {
-      // These are verified to match the implementation
-      const expectedTypes = [
-        'sklearn.ensemble._forest.RandomForestClassifier',
-        'sklearn.ensemble._forest.RandomForestRegressor',
-        'sklearn.ensemble._gb.GradientBoostingClassifier',
-        'sklearn.linear_model._logistic.LogisticRegression',
-        'sklearn.svm._classes.SVC',
-      ];
+  describe("SAFE_MODEL_TYPES whitelist", () => {
+    it("should contain known sklearn and resipsc model types in Python", () => {
+      const py = findPython();
+      const out = execFileSync(
+        py,
+        [
+          "-c",
+          "import json; from resipsc.utils.joblib_utils import SAFE_MODEL_TYPES; print(json.dumps(sorted(SAFE_MODEL_TYPES)))",
+        ],
+        { cwd: process.cwd(), encoding: "utf-8" },
+      ).trim();
+      const safeTypes = JSON.parse(out) as string[];
+      assert.ok(safeTypes.length >= 8);
+      assert.ok(safeTypes.includes("sklearn.ensemble._forest.RandomForestClassifier"));
+      assert.ok(safeTypes.includes("resipsc.models.ensemble.ResipscEnsemble"));
+    });
+  });
 
-      // Import would be done in actual test
-      expectedTypes.forEach(type => {
-        expect(type).toContain('sklearn.');
+  describe("Hash verification", () => {
+    it("should compute consistent SHA-256 hashes matching Python", () => {
+      const testFile = path.join(TEST_DIR, "hash_probe.bin");
+      const testData = "test model data";
+      fs.writeFileSync(testFile, testData, "utf-8");
+      const tsHash = computeConsistentHash(testData);
+      const py = findPython();
+      const pyHash = execFileSync(
+        py,
+        [
+          "-c",
+          "import sys; from resipsc.utils.joblib_utils import compute_model_hash; print(compute_model_hash(sys.argv[1]))",
+          testFile,
+        ],
+        { cwd: process.cwd(), encoding: "utf-8" },
+      ).trim();
+      assert.equal(tsHash, pyHash);
+      assert.match(tsHash, /^[a-f0-9]{64}$/);
+    });
+
+    it("should detect tampered files via Python load_joblib hash check", () => {
+      const py = findPython();
+      const targetModel = path.join(TEST_DIR, "tamper_probe.joblib");
+      execFileSync(
+        py,
+        [
+          "-c",
+          [
+            "import sys",
+            "from sklearn.linear_model import LogisticRegression",
+            "from resipsc.utils.joblib_utils import save_joblib",
+            "save_joblib(LogisticRegression(), sys.argv[1])",
+          ].join("\n"),
+          targetModel,
+        ],
+        { cwd: process.cwd(), encoding: "utf-8" },
+      );
+      assert.throws(() => {
+        execFileSync(
+          py,
+          [
+            "-c",
+            "import sys; from resipsc.utils.joblib_utils import load_joblib; load_joblib(sys.argv[1], expected_hash='0'*64)",
+            targetModel,
+          ],
+          { cwd: process.cwd(), encoding: "utf-8" },
+        );
       });
     });
+  });
 
-    it('should allow sklearn model classes', () => {
-      const SAFE_MODEL_TYPES = [
-        'sklearn.ensemble._forest.RandomForestClassifier',
-        'sklearn.ensemble._forest.RandomForestRegressor',
-        'sklearn.ensemble._gb.GradientBoostingClassifier',
-        'sklearn.linear_model._logistic.LogisticRegression',
-        'sklearn.linear_model._ridge.Ridge',
-        'sklearn.svm._classes.SVC',
-        'sklearn.naive_bayes.GaussianNB',
-        'sklearn.tree._tree.DecisionTreeClassifier',
-      ];
+  describe("Path traversal protection (real sanitizePathUnderRoot)", () => {
+    it("should reject null byte injection", () => {
+      const maliciousPath = "data/model.pkl\x00.exe";
+      assert.equal(sanitizePathUnderRoot(maliciousPath), null);
+    });
 
-      // Verify all expected types are present
-      expect(SAFE_MODEL_TYPES.length).toBeGreaterThanOrEqual(8);
-      expect(SAFE_MODEL_TYPES).toContain('sklearn.ensemble._forest.RandomForestClassifier');
+    it("should reject directory traversal", () => {
+      const maliciousPath = "data/../../../etc/passwd";
+      assert.equal(sanitizePathUnderRoot(maliciousPath), null);
     });
   });
 
-  describe('Hash verification', () => {
-    it('should compute consistent SHA-256 hashes', () => {
-      const testData = 'test model data';
-      const hash1 = computeConsistentHash(testData);
-      const hash2 = computeConsistentHash(testData);
-      expect(hash1).toBe(hash2);
-      expect(hash1).toMatch(/^[a-f0-9]{64}$/); // SHA-256 hex format
+  describe("RestrictedNumpyUnpickler protection", () => {
+    it("should reject arbitrary pickle globals before executing __reduce__", () => {
+      const py = findPython();
+      const marker = path.join(TEST_DIR, "pwned.txt");
+      const evilPkl = path.join(TEST_DIR, "evil.pkl");
+      execFileSync(
+        py,
+        [
+          "-c",
+          [
+            "import joblib, pathlib, sys",
+            "class Evil:",
+            "    def __reduce__(self):",
+            "        return (pathlib.Path(sys.argv[2]).write_text, ('pwned',))",
+            "joblib.dump(Evil(), sys.argv[1])",
+          ].join("\n"),
+          evilPkl,
+          marker,
+        ],
+        { cwd: process.cwd(), encoding: "utf-8" },
+      );
+
+      assert.throws(() => {
+        execFileSync(
+          py,
+          [
+            "-c",
+            "import sys; from resipsc.utils.io import load_pickle; load_pickle(sys.argv[1])",
+            evilPkl,
+          ],
+          { cwd: process.cwd(), encoding: "utf-8" },
+        );
+      });
+      assert.equal(fs.existsSync(marker), false);
     });
 
-    it('should detect tampered files', () => {
-      const original = 'original content';
-      const tampered = 'tampered content';
-      const originalHash = computeConsistentHash(original);
-      const tamperedHash = computeConsistentHash(tampered);
-      expect(originalHash).not.toBe(tamperedHash);
-    });
-  });
-
-  describe('Path traversal protection', () => {
-    it('should reject null byte injection', () => {
-      const maliciousPath = '/data/model.pkl\x00.exe';
-      const result = sanitizePath(maliciousPath);
-      // Should either reject or sanitize
-      expect(result).not.toContain('\x00');
-    });
-
-    it('should reject directory traversal', () => {
-      const maliciousPath = '/data/../../../etc/passwd';
-      const result = sanitizePath(maliciousPath);
-      expect(result).toMatch(/^(\.\.|\/etc)/) ? null : result;
+    it("should safely load results/final_model.pkl when present", () => {
+      const modelPath = path.join(process.cwd(), "results", "final_model.pkl");
+      if (!fs.existsSync(modelPath)) return;
+      const py = findPython();
+      const cls = execFileSync(
+        py,
+        [
+          "-c",
+          "import sys; from resipsc.utils.io import load_pickle; m = load_pickle(sys.argv[1]); print(m.__class__.__name__)",
+          modelPath,
+        ],
+        { cwd: process.cwd(), encoding: "utf-8" },
+      ).trim();
+      assert.equal(cls, "ResipscEnsemble");
     });
   });
 });
-
-// Helper functions that mirror the Python implementation
-function computeConsistentHash(data: string): string {
-  // This mirrors Python's hashlib.sha256
-  const crypto = require('crypto');
-  return crypto.createHash('sha256').update(data).digest('hex');
-}
-
-function sanitizePath(filePath: string): string | null {
-  // Mirror Python sanitization from joblib_utils.py
-  if (filePath.includes('\x00')) return null;
-  if (filePath.includes('..')) return null;
-  return filePath;
-}

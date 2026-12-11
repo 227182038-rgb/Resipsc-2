@@ -7,11 +7,6 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
 
-  process.on("uncaughtException", (err: Error) => {
-    console.error("UNCAUGHT:", err);
-  });
-
-  process.on("unhandledRejection", (err: unknown) => {
-    console.error("UNHANDLED:", err);
-  });
+  const { registerNodeCrashHandlers } = await import("./instrumentation-node");
+  registerNodeCrashHandlers();
 }

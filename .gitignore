@@ -79,3 +79,4 @@ data/uploads/chunks/
 db/jobs.db*
 *.db-wal
 *.db-shm
+db/revoked_sessions.json*

@@ -1,4 +1,4 @@
-"""JSON / pickle / joblib IO helpers with atomic writes."""
+"""JSON / pickle / joblib IO helpers with atomic writes and restricted deserialization."""
 
 from __future__ import annotations
 
@@ -8,7 +8,9 @@ import os
 import pickle
 import tempfile
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
+
+from resipsc.utils.joblib_utils import load_joblib as _safe_load_joblib
 
 
 def _atomic_write(path: str, data: bytes) -> None:
@@ -45,17 +47,8 @@ def save_joblib(obj: Any, path: str) -> None:
 
 
 def load_joblib(path: str) -> Any:
-    """Load object saved with save_joblib(). Validates that the result is
-    an expected type (e.g., ResipscEnsemble) to prevent arbitrary code execution."""
-    import joblib
-
-    obj = joblib.load(path)
-    # Basic sanity check: ensure it's a serious ML model object
-    # (joblib.load can still execute code from untrusted .pkl files,
-    #  but this at least ensures we got something recognisable)
-    if not hasattr(obj, "predict") and not hasattr(obj, "fitted"):
-        raise ValueError(f"Loaded object does not appear to be a valid ML model: {type(obj)}")
-    return obj
+    """Load object saved with save_joblib() using the restricted ML class unpickler."""
+    return _safe_load_joblib(path)
 
 
 def save_pickle(obj: Any, path: str) -> None:
@@ -64,7 +57,7 @@ def save_pickle(obj: Any, path: str) -> None:
 
 
 def load_pickle(path: str) -> Any:
-    """Load serialized model via joblib/pickle with basic model-object validation."""
+    """Load serialized model via restricted unpickler and model-type verification."""
     return load_joblib(path)
 
 
