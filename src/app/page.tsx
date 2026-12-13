@@ -75,6 +75,7 @@ import {
   pct,
   type QcReport,
 } from "./elevated-qc-report";
+import { AuditTrailTab } from "./audit-trail-tab";
 
 type AnyRec = Record<string, unknown>;
 
@@ -133,6 +134,7 @@ export default function Home() {
   const [comparability, setComparability] = useState<AnyRec | null>(null);
   const [compBusy, setCompBusy] = useState(false);
   const [compErr, setCompErr] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState("benchmark");
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const fetchBenchmarksData = useCallback(async (): Promise<AnyRec> => {
@@ -241,6 +243,7 @@ export default function Home() {
       /* ignore network failure during local sign-out cleanup */
     } finally {
       setSessionUser(null);
+      setActiveTab("benchmark");
       setApi(null);
       setApiErr(null);
       setReport(null);
@@ -537,9 +540,13 @@ export default function Home() {
                       model not trained
                     </Badge>
                   )}
-                  <Badge variant="outline" className="border-teal-300 text-teal-800">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("audit")}
+                    className="inline-flex cursor-pointer items-center rounded-full border border-teal-300 bg-white px-2.5 py-0.5 text-xs font-semibold text-teal-800 transition-colors hover:bg-teal-50"
+                  >
                     21 CFR Part 11 audit trail
-                  </Badge>
+                  </button>
                   <Badge variant="outline" className="border-slate-300 bg-slate-100 font-mono text-slate-800">
                     {sessionUser.userId} ({sessionUser.role})
                   </Badge>
@@ -670,7 +677,7 @@ export default function Home() {
 
       {/* ================= tabs ================= */}
       <div className="mx-auto max-w-7xl px-4 pt-5 md:px-8">
-        <Tabs defaultValue="benchmark" className="w-full">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="mb-4 h-auto flex-wrap justify-start gap-1 bg-slate-100 p-1">
             <TabsTrigger value="benchmark" className="gap-1.5 px-3 py-1.5 text-xs data-[state=active]:bg-white">
               <BarChart3 className="h-3.5 w-3.5" /> Benchmark
@@ -686,6 +693,9 @@ export default function Home() {
             </TabsTrigger>
             <TabsTrigger value="calibration" className="gap-1.5 px-3 py-1.5 text-xs data-[state=active]:bg-white">
               <Gauge className="h-3.5 w-3.5" /> Calibration
+            </TabsTrigger>
+            <TabsTrigger value="audit" className="gap-1.5 px-3 py-1.5 text-xs data-[state=active]:bg-white">
+              <ShieldCheck className="h-3.5 w-3.5" /> Audit Trail
             </TabsTrigger>
           </TabsList>
 
@@ -1274,6 +1284,11 @@ export default function Home() {
           {/* ============ TAB 5: CALIBRATION ============ */}
           <TabsContent value="calibration" className="space-y-4">
             <CalibrationTab />
+          </TabsContent>
+
+          {/* ============ TAB 6: AUDIT TRAIL ============ */}
+          <TabsContent value="audit" className="space-y-4">
+            <AuditTrailTab userRole={sessionUser.role} />
           </TabsContent>
         </Tabs>
       </div>
