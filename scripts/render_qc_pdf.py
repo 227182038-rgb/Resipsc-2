@@ -14,6 +14,7 @@ import argparse
 import json
 import os
 import sys
+from xml.sax.saxutils import escape as xml_escape
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -82,6 +83,14 @@ def fmt(v, nd=4):
     return str(v)
 
 
+def esc(v, nd=4, limit=None):
+    """Truncate first, then XML-escape for safe use inside ReportLab Paragraph markup."""
+    raw = fmt(v, nd)
+    if limit is not None:
+        raw = raw[:limit]
+    return xml_escape(raw, {"'": "&apos;", '"': "&quot;"})
+
+
 def build_pdf(qr: dict, out_path: str) -> str:
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     doc = SimpleDocTemplate(
@@ -102,7 +111,7 @@ def build_pdf(qr: dict, out_path: str) -> str:
     decision = s(qr, "decision", "UNKNOWN")
     color = {"RELEASE": EMERALD, "HOLD": AMBER, "QUARANTINE": ROSE}.get(decision, SLATE)
     dec_tbl = Table(
-        [[Paragraph(f"<font size=18 color=white><b>{decision}</b></font>",
+        [[Paragraph(f"<font size=18 color=white><b>{esc(decision)}</b></font>",
                     ParagraphStyle("d", parent=BODY, alignment=TA_CENTER))]],
         colWidths=[100 * mm],
     )
@@ -131,16 +140,16 @@ def build_pdf(qr: dict, out_path: str) -> str:
     # ---------------- Page 2: executive summary ----------------
     story.append(PageBreak())
     story.append(Paragraph("1. Executive Summary", H1))
-    story.append(Paragraph(f"<b>Headline:</b> {fmt(es.get('headline'))}", BODY))
+    story.append(Paragraph(f"<b>Headline:</b> {esc(es.get('headline'))}", BODY))
     story.append(Spacer(1, 3 * mm))
-    story.append(Paragraph(f"<b>Detail:</b> {fmt(es.get('detail'))}", BODY))
+    story.append(Paragraph(f"<b>Detail:</b> {esc(es.get('detail'))}", BODY))
     story.append(Spacer(1, 3 * mm))
-    story.append(Paragraph(f"<b>Caveat:</b> {fmt(es.get('caveat'))}", BODY))
+    story.append(Paragraph(f"<b>Caveat:</b> {esc(es.get('caveat'))}", BODY))
     story.append(Spacer(1, 3 * mm))
-    story.append(Paragraph(f"<b>One-line verdict:</b> {fmt(es.get('one_line_verdict'))}", BODY))
+    story.append(Paragraph(f"<b>One-line verdict:</b> {esc(es.get('one_line_verdict'))}", BODY))
     story.append(Spacer(1, 5 * mm))
     story.append(Paragraph("1.1 Decision rationale", H2))
-    story.append(Paragraph(fmt(qr.get("decision_reason")), BODY))
+    story.append(Paragraph(esc(qr.get("decision_reason")), BODY))
     story.append(Spacer(1, 5 * mm))
     story.append(Paragraph("1.2 Risk tier", H2))
     story.append(_tbl([
@@ -149,7 +158,7 @@ def build_pdf(qr: dict, out_path: str) -> str:
          fmt(rt.get("fda_rationale"))[:300]],
     ], widths=[15 * mm, 45 * mm, 30 * mm, 80 * mm]))
     story.append(Spacer(1, 3 * mm))
-    story.append(Paragraph(f"<b>EMA rationale:</b> {fmt(rt.get('ema_rationale'))[:400]}", BODY))
+    story.append(Paragraph(f"<b>EMA rationale:</b> {esc(rt.get('ema_rationale'), limit=400)}", BODY))
 
     # ---------------- Page 3: key metrics ----------------
     story.append(PageBreak())
@@ -235,7 +244,7 @@ def build_pdf(qr: dict, out_path: str) -> str:
          for k, v in tr_.items()],
         widths=[50 * mm, 60 * mm, 60 * mm]))
     story.append(Spacer(1, 3 * mm))
-    story.append(Paragraph(f"<b>Stability:</b> {fmt(ts.get('decision_stability'))}", BODY))
+    story.append(Paragraph(f"<b>Stability:</b> {esc(ts.get('decision_stability'))}", BODY))
 
     # ---------------- Page 6: classification + flags ----------------
     story.append(PageBreak())
@@ -250,7 +259,7 @@ def build_pdf(qr: dict, out_path: str) -> str:
         widths=[60 * mm, 60 * mm, 50 * mm]))
     story.append(Spacer(1, 4 * mm))
     for k in counts:
-        story.append(Paragraph(f"<b>{fmt(k)}:</b> {fmt(interp.get(k))[:260]}", SMALL))
+        story.append(Paragraph(f"<b>{esc(k)}:</b> {esc(interp.get(k), limit=260)}", SMALL))
         story.append(Spacer(1, 1.5 * mm))
     story.append(Paragraph("5.1 QC flags", H2))
     flags = qr.get("qc_flags", []) or []
@@ -265,13 +274,13 @@ def build_pdf(qr: dict, out_path: str) -> str:
     story.append(Paragraph("6. Regulatory Context", H1))
     rc = qr.get("regulatory_context", {}) or {}
     story.append(Paragraph("<b>FDA</b>", H2))
-    story.append(Paragraph(fmt(rc.get("fda"))[:900] or "", BODY))
+    story.append(Paragraph(esc(rc.get("fda"), limit=900) or "", BODY))
     story.append(Spacer(1, 3 * mm))
     story.append(Paragraph("<b>EMA</b>", H2))
-    story.append(Paragraph(fmt(rc.get("ema"))[:900] or "", BODY))
+    story.append(Paragraph(esc(rc.get("ema"), limit=900) or "", BODY))
     story.append(Spacer(1, 3 * mm))
     story.append(Paragraph("<b>ICH</b>", H2))
-    story.append(Paragraph(fmt(rc.get("ich"))[:900] or "", BODY))
+    story.append(Paragraph(esc(rc.get("ich"), limit=900) or "", BODY))
     story.append(Spacer(1, 3 * mm))
     story.append(_tbl([["Observed PSC fraction %", "Disposition", "Audit trail"],
                        [fmt(rc.get("observed_psc_fraction_pct")), fmt(rc.get("disposition_code")),
@@ -282,11 +291,11 @@ def build_pdf(qr: dict, out_path: str) -> str:
     story.append(PageBreak())
     story.append(Paragraph("7. Clinical Notification", H1))
     cn = qr.get("clinical_notification", {}) or {}
-    story.append(Paragraph(f"<b>{fmt(cn.get('title'))}</b>", BODY))
-    story.append(Paragraph(f"<b>Risk summary:</b> {fmt(cn.get('risk_summary'))}", BODY))
+    story.append(Paragraph(f"<b>{esc(cn.get('title'))}</b>", BODY))
+    story.append(Paragraph(f"<b>Risk summary:</b> {esc(cn.get('risk_summary'))}", BODY))
     story.append(Paragraph(
-        f"Overall PSC count: {fmt(cn.get('overall_psc_count'))} of "
-        f"{fmt(cn.get('total_cells_analysed'))} cells; confidence: {fmt(cn.get('confidence'))}.",
+        f"Overall PSC count: {esc(cn.get('overall_psc_count'))} of "
+        f"{esc(cn.get('total_cells_analysed'))} cells; confidence: {esc(cn.get('confidence'))}.",
         BODY))
     story.append(Spacer(1, 3 * mm))
     sites = cn.get("teratoma_risk_sites", []) or []
@@ -307,7 +316,7 @@ def build_pdf(qr: dict, out_path: str) -> str:
               fmt(x.get("confirmatory_assay"))[:110]] for x in sites[half:]],
             widths=[28 * mm, 20 * mm, 18 * mm, 18 * mm, 86 * mm], size=6.5))
     story.append(Spacer(1, 3 * mm))
-    story.append(Paragraph(f"<b>Disclaimer:</b> {fmt(cn.get('disclaimer'))}", SMALL))
+    story.append(Paragraph(f"<b>Disclaimer:</b> {esc(cn.get('disclaimer'))}", SMALL))
 
     # ---------------- Page 10: disease site probabilities ----------------
     story.append(PageBreak())
@@ -320,8 +329,8 @@ def build_pdf(qr: dict, out_path: str) -> str:
          fmt(dsp.get("negligible_risk_sites"))],
     ], widths=[34 * mm] * 5))
     story.append(Spacer(1, 3 * mm))
-    story.append(Paragraph(f"<b>Formula:</b> {fmt(dsp.get('formula'))}", SMALL))
-    story.append(Paragraph(f"<b>Priors source:</b> {fmt(dsp.get('priors_source'))[:300]}", SMALL))
+    story.append(Paragraph(f"<b>Formula:</b> {esc(dsp.get('formula'))}", SMALL))
+    story.append(Paragraph(f"<b>Priors source:</b> {esc(dsp.get('priors_source'), limit=300)}", SMALL))
 
     # ---------------- Page 11: recommendations ----------------
     story.append(PageBreak())
@@ -345,12 +354,12 @@ def build_pdf(qr: dict, out_path: str) -> str:
     story.append(Spacer(1, 4 * mm))
     story.append(Paragraph("10.2 Pipeline (10 steps)", H2))
     for step in me.get("pipeline", []) or []:
-        story.append(Paragraph(fmt(step), SMALL))
+        story.append(Paragraph(esc(step), SMALL))
     dims = me.get("input_dimensions", {}) or {}
     story.append(Spacer(1, 3 * mm))
     story.append(Paragraph(
-        f"Input dimensions: {fmt(dims.get('cells'))} cells x {fmt(dims.get('genes'))} genes; "
-        f"decision threshold {fmt(me.get('decision_threshold'))}; seed {fmt(me.get('random_seed'))}.",
+        f"Input dimensions: {esc(dims.get('cells'))} cells x {esc(dims.get('genes'))} genes; "
+        f"decision threshold {esc(me.get('decision_threshold'))}; seed {esc(me.get('random_seed'))}.",
         BODY))
 
     adap = qr.get("adaptive_threshold", {}) or {}
@@ -402,21 +411,21 @@ def build_pdf(qr: dict, out_path: str) -> str:
     story.append(PageBreak())
     story.append(Paragraph("12. Disclaimer, Citation and Signatures", H1))
     dc = qr.get("disclaimer", {}) or {}
-    story.append(Paragraph(f"<b>Primary:</b> {fmt(dc.get('primary'))}", BODY))
+    story.append(Paragraph(f"<b>Primary:</b> {esc(dc.get('primary'))}", BODY))
     story.append(Spacer(1, 2 * mm))
     story.append(Paragraph("12.1 Limitations", H2))
     for lim in dc.get("limitations", []) or []:
-        story.append(Paragraph(f"• {fmt(lim)}", SMALL))
+        story.append(Paragraph(f"• {esc(lim)}", SMALL))
     story.append(Spacer(1, 3 * mm))
-    story.append(Paragraph(f"<b>Wet-lab confirmation:</b> {fmt(dc.get('wet_lab_confirmation'))}", BODY))
-    story.append(Paragraph(f"<b>Decision authority:</b> {fmt(dc.get('decision_authority'))}", BODY))
-    story.append(Paragraph(f"<b>Audit trail:</b> {fmt(dc.get('audit_trail'))}", BODY))
+    story.append(Paragraph(f"<b>Wet-lab confirmation:</b> {esc(dc.get('wet_lab_confirmation'))}", BODY))
+    story.append(Paragraph(f"<b>Decision authority:</b> {esc(dc.get('decision_authority'))}", BODY))
+    story.append(Paragraph(f"<b>Audit trail:</b> {esc(dc.get('audit_trail'))}", BODY))
     story.append(Spacer(1, 4 * mm))
     cb = qr.get("citation_block", {}) or {}
     story.append(Paragraph("12.2 Citation", H2))
-    story.append(Paragraph(f"<b>Citation:</b> {fmt(cb.get('citation_text'))}", BODY))
-    story.append(Paragraph(f"<b>DOI:</b> {fmt(cb.get('doi_placeholder'))}", SMALL))
-    story.append(Paragraph(f"<b>License:</b> {fmt(cb.get('license'))}", SMALL))
+    story.append(Paragraph(f"<b>Citation:</b> {esc(cb.get('citation_text'))}", BODY))
+    story.append(Paragraph(f"<b>DOI:</b> {esc(cb.get('doi_placeholder'))}", SMALL))
+    story.append(Paragraph(f"<b>License:</b> {esc(cb.get('license'))}", SMALL))
     story.append(Spacer(1, 5 * mm))
     story.append(Paragraph("12.3 Electronic signature block (21 CFR Part 11)", H2))
     sig_rows = [

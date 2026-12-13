@@ -1,10 +1,26 @@
-# Local HTTP reverse proxy (terminate TLS in front of this proxy in production)
+# Production deployment options:
+#
+# Option A (Recommended): Direct Caddy automatic HTTPS for your domain:
+#   qc.example.org {
+#   	encode zstd gzip
+#   	reverse_proxy localhost:3000 {
+#   		header_up Host {host}
+#   	}
+#   }
+#
+# Option B: Localhost HTTP reverse proxy behind an upstream TLS terminator
+# (bind loopback only and configure Caddy global trusted_proxies for your
+# upstream proxy CIDR so X-Forwarded-Proto and X-Forwarded-For pass through):
+#   {
+#   	servers {
+#   		trusted_proxies static 127.0.0.1/32
+#   	}
+#   }
 :81 {
+	bind 127.0.0.1
 	handle {
 		reverse_proxy localhost:3000 {
 			header_up Host {host}
-			header_up X-Forwarded-For {remote_host}
-			header_up X-Real-IP {remote_host}
 		}
 	}
 }
