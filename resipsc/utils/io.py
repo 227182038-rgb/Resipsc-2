@@ -42,7 +42,7 @@ def save_joblib(obj: Any, path: str) -> None:
     import joblib
 
     buf = io.BytesIO()
-    joblib.dump(obj, buf, protocol=joblib.DEFAULT_PROTOCOL)
+    joblib.dump(obj, buf)
     _atomic_write(path, buf.getvalue())
 
 

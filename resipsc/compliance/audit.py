@@ -95,7 +95,6 @@ class AuditTrail:
     ) -> Dict[str, Any]:
         """Append one event; returns the stored event dict."""
         timestamp = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()) + " UTC"
-        prev = self._head()
         payload = {
             "user_id": user_id,
             "action": action,
@@ -106,9 +105,18 @@ class AuditTrail:
             "reason_for_change": reason,
             "ip_address": ip_address,
         }
-        h = self._event_hash(prev, json.dumps(payload, sort_keys=True, default=str), timestamp)
-        with self._conn() as c:
-            c.execute(
+        payload_json = json.dumps(payload, sort_keys=True, default=str)
+        # Serialize _head() + INSERT inside one BEGIN IMMEDIATE transaction to prevent TOCTOU chain splits
+        conn = sqlite3.connect(self.db_path, timeout=30, isolation_level=None)
+        try:
+            conn.execute("PRAGMA journal_mode=WAL")
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute(
+                "SELECT hash FROM audit_events ORDER BY event_id DESC LIMIT 1"
+            ).fetchone()
+            prev = row[0] if row else GENESIS
+            h = self._event_hash(prev, payload_json, timestamp)
+            conn.execute(
                 """INSERT INTO audit_events
                    (timestamp_utc, user_id, action, entity_type, entity_id,
                     old_value, new_value, reason_for_change, ip_address, prev_hash, hash)
@@ -119,6 +127,15 @@ class AuditTrail:
                     payload["reason_for_change"], payload["ip_address"], prev, h,
                 ),
             )
+            conn.execute("COMMIT")
+        except Exception:
+            try:
+                conn.execute("ROLLBACK")
+            except Exception:
+                pass
+            raise
+        finally:
+            conn.close()
         LOGGER.info("audit: %s %s/%s", action, entity_type, entity_id)
         return {
             "timestamp_utc": timestamp,

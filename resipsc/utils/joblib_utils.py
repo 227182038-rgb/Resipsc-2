@@ -31,7 +31,9 @@ SAFE_MODEL_TYPES = {
 
 # Explicit class allowlist for pickle GLOBAL / STACK_GLOBAL resolution
 _ALLOWED_EXACT_GLOBALS = {
+    ("builtins", "bytearray"),
     ("collections", "OrderedDict"),
+    ("joblib.numpy_pickle", "NumpyArrayWrapper"),
     ("numpy", "dtype"),
     ("numpy", "ndarray"),
     ("numpy._core.multiarray", "_reconstruct"),
@@ -55,6 +57,12 @@ _ALLOWED_EXACT_GLOBALS = {
     ("resipsc.models.ensemble", "ResipscEnsemble"),
     ("resipsc.validation.adaptive_threshold", "AdaptiveDispositionClassifier"),
     ("resipsc.validation.evt", "EVTTailCalibrator"),
+    ("resipsc.validation.ood", "FeatureSpaceOODDetector"),
+    ("sklearn.cluster._kmeans", "MiniBatchKMeans"),
+    ("sklearn.covariance._shrunk_covariance", "LedoitWolf"),
+    ("sklearn.neighbors._ball_tree", "BallTree"),
+    ("sklearn.neighbors._kd_tree", "KDTree"),
+    ("sklearn.neighbors._unsupervised", "NearestNeighbors"),
     ("torch._utils", "_rebuild_parameter"),
     ("torch._utils", "_rebuild_tensor_v2"),
     ("xgboost.core", "Booster"),

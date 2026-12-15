@@ -22,7 +22,6 @@ from sklearn.decomposition import TruncatedSVD
 from sklearn.neighbors import NearestNeighbors
 
 from resipsc.features.markers import LINEAGE_MARKERS
-from resipsc.models.bio_gate import MASTER_GENE_PANEL
 from resipsc.utils.logging import get_logger
 
 LOGGER = get_logger("validation.ood")
@@ -219,6 +218,8 @@ class FeatureSpaceOODDetector:
         embedder: Any = None,
         gene_names: Optional[List[str]] = None,
     ) -> "FeatureSpaceOODDetector":
+        from resipsc.models.bio_gate import MASTER_GENE_PANEL
+
         Xs = np.asarray(X_scaled, dtype=np.float32)
         n, d = Xs.shape
         self.gene_names = list(gene_names or [])
@@ -405,6 +406,8 @@ class FeatureSpaceOODDetector:
     ) -> Dict[str, np.ndarray]:
         if not self._fitted:
             raise RuntimeError("FeatureSpaceOODDetector not fitted")
+        from resipsc.models.bio_gate import MASTER_GENE_PANEL
+
         Xs = np.asarray(X_scaled, dtype=np.float32)
         comp = self._raw_components(Xs, embedder=embedder)
         feat_score = self._combine_components(comp)

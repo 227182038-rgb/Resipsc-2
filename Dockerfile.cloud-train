@@ -1,0 +1,19 @@
+# High-RAM cloud container image for real-corpus ReSiPSC V3.0 discovery, training, and bundling.
+FROM python:3.13-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    HDF5_USE_FILE_LOCKING=FALSE
+
+WORKDIR /app
+
+COPY requirements-cloud.txt /app/requirements-cloud.txt
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r /app/requirements-cloud.txt
+
+COPY resipsc /app/resipsc
+COPY scripts /app/scripts
+
+RUN mkdir -p /app/catalogs /app/data/drive_extracted /app/data/cellxgene_downloads /app/work /app/bundles
+
+ENTRYPOINT ["python", "/app/scripts/cloud_train_pipeline.py"]

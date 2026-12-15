@@ -30,8 +30,15 @@ def bland_altman(p_old: np.ndarray, p_new: np.ndarray) -> Dict[str, Any]:
 class ComparabilityEngine:
     """Run ICH Q5E comparability between an old and a new model."""
 
-    def __init__(self, decision_threshold: float = 0.5) -> None:
-        self.threshold = decision_threshold
+    def __init__(
+        self,
+        decision_threshold: float = 0.5,
+        old_threshold: Optional[float] = None,
+        new_threshold: Optional[float] = None,
+    ) -> None:
+        self.threshold = float(decision_threshold)
+        self.old_threshold = float(old_threshold) if old_threshold is not None else self.threshold
+        self.new_threshold = float(new_threshold) if new_threshold is not None else self.threshold
 
     def compare(
         self,
@@ -45,19 +52,19 @@ class ComparabilityEngine:
         p_old = np.asarray(p_old, dtype=float)
         p_new = np.asarray(p_new, dtype=float)
 
-        def sens_spec(p):
-            yhat = (p >= self.threshold).astype(int)
+        def sens_spec(p: np.ndarray, thr: float):
+            yhat = (p >= thr).astype(int)
             tp = int(((y == 1) & (yhat == 1)).sum())
             fn = int(((y == 1) & (yhat == 0)).sum())
             tn = int(((y == 0) & (yhat == 0)).sum())
             fp = int(((y == 0) & (yhat == 1)).sum())
             return tp / max(1, tp + fn), tn / max(1, tn + fp), tp, fn, tn, fp
 
-        sens_o, spec_o, tp_o, fn_o, tn_o, fp_o = sens_spec(p_old)
-        sens_n, spec_n, tp_n, fn_n, tn_n, fp_n = sens_spec(p_new)
+        sens_o, spec_o, tp_o, fn_o, tn_o, fp_o = sens_spec(p_old, self.old_threshold)
+        sens_n, spec_n, tp_n, fn_n, tn_n, fp_n = sens_spec(p_new, self.new_threshold)
 
-        d_old = (p_old >= self.threshold).astype(int)
-        d_new = (p_new >= self.threshold).astype(int)
+        d_old = (p_old >= self.old_threshold).astype(int)
+        d_new = (p_new >= self.new_threshold).astype(int)
         try:
             kappa = float(cohen_kappa_score(d_old, d_new))
         except Exception:  # noqa: BLE001
@@ -72,6 +79,9 @@ class ComparabilityEngine:
             "old_version": old_version,
             "new_version": new_version,
             "n_samples": int(len(y)),
+            "decision_threshold": self.threshold,
+            "old_threshold": self.old_threshold,
+            "new_threshold": self.new_threshold,
             "old_model": {
                 "sensitivity": sens_o, "specificity": spec_o,
                 "tp": tp_o, "fn": fn_o, "tn": tn_o, "fp": fp_o,
