@@ -300,114 +300,120 @@ def _download_https_asset(url: str, dest_path: str, timeout: int = 180) -> str:
     return dest_path
 
 
-def _resolve_h5ad_source(task: DatasetTask) -> str:
+def _resolve_h5ad_source(task: DatasetTask) -> Tuple[str, bool]:
     src = task.source_paths[0]
     if str(src).lower().startswith("https://"):
         dl_dir = (task.extra or {}).get("download_dir", os.path.join("data", "real_downloads"))
         dest = os.path.join(dl_dir, f"{task.unit_id}.h5ad")
-        return _download_https_asset(src, dest)
-    return src
+        already_cached = os.path.exists(dest) and os.path.getsize(dest) > 0
+        return _download_https_asset(src, dest), (not already_cached)
+    return src, False
 
 
 def _process_h5ad(task: DatasetTask, seed: int = 42) -> Tuple[sparse.csr_matrix, List[str], np.ndarray]:
     rng = np.random.default_rng(seed)
-    path = _resolve_h5ad_source(task)
-    with h5py.File(path, "r", locking=False) as f:
-        layers = list(f["layers"].keys()) if "layers" in f else []
-        use_raw = False
-        if "raw_counts" in layers:
-            mat_node = f["layers"]["raw_counts"]
-            var_grp = f["var"]
-        elif "raw" in f and "X" in f["raw"]:
-            mat_node = f["raw"]["X"]
-            var_grp = f["raw"]["var"] if "var" in f["raw"] else f["var"]
-            use_raw = True
-        else:
-            mat_node = f["X"]
-            var_grp = f["var"]
-
-        if isinstance(mat_node, h5py.Dataset):
-            n_obs, n_vars = mat_node.shape
-        else:
-            shape = tuple(int(x) for x in mat_node.attrs["shape"])
-            n_obs, n_vars = shape
-
-        # Gene symbols
-        genes = None
-        for cand in ("feature_name", "gene_symbol", "gene_symbols", "gene_name"):
-            if cand in var_grp:
-                genes = _read_h5_str_col(var_grp, cand)
-                break
-        if genes is None or len(genes) != n_vars:
-            genes = _read_h5_index(var_grp)
-
-        # Row selection & labels
-        if task.psc_mode == "wellington_051":
-            if "author_cell_type" in f["obs"]:
-                au = np.array(_read_h5_str_col(f["obs"], "author_cell_type"), dtype=object)
-                mask = ~np.isin(au, ["Unknown Mesoderm/Stroma", "Unknown"])
-                cand_idx = np.where(mask)[0]
+    path, downloaded_here = _resolve_h5ad_source(task)
+    try:
+        with h5py.File(path, "r", locking=False) as f:
+            layers = list(f["layers"].keys()) if "layers" in f else []
+            use_raw = False
+            if "raw_counts" in layers:
+                mat_node = f["layers"]["raw_counts"]
+                var_grp = f["var"]
+            elif "raw" in f and "X" in f["raw"]:
+                mat_node = f["raw"]["X"]
+                var_grp = f["raw"]["var"] if "var" in f["raw"] else f["var"]
+                use_raw = True
             else:
-                ct = np.array(_read_h5_str_col(f["obs"], "cell_type"), dtype=object)
-                cand_idx = np.where(ct != "pluripotent stem cell")[0]
-            rows_idx = np.sort(rng.choice(cand_idx, size=min(task.max_cells, len(cand_idx)), replace=False))
-            y_sel = np.zeros(len(rows_idx), dtype=int)
-        elif task.psc_mode == "exclude_germ" and "cell_type" in f["obs"]:
-            ct = np.array(_read_h5_str_col(f["obs"], "cell_type"), dtype=object)
-            mask = np.array([not bool(re.search(r"germ|oocyte|oogonial", str(c), re.I)) for c in ct])
-            cand_idx = np.where(mask)[0]
-            if len(cand_idx) == 0:
-                return sparse.csr_matrix((0, n_vars), dtype=np.float32), genes, np.zeros(0, dtype=int)
-            rows_idx = np.sort(rng.choice(cand_idx, size=min(task.max_cells, len(cand_idx)), replace=False))
-            y_sel = np.zeros(len(rows_idx), dtype=int)
-        elif task.psc_mode == "obs_is_psc" and "is_psc" in f["obs"]:
-            raw_y = np.asarray(f["obs"]["is_psc"][:], dtype=float)
-            valid_idx = np.where(np.isfinite(raw_y) & ((raw_y == 0) | (raw_y == 1)))[0]
-            if len(valid_idx) == 0:
-                return sparse.csr_matrix((0, n_vars), dtype=np.float32), genes, np.zeros(0, dtype=int)
-            rows_idx = np.sort(rng.choice(valid_idx, size=min(task.max_cells, len(valid_idx)), replace=False))
-            y_sel = raw_y[rows_idx].astype(int)
-        elif task.psc_mode == "obs_cell_type":
-            obs_grp = f["obs"]
-            ct_col = next((c for c in ("cell_type", "author_cell_type", "celltype", "cell_ontology_class") if c in obs_grp), None)
-            if ct_col is None:
-                rows_idx = np.sort(rng.choice(n_obs, size=min(task.max_cells, n_obs), replace=False))
-                y_sel = np.zeros(len(rows_idx), dtype=int)
+                mat_node = f["X"]
+                var_grp = f["var"]
+
+            if isinstance(mat_node, h5py.Dataset):
+                n_obs, n_vars = mat_node.shape
             else:
-                ct_vals = np.array(_read_h5_str_col(obs_grp, ct_col), dtype=object)
-                excl_pat = (task.extra or {}).get("exclude_regex")
-                excl_re = re.compile(excl_pat, re.I) if excl_pat else _OBS_EXCLUDE_RE
-                keep_mask = np.array([not bool(excl_re.search(str(c))) for c in ct_vals], dtype=bool)
-                pos_mask = keep_mask & np.array([bool(_PSC_CELLTYPE_RE.search(str(c))) for c in ct_vals], dtype=bool)
-                neg_mask = keep_mask & (~pos_mask)
-                pos_idx = np.where(pos_mask)[0]
-                neg_idx = np.where(neg_mask)[0]
-                if len(pos_idx) == 0 and len(neg_idx) == 0:
-                    return sparse.csr_matrix((0, n_vars), dtype=np.float32), genes, np.zeros(0, dtype=int)
-                if len(pos_idx) > 0 and len(neg_idx) > 0:
-                    n_pos_take = min(len(pos_idx), max(1, task.max_cells // 2))
-                    n_neg_take = min(len(neg_idx), max(0, task.max_cells - n_pos_take))
-                    if n_pos_take + n_neg_take < task.max_cells and len(pos_idx) > n_pos_take:
-                        n_pos_take = min(len(pos_idx), task.max_cells - n_neg_take)
-                    sel_p = rng.choice(pos_idx, size=n_pos_take, replace=False) if n_pos_take else np.zeros(0, dtype=int)
-                    sel_n = rng.choice(neg_idx, size=n_neg_take, replace=False) if n_neg_take else np.zeros(0, dtype=int)
-                    rows_idx = np.sort(np.concatenate([sel_p, sel_n]).astype(int))
-                    y_sel = pos_mask[rows_idx].astype(int)
-                elif len(pos_idx) > 0:
-                    rows_idx = np.sort(rng.choice(pos_idx, size=min(task.max_cells, len(pos_idx)), replace=False))
-                    y_sel = np.ones(len(rows_idx), dtype=int)
+                shape = tuple(int(x) for x in mat_node.attrs["shape"])
+                n_obs, n_vars = shape
+
+            genes = None
+            for cand in ("feature_name", "gene_symbol", "gene_symbols", "gene_name"):
+                if cand in var_grp:
+                    genes = _read_h5_str_col(var_grp, cand)
+                    break
+            if genes is None or len(genes) != n_vars:
+                genes = _read_h5_index(var_grp)
+
+            if task.psc_mode == "wellington_051":
+                if "author_cell_type" in f["obs"]:
+                    au = np.array(_read_h5_str_col(f["obs"], "author_cell_type"), dtype=object)
+                    mask = ~np.isin(au, ["Unknown Mesoderm/Stroma", "Unknown"])
+                    cand_idx = np.where(mask)[0]
                 else:
-                    rows_idx = np.sort(rng.choice(neg_idx, size=min(task.max_cells, len(neg_idx)), replace=False))
+                    ct = np.array(_read_h5_str_col(f["obs"], "cell_type"), dtype=object)
+                    cand_idx = np.where(ct != "pluripotent stem cell")[0]
+                rows_idx = np.sort(rng.choice(cand_idx, size=min(task.max_cells, len(cand_idx)), replace=False))
+                y_sel = np.zeros(len(rows_idx), dtype=int)
+            elif task.psc_mode == "exclude_germ" and "cell_type" in f["obs"]:
+                ct = np.array(_read_h5_str_col(f["obs"], "cell_type"), dtype=object)
+                mask = np.array([not bool(re.search(r"germ|oocyte|oogonial", str(c), re.I)) for c in ct])
+                cand_idx = np.where(mask)[0]
+                if len(cand_idx) == 0:
+                    return sparse.csr_matrix((0, n_vars), dtype=np.float32), genes, np.zeros(0, dtype=int)
+                rows_idx = np.sort(rng.choice(cand_idx, size=min(task.max_cells, len(cand_idx)), replace=False))
+                y_sel = np.zeros(len(rows_idx), dtype=int)
+            elif task.psc_mode == "obs_is_psc" and "is_psc" in f["obs"]:
+                raw_y = np.asarray(f["obs"]["is_psc"][:], dtype=float)
+                valid_idx = np.where(np.isfinite(raw_y) & ((raw_y == 0) | (raw_y == 1)))[0]
+                if len(valid_idx) == 0:
+                    return sparse.csr_matrix((0, n_vars), dtype=np.float32), genes, np.zeros(0, dtype=int)
+                rows_idx = np.sort(rng.choice(valid_idx, size=min(task.max_cells, len(valid_idx)), replace=False))
+                y_sel = raw_y[rows_idx].astype(int)
+            elif task.psc_mode == "obs_cell_type":
+                obs_grp = f["obs"]
+                ct_col = next((c for c in ("cell_type", "author_cell_type", "celltype", "cell_ontology_class") if c in obs_grp), None)
+                if ct_col is None:
+                    rows_idx = np.sort(rng.choice(n_obs, size=min(task.max_cells, n_obs), replace=False))
                     y_sel = np.zeros(len(rows_idx), dtype=int)
-        else:
-            rows_idx = np.sort(rng.choice(n_obs, size=min(task.max_cells, n_obs), replace=False))
-            y_sel = np.ones(len(rows_idx), dtype=int) if task.psc_mode == "pos" else np.zeros(len(rows_idx), dtype=int)
+                else:
+                    ct_vals = np.array(_read_h5_str_col(obs_grp, ct_col), dtype=object)
+                    excl_pat = (task.extra or {}).get("exclude_regex")
+                    excl_re = re.compile(excl_pat, re.I) if excl_pat else _OBS_EXCLUDE_RE
+                    keep_mask = np.array([not bool(excl_re.search(str(c))) for c in ct_vals], dtype=bool)
+                    pos_mask = keep_mask & np.array([bool(_PSC_CELLTYPE_RE.search(str(c))) for c in ct_vals], dtype=bool)
+                    neg_mask = keep_mask & (~pos_mask)
+                    pos_idx = np.where(pos_mask)[0]
+                    neg_idx = np.where(neg_mask)[0]
+                    if len(pos_idx) == 0 and len(neg_idx) == 0:
+                        return sparse.csr_matrix((0, n_vars), dtype=np.float32), genes, np.zeros(0, dtype=int)
+                    if len(pos_idx) > 0 and len(neg_idx) > 0:
+                        n_pos_take = min(len(pos_idx), max(1, task.max_cells // 2))
+                        n_neg_take = min(len(neg_idx), max(0, task.max_cells - n_pos_take))
+                        if n_pos_take + n_neg_take < task.max_cells and len(pos_idx) > n_pos_take:
+                            n_pos_take = min(len(pos_idx), task.max_cells - n_neg_take)
+                        sel_p = rng.choice(pos_idx, size=n_pos_take, replace=False) if n_pos_take else np.zeros(0, dtype=int)
+                        sel_n = rng.choice(neg_idx, size=n_neg_take, replace=False) if n_neg_take else np.zeros(0, dtype=int)
+                        rows_idx = np.sort(np.concatenate([sel_p, sel_n]).astype(int))
+                        y_sel = pos_mask[rows_idx].astype(int)
+                    elif len(pos_idx) > 0:
+                        rows_idx = np.sort(rng.choice(pos_idx, size=min(task.max_cells, len(pos_idx)), replace=False))
+                        y_sel = np.ones(len(rows_idx), dtype=int)
+                    else:
+                        rows_idx = np.sort(rng.choice(neg_idx, size=min(task.max_cells, len(neg_idx)), replace=False))
+                        y_sel = np.zeros(len(rows_idx), dtype=int)
+            else:
+                rows_idx = np.sort(rng.choice(n_obs, size=min(task.max_cells, n_obs), replace=False))
+                y_sel = np.ones(len(rows_idx), dtype=int) if task.psc_mode == "pos" else np.zeros(len(rows_idx), dtype=int)
 
-        X_csr = _extract_h5_rows(mat_node, rows_idx, n_vars)
-        X_norm, genes_out, keep_rows = _normalize_csr_rows_with_mask(X_csr, genes)
-        y_sel = np.asarray(y_sel, dtype=int)[keep_rows]
-        assert len(y_sel) == X_norm.shape[0], f"Label/row mismatch: {len(y_sel)} vs {X_norm.shape[0]}"
-        return X_norm, genes_out, y_sel
+            X_csr = _extract_h5_rows(mat_node, rows_idx, n_vars)
+            X_norm, genes_out, keep_rows = _normalize_csr_rows_with_mask(X_csr, genes)
+            y_sel = np.asarray(y_sel, dtype=int)[keep_rows]
+            assert len(y_sel) == X_norm.shape[0], f"Label/row mismatch: {len(y_sel)} vs {X_norm.shape[0]}"
+            return X_norm, genes_out, y_sel
+    finally:
+        if downloaded_here and (task.extra or {}).get("cleanup_download", True) and os.path.exists(path):
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
 
 
 def _process_10x_h5(task: DatasetTask, seed: int = 42) -> Tuple[sparse.csr_matrix, List[str], np.ndarray]:
@@ -1219,6 +1225,8 @@ def discover_datasets_from_cellxgene(
                 continue
             assets = ds.get("assets") or []
             h5ad_url = next((a.get("url", "") for a in assets if str(a.get("filetype", "")).upper() == "H5AD" and a.get("url")), "")
+            if not h5ad_url and ds.get("dataset_version_id"):
+                h5ad_url = f"https://datasets.cellxgene.cziscience.com/{ds['dataset_version_id']}.h5ad"
             if not h5ad_url:
                 continue
             dataset_id = str(ds.get("dataset_id", "unknown"))

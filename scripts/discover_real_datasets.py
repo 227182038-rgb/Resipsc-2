@@ -14,6 +14,7 @@ ingests synthetic data or unreviewed developmental transitions.
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import csv
 import json
 import os
@@ -36,6 +37,9 @@ LOGGER = get_logger("discover_real_datasets")
 
 CELLXGENE_COLLECTIONS_URL = (
     "https://api.cellxgene.cziscience.com/curation/v1/collections?visibility=PUBLIC"
+)
+CELLXGENE_COLLECTION_DETAIL_URL = (
+    "https://api.cellxgene.cziscience.com/curation/v1/collections/{collection_id}"
 )
 NCBI_ESEARCH_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
 NCBI_ESUMMARY_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
@@ -87,6 +91,7 @@ CATALOG_FIELDNAMES = [
     "doi",
     "tissue",
     "cell_types",
+    "h5ad_mb",
 ]
 
 
@@ -96,12 +101,70 @@ def _fetch_json(url: str, timeout: int = 60) -> Any:
         return json.loads(resp.read().decode("utf-8"))
 
 
-def fetch_cellxgene_collections(timeout: int = 60) -> List[Dict[str, Any]]:
+def _collection_has_human(col: Dict[str, Any]) -> bool:
+    for ds in col.get("datasets") or []:
+        organisms = [str(o.get("label", "")) for o in (ds.get("organism") or [])]
+        if any("homo sapiens" in o.lower() for o in organisms):
+            return True
+    return False
+
+
+def _collection_stem_priority(col: Dict[str, Any]) -> int:
+    text = f"{col.get('name', '')} {col.get('description', '')}".lower()
+    if any(tok in text for tok in ("pluripotent", "ipsc", "hesc", "embryonic stem", "organoid", "differentiation")):
+        return 0
+    return 1
+
+
+def fetch_cellxgene_collections(
+    timeout: int = 60,
+    hydrate_details: bool = True,
+    existing_study_ids: Optional[Set[str]] = None,
+    max_collections: Optional[int] = 120,
+) -> List[Dict[str, Any]]:
     """Fetch public collection metadata from official CZ CELLxGENE Discover API."""
     data = _fetch_json(CELLXGENE_COLLECTIONS_URL, timeout=timeout)
     if not isinstance(data, list):
         raise ValueError(f"Unexpected CELLxGENE API response type: {type(data).__name__}")
-    return data
+    if not hydrate_details:
+        return data
+
+    existing_studies = existing_study_ids or set()
+    candidates: List[Dict[str, Any]] = []
+    for col in data:
+        col_id = str(col.get("collection_id", "")).strip()
+        doi = str(col.get("doi", "") or "").strip()
+        study_id = f"CXG_{doi}" if doi else f"CXG_{col_id[:12]}"
+        if _study_already_seen(_normalize_study_tokens(doi, col_id, study_id), existing_studies):
+            continue
+        if not _collection_has_human(col):
+            continue
+        candidates.append(col)
+
+    # Balance stem-cell/developmental studies and healthy adult organ collections across the scan budget.
+    stem_cols = [c for c in candidates if _collection_stem_priority(c) == 0]
+    other_cols = [c for c in candidates if _collection_stem_priority(c) == 1]
+    if max_collections and max_collections > 0:
+        n_stem = min(len(stem_cols), max(1, max_collections // 3))
+        n_other = max(0, int(max_collections) - n_stem)
+        selected = stem_cols[:n_stem] + other_cols[:n_other]
+        if len(selected) < int(max_collections):
+            rem = stem_cols[n_stem:] + other_cols[n_other:]
+            selected.extend(rem[: int(max_collections) - len(selected)])
+    else:
+        selected = stem_cols + other_cols
+
+    def _hydrate(c: Dict[str, Any]) -> Dict[str, Any]:
+        cid = str(c.get("collection_id", "")).strip()
+        try:
+            detail = _fetch_json(CELLXGENE_COLLECTION_DETAIL_URL.format(collection_id=cid), timeout=timeout)
+            return detail if isinstance(detail, dict) else c
+        except Exception as exc:  # noqa: BLE001
+            LOGGER.warning("Failed hydrating collection %s: %s", cid, exc)
+            return c
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+        return list(ex.map(_hydrate, selected))
 
 
 def search_geo_metadata(query: str, retmax: int = 25, timeout: int = 30) -> List[Dict[str, Any]]:
@@ -236,6 +299,7 @@ def curate_cellxgene_collections(
     max_datasets: int = 2000,
     max_cells_per_dataset: int = 400,
     min_cells: int = 200,
+    max_h5ad_mb: float = 2500.0,
     stats_out: Optional[Dict[str, int]] = None,
 ) -> List[Dict[str, Any]]:
     """Filter, deduplicate, and risk-classify CELLxGENE collections into a real-only catalog."""
@@ -246,6 +310,7 @@ def curate_cellxgene_collections(
         "skipped_non_human": 0,
         "skipped_duplicate": 0,
         "skipped_missing_h5ad": 0,
+        "skipped_too_large": 0,
         "skipped_small": 0,
         "approved": 0,
         "needs_review": 0,
@@ -265,6 +330,8 @@ def curate_cellxgene_collections(
         for ds in col.get("datasets") or []:
             if len(rows) >= max_datasets:
                 break
+            if ds.get("tombstone"):
+                continue
             ds_id = str(ds.get("dataset_id", "")).strip()
             if not ds_id or ds_id in seen_ids:
                 counts["skipped_duplicate"] += 1
@@ -281,17 +348,22 @@ def curate_cellxgene_collections(
                 continue
 
             assets = ds.get("assets") or []
-            h5ad_url = next(
+            h5ad_asset = next(
                 (
-                    str(a.get("url", "")).strip()
+                    a
                     for a in assets
                     if str(a.get("filetype", "")).upper() == "H5AD"
                     and str(a.get("url", "")).strip().lower().startswith("https://")
                 ),
-                "",
+                None,
             )
+            h5ad_url = str(h5ad_asset.get("url", "")).strip() if h5ad_asset else ""
+            h5ad_mb = round(float(h5ad_asset.get("filesize", 0) or 0) / 1e6, 1) if h5ad_asset else 0.0
             if not h5ad_url:
                 counts["skipped_missing_h5ad"] += 1
+                continue
+            if max_h5ad_mb > 0 and h5ad_mb > max_h5ad_mb:
+                counts["skipped_too_large"] += 1
                 continue
 
             tissues = [str(t.get("label", "")) for t in (ds.get("tissue") or []) if t.get("label")]
@@ -325,6 +397,7 @@ def curate_cellxgene_collections(
                 "doi": doi,
                 "tissue": "; ".join(tissues[:4]),
                 "cell_types": "; ".join(cell_types[:8]),
+                "h5ad_mb": h5ad_mb,
             })
 
         if len(rows) >= max_datasets:
@@ -383,6 +456,8 @@ def main() -> int:
     ap.add_argument("--registry", default="results/dataset_registry.csv", help="Existing dataset registry CSV")
     ap.add_argument("--manifest", default="results/drive_ingestion_manifest.csv", help="Existing ingestion manifest CSV")
     ap.add_argument("--max-datasets", type=int, default=250, help="Maximum datasets to curate into catalog")
+    ap.add_argument("--max-collections", type=int, default=120, help="Max candidate human collections to hydrate (0 = all)")
+    ap.add_argument("--max-h5ad-mb", type=float, default=2500.0, help="Skip H5AD files larger than this MB cap (0 = no cap)")
     ap.add_argument("--max-cells-per-dataset", type=int, default=400, help="Max cells sampled per dataset during extraction")
     ap.add_argument("--min-cells", type=int, default=200, help="Minimum cell_count required to accept dataset")
     ap.add_argument("--auto-approve-clean", dest="auto_approve_clean", action="store_true", default=True)
@@ -396,7 +471,10 @@ def main() -> int:
     args = ap.parse_args()
 
     existing_studies, existing_datasets = load_existing_registry(args.registry, args.manifest)
-    collections = fetch_cellxgene_collections()
+    collections = fetch_cellxgene_collections(
+        existing_study_ids=existing_studies,
+        max_collections=None if args.max_collections <= 0 else args.max_collections,
+    )
     stats: Dict[str, int] = {}
     rows = curate_cellxgene_collections(
         collections=collections,
@@ -406,6 +484,7 @@ def main() -> int:
         max_datasets=args.max_datasets,
         max_cells_per_dataset=args.max_cells_per_dataset,
         min_cells=args.min_cells,
+        max_h5ad_mb=args.max_h5ad_mb,
         stats_out=stats,
     )
     write_catalog_csv(rows, args.output)
