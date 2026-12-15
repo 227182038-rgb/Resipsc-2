@@ -1316,40 +1316,50 @@ def _sync_corpus_tables_from_units(units: List[Dict[str, Any]]) -> None:
     task_by_id = {t.unit_id: t for t in tasks}
     unit_by_id = {u["unit_id"]: u for u in units}
 
+    existing_reg: Dict[str, Dict[str, Any]] = {}
+    if os.path.exists("results/dataset_registry.csv"):
+        try:
+            for rec in pd.read_csv("results/dataset_registry.csv").to_dict("records"):
+                existing_reg[str(rec.get("dataset_id", ""))] = rec
+        except Exception:  # noqa: BLE001
+            existing_reg = {}
+
     reg_rows = []
     for u in units:
         uid = u["unit_id"]
         tmeta = task_by_id.get(uid)
+        prev = existing_reg.get(uid, {})
         n_c = int(u["X"].shape[0])
         n_p = int(u["y"].sum())
         reg_rows.append({
             "dataset_id": uid,
             "study_id": str(u["study_ids"][0]),
-            "publication": tmeta.folder_group if tmeta else "Google Drive",
-            "country": "Multi-center public",
+            "publication": tmeta.folder_group if tmeta else prev.get("publication", "Cloud/CELLxGENE"),
+            "country": prev.get("country", "Multi-center public"),
             "protocol": u["protocol"],
             "lineage": u["lineage"],
             "n_cells": n_c,
             "n_psc": n_p,
             "psc_pct": round(100.0 * n_p / max(1, n_c), 3),
-            "source": "real (Google Drive corpus)",
+            "source": "real (Google Drive corpus)" if tmeta else prev.get("source", "real (cloud scRNA-seq corpus)"),
         })
     pd.DataFrame(reg_rows).to_csv("results/dataset_registry.csv", index=False)
 
-    for row in manifest:
-        uid = row["unit_id"]
-        u = unit_by_id.get(uid)
-        if u is not None:
-            row["extraction_status"] = "CACHED"
-            row["cells_extracted"] = int(u["X"].shape[0])
-            row["psc_cells"] = int(u["y"].sum())
-            row["genes"] = int(len(u["genes"]))
-        else:
-            row["extraction_status"] = row["disposition"]
-            row["cells_extracted"] = 0
-            row["psc_cells"] = 0
-            row["genes"] = 0
-    pd.DataFrame(manifest).to_csv("results/drive_ingestion_manifest.csv", index=False)
+    if manifest:
+        for row in manifest:
+            uid = row["unit_id"]
+            u = unit_by_id.get(uid)
+            if u is not None:
+                row["extraction_status"] = "CACHED"
+                row["cells_extracted"] = int(u["X"].shape[0])
+                row["psc_cells"] = int(u["y"].sum())
+                row["genes"] = int(len(u["genes"]))
+            else:
+                row["extraction_status"] = row["disposition"]
+                row["cells_extracted"] = 0
+                row["psc_cells"] = 0
+                row["genes"] = 0
+        pd.DataFrame(manifest).to_csv("results/drive_ingestion_manifest.csv", index=False)
 
 
 def enrich_drive_cv_from_oof(
