@@ -88,8 +88,14 @@ def _ingest_catalogs(
             approved_only=True,
             download_dir=download_dir,
         )
-        for t in cat_tasks:
+        total_cat = len(cat_tasks)
+        for idx, t in enumerate(cat_tasks, start=1):
             res = run_task(t, cache_dir=cache_dir, seed=42)
+            print(
+                f"  [Catalog {idx}/{total_cat}] {t.unit_id} -> {res.get('status')} "
+                f"(cells={res.get('n_cells', 0)}, psc={res.get('n_psc', 0)}, {res.get('seconds', 0)}s)",
+                flush=True,
+            )
             tasks.append(t)
             manifest.append({
                 "file": t.source_paths[0] if t.source_paths else "unknown",
@@ -124,11 +130,28 @@ def _run_cloud_benchmarks(cache_dir: str, output_dir: str) -> None:
             ("scripts/run_master_benchmark.py", []),
             ("scripts/run_phase4_validation.py", ["--step1-eval"]),
         ):
-            cmd = [sys.executable, os.path.join(REPO_ROOT, script_rel), *extra_args]
-            proc = subprocess.run(cmd, cwd=stage_dir, env=env, capture_output=True, text=True, check=False)
-            if proc.returncode != 0:
+            print(f"=== RUNNING CLOUD BENCHMARK: {script_rel} {' '.join(extra_args)} ===", flush=True)
+            cmd = [sys.executable, "-u", os.path.join(REPO_ROOT, script_rel), *extra_args]
+            proc = subprocess.Popen(
+                cmd,
+                cwd=stage_dir,
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                bufsize=1,
+            )
+            tail_lines: List[str] = []
+            assert proc.stdout is not None
+            for line in proc.stdout:
+                print(line, end="", flush=True)
+                tail_lines.append(line)
+                if len(tail_lines) > 40:
+                    tail_lines.pop(0)
+            rc = proc.wait()
+            if rc != 0:
                 raise RuntimeError(
-                    f"{script_rel} failed (exit={proc.returncode}): {proc.stderr[-1000:]}"
+                    f"{script_rel} failed (exit={rc}): {''.join(tail_lines[-20:])}"
                 )
 
         shutil.copytree(stage_results, output_dir, dirs_exist_ok=True)
@@ -274,13 +297,13 @@ def main() -> int:
     ap.add_argument("--allow-synthetic", dest="real_only", action="store_false", default=True)
     args = ap.parse_args()
 
-    train_real_corpus_for_cloud(
+    train_res = train_real_corpus_for_cloud(
         cache_dir=args.cache_dir,
         output_dir=args.output_dir,
         catalog_files=args.catalog_files or None,
         n_hvg=args.n_hvg,
         real_only=args.real_only,
-        run_benchmarks=not args.skip_benchmarks,
+        run_benchmarks=False,
         max_cells_per_dataset=args.max_cells_per_dataset,
         download_dir=args.download_dir,
     )
@@ -289,6 +312,18 @@ def main() -> int:
         bundle_dir=args.bundle_dir,
         create_archive=args.archive,
     )
+    print(
+        f"CHECKPOINT bundle={args.bundle_dir} files={len(manifest['files'])} "
+        f"sha256={manifest['model_sha256'][:16]}...",
+        flush=True,
+    )
+    if not args.skip_benchmarks:
+        _run_cloud_benchmarks(cache_dir=args.cache_dir, output_dir=args.output_dir)
+        manifest = package_cloud_bundle(
+            work_dir=args.output_dir,
+            bundle_dir=args.bundle_dir,
+            create_archive=args.archive,
+        )
     print(
         f"OK bundle={args.bundle_dir} files={len(manifest['files'])} "
         f"sha256={manifest['model_sha256'][:16]}...",
