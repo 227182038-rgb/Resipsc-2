@@ -1,140 +1,193 @@
-# RESiPSC v2.0.0
+# RESiPSC v3.0
 
 > **Computational Residual Pluripotent Stem Cell Detection in scRNA-seq for Cell Therapy Quality Control**  
-> *Engineered for 21 CFR Part 11, GAMP 5 Category 5, ICH Q5E/Q9/Q10, and FDA PCCP Regulatory Alignment.*
+> *Engineered for FDA 21 CFR Part 11, 21 CFR 1271, GAMP 5 Category 5, ICH Q5E/Q9(R1)/Q10, and FDA PCCP Alignment.*
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](resipsc/LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Next.js 16](https://img.shields.io/badge/Next.js-16.1.1-black.svg)](https://nextjs.org/)
-[![Regulatory Status](https://img.shields.io/badge/Regulatory-Research%20Use%20Only%20(RUO)-orange.svg)](#-regulatory-status--disclaimer)
-[![ROC-AUC](https://img.shields.io/badge/ROC--AUC-0.883%20%C2%B1%200.021-emerald.svg)](#-benchmark-performance)
+[![Next.js 16.5](https://img.shields.io/badge/Next.js-16.5.1-black.svg)](https://nextjs.org/)
+[![Regulatory Status](https://img.shields.io/badge/Regulatory-Research%20Use%20Only%20(RUO)-orange.svg)](#%EF%B8%8F-regulatory-status--disclaimer)
+[![OOF ROC-AUC](https://img.shields.io/badge/OOF%20ROC--AUC-0.8871%20%7C%20LOLO%200.9958-emerald.svg)](#-benchmark-performance)
 
 ---
 
 ## 🔬 Overview
 
-Residual undifferentiated pluripotent stem cells (PSCs) in cell therapy products (iPSC- and ESC-derived therapies) pose direct tumorigenic hazards—a single surviving PSC can seed a teratoma. Current wet-lab analytical assays (histological clonogenicity assays, droplet-digital PCR, Kuroda qPCR, and *in vivo* teratoma studies) cost \$50–\$15,000 per sample, take between 1 and 12 weeks, and are either bulk-averaged or ethically problematic.
+Residual undifferentiated pluripotent stem cells (PSCs) in iPSC- and ESC-derived cell therapy products pose direct tumorigenic hazards—a single surviving PSC can seed a teratoma. Conventional wet-lab release assays (clonogenicity, droplet-digital PCR, Kuroda qPCR, and *in vivo* teratoma studies) are slow, costly, bulk-averaged, or ethically burdensome.
 
-**RESiPSC** is a full-stack, regulatory-grade computational platform that detects and quantifies residual PSCs directly from single-cell RNA sequencing (`scRNA-seq`) data already generated during manufacturing characterization.
+**RESiPSC v3.0** (`resipsc-v3.0.0`) is a full-stack, regulatory-grade computational quality control platform that detects, calibrates, and quantifies residual PSCs directly from single-cell RNA sequencing (`scRNA-seq`) data via memory-bounded chunked streaming.
 
-```
-scRNA-seq Matrix (.h5ad)
-  ├── 1. Preprocessing (QC filters, log-norm, 300 frozen HVGs, z-scaling)
-  ├── 2. Dual-Block ML Ensemble
-  │     ├── Classical Block (60%): XGBoost (0.50) + Random Forest (0.25) + Calibrated SVM (0.25)
-  │     └── Deep Block (40%): TruncatedSVD (32-dim) + MLP Autoencoder + MLP Classifier
-  ├── 3. Affine Quantification Calibration [true = (raw - FPR) / (Sens - FPR)]
-  ├── 4. Biomarker Cross-Check (OCT4/POU5F1, NANOG, SOX2 + 5 extended markers)
-  ├── 5. Teratoma Prior Risk Decomposition (22 anatomical sites across 3 germ layers)
-  └── 6. Regulatory Audit & GAMP Disposition Output:
-        ├── RELEASE    (≤ 0.001% residual PSCs)
-        ├── HOLD       (0.001% - 1.0% residual PSCs; Qualified Person review)
-        └── QUARANTINE (> 1.0% residual PSCs; Out-of-Specification investigation)
+```text
+Single-Cell Input (.h5ad / .h5 / .zarr / .csv / .tsv / .txt / .mtx / .parquet)
+  ├── 1. Streaming Ingestion & InputQCRules
+  │     └── 2,000-cell chunks (up to 100k+ cells), HGNC mapping, log1p(CP10k),
+  │         1,500 frozen HVGs + 60-gene curated master panel, z-score standardization
+  ├── 2. Dual-Branch Hybrid Ensemble (resipsc-v3.0.0)
+  │     ├── Classical Branch (60%): Calibrated XGBoost (0.50) + Random Forest (0.25) + LinearSVC (0.25)
+  │     └── Deep Branch (40%): Compact VAE (32-dim latent) + Evidential Dirichlet MLP
+  │           └── Closed-form probability, aleatoric ambiguity & epistemic vacuity
+  ├── 3. Bi-Directional BiologicalPriorGate
+  │     └── 32 strict terminal somatic blockers vs. pluripotency regulon support
+  ├── 4. Multimodal FeatureSpaceOODDetector
+  │     └── Ledoit-Wolf Mahalanobis + k-NN (VAE, TruncatedSVD-48, 60-gene markers) + recon MSE
+  ├── 5. EVTTailCalibrator & Per-Lineage Rogan-Gladen Quantification
+  │     └── Generalized Pareto Peak-Over-Threshold (target FPR 0.008, [0.35, 0.65]),
+  │         lineage-stratified FPR, <LOQ reporting, binomial p-value & Clopper-Pearson 95% UCL
+  └── 6. PCCP-Bounded AdaptiveDispositionClassifier & 21 CFR Part 11 Audit
+        ├── Teratoma site priors (22 anatomical sites across 3 germ layers)
+        ├── Safety multipliers: sample-power (γ_power), OOD/drift (γ_OOD), site prior (γ_site)
+        └── Disposition:
+              ├── RELEASE    (≤ 0.001% nominal / 0.0002% floor; N ≥ 1,500; in-distribution)
+              ├── HOLD       (0.001% – 1.0%, <LOQ/underpowered N < 1,500, or OOD/drift alert)
+              └── QUARANTINE (> 1.0% nominal / 0.35% floor; OOS investigation triggered)
 ```
 
 ---
 
-## ✨ Key Features
+## ✨ What's New & Key Capabilities (v3.0)
 
-- **High-Accuracy ML Ensemble:** Combines tree-based gradient boosting, random forests, Platt-calibrated support vector classifiers, and autoencoder-regularized neural networks (`ROC-AUC 0.883 ± 0.021` on 4-fold multi-site cross-validation).
-- **Statistically Outperforms qPCR:** Head-to-head comparison against the Kuroda 3-gene qPCR panel (*ESRG*, *CNMD*, *SFRP2*) demonstrates statistically significant superiority (DeLong test $p < 0.001$).
-- **Quantification Calibration:** Uses an affine adjustment model derived from empirical spike-in dilution sweeps down to $0.01\%$ Limit of Detection (LOD), ensuring conservative quantification that prevents false releases.
-- **21 CFR Part 11 Tamper-Evident Audit Trail:** SQLite-backed immutable SHA-256 hash-chained event ledger (`db/audit.db`) with zero `UPDATE` or `DELETE` pathways. Full verification endpoint recomputes hash chains on demand.
-- **Drift Monitoring (ICH Q10):** Real-time tracking of score distributions per batch using Kullback-Leibler (KL), Jensen-Shannon (JS), Wasserstein, and Kolmogorov-Smirnov (KS) divergences (`db/calibration.db`).
-- **ICH Q5E Model Comparability Engine:** Automated promotion gate evaluating paired Bland-Altman agreement, Cohen's kappa ($\kappa \ge 0.90$), and sensitivity/specificity shifts ($\le 0.02$) before promoting retrained models.
-- **Modern Interactive Dashboard:** Next.js 16 SPA dashboard featuring 20-section interactive QC reports, PDF export, historical batch logs, and memory-guarded sequential chunked file uploads.
+- **Multi-Center Real Human Corpus (90 Studies):** Trained and validated on **129 active curated dataset units** extracted from **229 biological files** (`18,979` cells, `4,180` PSCs) spanning GEO, ArrayExpress (`E-MTAB-6268`), CNGBdb, Human Cell Atlas, Tabula Sapiens v2 (28 organs), and CZ CELLxGENE.
+- **Evidential Deep Learning + Classical Ensemble:** Pairs calibrated tree/linear models with a 32-dim VAE and Evidential Dirichlet MLP (`AutoencoderEmbedder` + `_EvidentialMLPNet`), decomposing uncertainty into aleatoric ambiguity and epistemic vacuity.
+- **Bi-Directional Biological Prior Gate (`BiologicalPriorGate`):** Uses a 60-gene curated master panel (`10` core pluripotency, `10` extended pluripotency, `40` lineage blockers) and `32` strict terminal blockers to damp ambient-RNA false positives in mature somatic cells without suppressing real PSCs.
+- **Extreme Value Theory (EVT) & Per-Lineage Quantification:** Fits a Generalized Pareto Distribution (`EVTTailCalibrator`) above the 95th percentile of out-of-fold real negative controls (`target_fpr = 0.008`, clamped to `[0.35, 0.65]`), paired with lineage-stratified Rogan-Gladen prevalence estimation, `<LOQ` gating, exact binomial p-values, and Clopper-Pearson 95% upper confidence limits.
+- **PCCP-Bounded Adaptive Disposition (`AdaptiveDispositionClassifier`):** Tightens nominal FDA 21 CFR 1271 thresholds dynamically based on cell count power (`N < 1,500` enforces conservative `HOLD`), epistemic uncertainty / KL drift, and 22-site teratoma risk priors within locked Predetermined Change Control Plan bounds.
+- **Real-Datasets-Only Cloud Discovery & Gated Promotion:**
+  - Automated `Homo sapiens` curation from CZ CELLxGENE Discover API and NCBI GEO (`scripts/discover_real_datasets.py`, strictly enforcing `real_only=True` and ambiguity screening).
+  - High-RAM / Kaggle 30 GB cloud training and SHA-256-verified release bundling (`scripts/cloud_train_pipeline.py`, `resipsc_cloud_real_train.ipynb`, `Dockerfile.cloud-train`).
+  - Gated local model promotion (`scripts/promote_cloud_bundle.py`) requiring SHA-256 manifest verification, `RestrictedNumpyUnpickler` loading, ICH Q5E comparability checks, rollback snapshotting, and Part 11 audit logging.
+- **Security-Hardened Full Stack:**
+  - Fail-closed HMAC-SHA256 sessions (`resipsc_session`), role-based access control (`operator`, `reviewer`, `admin`), scrypt credential verification, token revocation (`jti`), and API rate limiting (`src/lib/auth.ts`, `src/api/security.py`).
+  - `RestrictedNumpyUnpickler` + SHA-256 model digest checks (`resipsc/utils/joblib_utils.py`) blocking arbitrary pickle code execution.
+  - Hardened non-root UID 1000 container (`Dockerfile.hardened`), loopback-bound Caddy reverse proxy (`Caddyfile`), and XML-escaped PDF report generation (`scripts/render_qc_pdf.py`).
+- **6-Tab Next.js 16.5.1 Dashboard & Part 11 Audit UI:** `Benchmark`, `Sensitivity`, `QC Report` (20-section interactive report + PDF export + sequential chunked uploads + async job queue), `Datasets`, `Calibration`, and `Audit Trail` (live SHA-256 hash-chain verification, electronic signatures, and CSV export).
+- **Streaming, Microservices & Nextflow DSL2:** 2,000-cell Apache Arrow / sparse CSR chunked execution (`scripts/qc_fast.py`, `resipsc/streaming/arrow_stream.py`), decoupled FastAPI + Celery + Redis service stack (`docker-compose.v3.yml`), reproducible Nextflow DSL2 pipeline (`nextflow/main.nf`), and GitHub Actions daily QA/QC (`daily-maintenance.yml`).
 
 ---
 
 ## 📊 Benchmark Performance
 
-Results derived from multi-site leave-one-group-out cross-validation across 6 global single-cell datasets:
+All primary benchmarks below are derived from leak-free, study-disjoint evaluations on the real human multi-study corpus (`results/multisite_results.json`, `results/lineage_results.json`, `results/spikein_results.json`, `results/gap_fix_summary.json`, and `MATERIALS AND METHODOLOGY/STAR_Methods_RESiPSC_v3.0.docx`).
 
-| Evaluation Metric | RESiPSC Ensemble | Classical Only | Deep Only | Kuroda 3-Gene Panel |
-|:---|:---:|:---:|:---:|:---:|
-| **ROC-AUC (Mean ± SD)** | **0.883 ± 0.021** | 0.871 ± 0.025 | 0.842 ± 0.031 | 0.764 ± 0.045 |
-| **95% Bootstrap CI** | **[0.844, 0.937]** | [0.821, 0.912] | [0.795, 0.889] | [0.698, 0.825] |
-| **Sensitivity** | **0.892** | 0.865 | 0.831 | 0.742 |
-| **Specificity** | **0.889** | 0.873 | 0.846 | 0.781 |
-| **5-Seed Stability** | **0.891 ± 0.003** | — | — | — |
-| **Limit of Detection** | **0.01%** | 0.05% | 0.10% | 0.01% (bulk only) |
+### 1. Study-Disjoint Cross-Validation & Cross-Lineage (LOLO)
+
+| Validation Suite | Scope | ROC-AUC | PR-AUC | Sensitivity | Specificity |
+|:---|:---|---:|---:|---:|---:|
+| **4-Fold Leave-Study-Out (LSO) — Fold Macro** | 4 folds across 90 studies (`@ 0.50` / `@ 0.65 EVT`) | **0.9601 ± 0.0645** | **0.9322** | 0.7956 / 0.7378 | 0.9795 / **0.9838** |
+| **4-Fold LSO — Pooled OOF** | All OOF cells (`95% Bootstrap CI [0.8782, 0.8949]`) | **0.8871** | — | 0.6152 | 0.9825 |
+| **4-Fold LSO — 90-Study Macro (`@ 0.65 EVT`)** | Per-study macro across 90 studies | **0.9356** | **0.9476** | 0.7278 | **0.9971** (`FPR 0.0029`) |
+| **Leave-One-Lineage-Out (LOLO) — Macro** | Ectoderm, Mesoderm, Endoderm (58 test studies, `@ 0.50` / `@ 0.65`) | **0.9958** | **0.9674** | **0.9760** / 0.8762 | 0.9737 / **0.9793** |
+| **Training CV (Model Card `resipsc-v3.0.0`)** | Internal CV (`95% CI [0.8901, 0.9051]`) | **0.8978** | **0.8669** | 0.6950 | 0.9801 |
+
+### 2. Paired DeLong Baseline Comparisons (Identical Held-Out Cells)
+
+| Comparator | RESiPSC ΔAUC | DeLong z-score | Two-Sided p-value |
+|:---|---:|---:|---:|
+| **Kuroda 3-Gene qPCR Panel** (*ESRG*, *CNMD*, *SFRP2*; Fold 1: `0.8484` vs `0.8119`) | **+0.0365** | +5.908 | `3.472 × 10⁻⁹` |
+| **SingleR-Equivalent Spearman Reference Scorer** | **+0.0343** | +5.559 | `2.715 × 10⁻⁸` |
+
+### 3. 100,000-Cell Strictly OOF Streaming Spike-In LOD & OOD Detection
+
+- **Rare-Event Sensitivity (`100k` Streaming OOF):** At **0.001%** spike-in (`1` PSC in `100,000` background cells), RESiPSC achieves **0.80 ± 0.40** recall (`<LOQ (0.1468%)`, conservatively routed to `HOLD`).
+- **Clean Mature Somatic `100k` Background:** `0.0%` estimated mean (`<LOQ (0.0049%)`) at `0.0%` spike-in; quantitative detection at **0.005%** (`0.0065%` estimated, binomial `p = 0.00191`) and **0.05%–0.1%** (`p ≤ 2.16 × 10⁻¹¹`).
+- **Multimodal Feature-Space OOD Detection:** Combined OOD **AUC 0.8317** across partial-differentiation and unseen-tissue/corrupted stress controls (vs. `0.7638` epistemic-only; `0.9943` Mahalanobis AUC on glioblastoma stress controls).
 
 ---
 
 ## 🏛️ System Architecture
 
-RESiPSC separates presentation and heavy computation into an isolated two-tier topology:
+RESiPSC separates presentation, security enforcement, and heavy single-cell computation into an isolated multi-tier topology:
 
+```text
+┌───────────────────────────────────────────────────────────────────────────┐
+│                Client Browser (Port :3000 or Caddy :81 loopback)          │
+│  - 6-Tab Next.js 16.5.1 Dashboard (Benchmark, Sensitivity, QC Report,     │
+│    Datasets, Calibration, Audit Trail)                                    │
+│  - 20-Section Interactive QC Report + XML-escaped PDF Export              │
+└────────────────────────────────────┬──────────────────────────────────────┘
+                                     │ HTTPS / Auth Cookie / 1 MB Chunks
+┌────────────────────────────────────▼──────────────────────────────────────┐
+│               Tier 1: Next.js 16.5.1 Gateway & App Server                 │
+│  - Fail-closed HMAC-SHA256 Auth & RBAC (operator / reviewer / admin)      │
+│  - Rate limiting & strict path/upload sanitization                        │
+│  - Sequential chunk assembler + MemoryGuard (RAM floor enforcement)       │
+│  - 13 App Router API routes (/api/resipsc/*, /api/audit/*, /api/health,   │
+│    /api/calibration, /api/comparability, /api/auth/session)               │
+└──────────────┬─────────────────────────────────────────┬──────────────────┘
+               │ Subprocess JSON IPC                     │ Optional Queue
+┌──────────────▼───────────────────────┐   ┌─────────────▼──────────────────┐
+│  Tier 2A: Local Python Runtime       │   │  Tier 2B: V3 Microservice Stack│
+│  - scripts/qc_fast.py (2k streaming) │   │  - FastAPI (src/api/main.py)   │
+│  - resipsc/ V3.0 ML engine           │   │  - Celery workers + Redis 7    │
+│  - 3.9 MB results/final_model.pkl    │   │  - docker-compose.v3.yml       │
+│    (RestrictedNumpyUnpickler+SHA256) │   └─────────────┬──────────────────┘
+└──────────────┬───────────────────────┘                 │
+               └────────────────────┬────────────────────┘
+                                    ▼
+       ┌──────────────────────────────────────────────────────────┐
+       │  Persistence: db/audit.db (Part 11) · db/calibration.db  │
+       │               db/jobs.db · results/*.json & qc_reports/  │
+       └──────────────────────────────────────────────────────────┘
 ```
-┌────────────────────────────────────────────────────────┐
-│               Client Browser (Port :81/:3000)          │
-│  - 5-Tab Dashboard (QC Run, Reports, History, Drift)   │
-│  - 20-Section Interactive Elevated QC Report           │
-└──────────────────────────┬─────────────────────────────┘
-                           │ HTTP / Chunked Upload
-┌──────────────────────────▼─────────────────────────────┐
-│          Tier 1: Next.js 16 Gateway & App Server       │
-│  - API Routes: /api/resipsc, /api/audit, /api/calibrate│
-│  - Sequential chunk assembler (avoids memory races)    │
-│  - MemoryGuard: 400 MB RAM floor protection            │
-│  - Environment sanitizer (strips DATABASE_URL)         │
-└──────────────────────────┬─────────────────────────────┘
-                           │ Subprocess IPC (JSON stdio)
-┌──────────────────────────▼─────────────────────────────┐
-│          Tier 2: Python 3.12 ML Execution Runtime      │
-│  - scripts/qc_fast.py & resipsc/ ML subpackages        │
-│  - Frozen 300-gene HVG aligner & z-score scaler        │
-│  - 6.3 MB Dual-block ensemble (results/final_model.pkl)│
-│  - 21 CFR Part 11 SHA-256 hash-chain logger            │
-└──────────────────────────┬─────────────────────────────┘
-                           │
-       ┌───────────────────┴───────────────────┐
-       ▼                                       ▼
-┌──────────────┐                       ┌──────────────┐
-│  db/audit.db │                       │results/*.json│
-│(Part 11 logs)│                       │ (QC reports) │
-└──────────────┘                       └──────────────┘
-```
+
+---
+
+## ☁️ Real-Dataset Discovery, Cloud Training & Gated Promotion
+
+RESiPSC v3.0 separates high-RAM model training from local production promotion so only verified, real-human-corpus models enter `results/`:
+
+1. **Discover & curate public `Homo sapiens` datasets (CELLxGENE / GEO, `real_only=True`):**
+   ```bash
+   python scripts/discover_real_datasets.py --max-datasets 250 --download-approved
+   ```
+2. **Train & package a SHA-256-verified release bundle (cloud CLI or `resipsc_cloud_real_train.ipynb`):**
+   ```bash
+   python scripts/cloud_train_pipeline.py --catalog-files catalogs/real_discovery_catalog.csv --archive
+   ```
+3. **Promote locally through SHA-256 verification, `RestrictedNumpyUnpickler`, and ICH Q5E comparability gating:**
+   ```bash
+   python scripts/promote_cloud_bundle.py --bundle bundles/latest.tar.gz --eval-npz-dir data/drive_extracted
+   ```
 
 ---
 
 ## 📂 Repository Structure
 
-```
-resipsc-v2/
-├── resipsc/                      # Core Python ML package
-│   ├── config.py                 # Hyperparameters, thresholds & seeds
-│   ├── pipeline.py               # End-to-end QC pipeline orchestrator
-│   ├── data/                     # Preprocessing, synthetic corpus & data acquisition
-│   ├── features/                 # Pluripotency markers & TruncatedSVD embeddings
-│   ├── models/                   # Ensemble, classical (XGB/RF/SVM) & deep models
-│   ├── training/                 # Multi-site benchmark & spike-in training sweeps
-│   ├── validation/               # Calibration drift, ICH Q5E comparability engine
-│   └── compliance/               # 21 CFR Part 11 audit, model card, FMEA, PCCP
-├── scripts/                      # 21 operational and verification scripts
-│   ├── qc_fast.py                # Primary production QC inference worker
-│   ├── comparability_api.py      # ICH Q5E promotion comparison worker
-│   ├── calibration_api.py        # Real-time distribution drift worker
-│   ├── smoke_test.py             # End-to-end pipeline validation test
-│   └── build_regulatory.py       # FDA/EMA regulatory package PDF compiler
-├── src/                          # Next.js 16 frontend application
-│   ├── app/                      # App router, dashboard tabs & API routes
-│   │   ├── page.tsx              # Main 5-tab application view
-│   │   ├── elevated-qc-report.tsx# 20-section comprehensive QC report UI
-│   │   └── api/                  # 9 RESTful endpoints for QC, audit, comparability
-│   └── lib/                      # resipsc-server.ts (process bridge & RAM guard)
-├── results/                      # Frozen model artifacts & benchmark datasets
-│   ├── final_model.pkl           # 6.3 MB frozen trained ensemble
-│   ├── model_card.json           # Formal model card with config hash
-│   └── qc_reports/               # Historical QC run JSON outputs
-├── paper/                        # Regulatory & publication documentation
-│   ├── manuscript_draft.md       # Full research manuscript
-│   ├── fmea_worksheet.md         # 12-failure-mode ICH Q9 risk analysis
-│   ├── pccp_template.md          # FDA Dec 2024 Predetermined Change Control Plan
-│   └── wet_lab_limitation.md     # Methodological limitations statement
-├── Dockerfile                    # Multi-stage production container definition
-├── Caddyfile                     # Reverse proxy configuration
-└── package.json                  # Next.js dependencies & toolchain scripts
+```text
+Resipsc-2/
+├── resipsc/                           # Core Python ML & compliance package
+│   ├── config.py                      # V3.0 hyperparameters, EVT/PCCP bounds, 2000-dataset scaling
+│   ├── pipeline.py                    # End-to-end training & evaluation orchestrator
+│   ├── cli.py                         # Package CLI entrypoint
+│   ├── data/                          # Preprocessing, synthetic & real corpus acquisition
+│   ├── features/                      # Pluripotency markers, SVD embeddings & VAE encoder
+│   ├── models/                        # Ensemble, classical, evidential deep, BioPriorGate, transformer
+│   ├── streaming/                     # Apache Arrow 1M-cell streaming module (arrow_stream.py)
+│   ├── training/                      # V3 pipeline, multi-site benchmark & spike-in sweeps
+│   ├── validation/                    # EVT calibrator, adaptive disposition, OOD, quantification, Q5E/Q10
+│   ├── compliance/                    # 21 CFR Part 11 audit trail, PKI signatures, FMEA, PCCP, model card
+│   ├── jobs/                          # Local SQLite-backed async QC job queue
+│   └── utils/                         # RestrictedNumpyUnpickler, SHA-256 verification, memory & seed utils
+├── src/                               # Next.js 16.5.1 web app + FastAPI/Celery V3 services
+│   ├── app/                           # 6-tab dashboard UI, 20-section QC report, Audit Trail tab & API routes
+│   ├── lib/                           # HMAC auth & RBAC (auth.ts), rate-limit, Prisma DB, Python IPC bridge
+│   ├── api/                           # FastAPI inference API, Celery worker tasks & security middleware
+│   └── streaming/                     # Streaming loader & worker interface
+├── scripts/                           # Operational CLI runners (qc_fast.py, cloud_train_pipeline.py,
+│                                      # discover_real_datasets.py, promote_cloud_bundle.py, qa_qc_workflow.py, etc.)
+├── results/                           # Frozen model (final_model.pkl, 3.9 MB), model_card.json, benchmarks & QA report
+├── nextflow/                          # Reproducible Nextflow DSL2 pipeline (main.nf, nextflow.config)
+├── MATERIALS AND METHODOLOGY/         # STAR_Methods_RESiPSC_v3.0.docx
+├── research/                          # Cell submission requirements & supporting evidence artifacts
+├── docs/                              # Security audit findings (AUDIT_FINDINGS.md)
+├── tests/                             # Python (v3 suite, cloud workflow, security) & Node.js security tests
+├── .github/workflows/                 # Daily automated QA/QC maintenance workflow (daily-maintenance.yml)
+├── resipsc_cloud_real_train.ipynb     # Kaggle 30 GB / Cloud discovery, training & bundle notebook
+├── Dockerfile / Dockerfile.hardened   # Multi-stage hardened non-root production container (UID 1000)
+├── Dockerfile.v3 / docker-compose.v3.yml # FastAPI + Celery + Redis V3 service stack
+├── Dockerfile.cloud-train             # High-RAM cloud training container image
+├── Caddyfile                          # Loopback-bound (:81) reverse proxy template
+├── pyproject.toml & uv.lock           # Python package metadata & locked 70-package uv lockfile
+└── package.json & package-lock.json   # Next.js 16.5.1 dependencies & scripts
 ```
 
 ---
@@ -142,8 +195,8 @@ resipsc-v2/
 ## 🚀 Quickstart
 
 ### Prerequisites
-- **Node.js**: v18.0.0+ (or Bun)
-- **Python**: v3.10+ (Python 3.12 recommended)
+- **Node.js**: v20+ (or Bun)
+- **Python**: v3.10+ (`3.12` / `3.13` supported; optional `uv` for lockfile installs)
 - **Git**
 
 ### 1. Clone the Repository
@@ -153,8 +206,12 @@ cd Resipsc-2
 ```
 
 ### 2. Set Up the Python Environment
+Using `uv` (recommended, pinned via `uv.lock`):
 ```bash
-# Create and activate virtual environment
+uv sync
+```
+Or using standard `venv` + `pip`:
+```bash
 python -m venv venv
 
 # Windows:
@@ -162,56 +219,80 @@ python -m venv venv
 # Linux/macOS:
 source venv/bin/activate
 
-# Install dependencies and editable package
 pip install -r requirements.txt
 pip install -e .
 ```
 
-### 3. Set Up Next.js Frontend
+### 3. Configure Environment & Start the Next.js Dashboard
+Authentication is **fail-closed** (`AUTH_SECRET` and at least one role code are required to sign in to the UI/API):
 ```bash
-# Install node dependencies
-npm install
+cp .env.example .env
+# Edit .env and set AUTH_SECRET (e.g. `openssl rand -hex 32`) plus role codes:
+# RESIPSC_ADMIN_CODE, RESIPSC_REVIEWER_CODE, RESIPSC_OPERATOR_CODE (or RESIPSC_USERS_JSON)
 
-# Push database schema (SQLite)
+npm ci
 npm run db:push
-```
-
-### 4. Run the Development Server
-```bash
 npm run dev
 ```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open `http://localhost:3000` in your browser.
 
-### 5. CLI Inference (Headless Mode)
-You can directly run batch QC on single-cell `.h5ad` files via the CLI:
+### 4. Headless Streaming QC CLI
+Run memory-bounded chunked QC directly on any supported single-cell matrix:
 ```bash
-python scripts/qc_fast.py path/to/sample.h5ad BATCH-2026-001
+python scripts/qc_fast.py --input path/to/sample.h5ad --batch-id BATCH-2026-001
+```
+Key flags: `--max-cells` (default `100000`), `--chunk-size` (default `2000`), `--model` (default `results/final_model.pkl`), `--save 1|0`, `--no-cal`.
+
+### 5. Nextflow DSL2 Pipeline
+Run streaming QC, PDF rendering, and Part 11 audit verification in one reproducible pipeline:
+```bash
+nextflow run nextflow/main.nf --input data/pbmc3k_raw.h5ad --batch_id NF_BATCH_001
+```
+
+### 6. Production Docker Deployments
+- **Hardened Standalone Web + ML Container (non-root UID 1000):**
+  ```bash
+  docker build -f Dockerfile.hardened -t resipsc:3.0.0 .
+  docker run -p 3000:3000 -e AUTH_SECRET=<secret> -e RESIPSC_ADMIN_CODE=<code> resipsc:3.0.0
+  ```
+- **Decoupled V3 FastAPI + Celery + Redis Stack:**
+  ```bash
+  docker compose -f docker-compose.v3.yml up --build
+  ```
+
+### 7. Verification & Quality Checks
+```bash
+npm test                                       # Node security & joblib/auth tests
+npm run lint && npm run typecheck              # ESLint & TypeScript check
+python -m pytest tests/test_v3_suite.py        # Core v3 Python suite
+python scripts/qa_qc_workflow.py --skip-tests  # Full QA/QC & compliance audit
 ```
 
 ---
 
 ## 📜 Regulatory Alignment Matrix
 
-| Regulatory Guideline | RESiPSC Implementation |
+| Regulatory Guideline | RESiPSC v3.0 Implementation |
 |:---|:---|
-| **FDA 21 CFR Part 11** | Append-only SQLite event ledger (`db/audit.db`); SHA-256 forward-chained records; automated verification via `/api/audit`. |
-| **GAMP 5 (Category 5)** | Modular custom software architecture; memory guards; boundary condition handlers; reproducible virtual environments. |
-| **ICH Q5E** | Automated comparability engine testing sensitivity, specificity, and Cohen's $\kappa$ before model weight promotion. |
-| **ICH Q9(R1)** | 12-failure-mode FMEA worksheet calculating Risk Priority Numbers (RPN) for data, algorithm, and hardware failures. |
-| **ICH Q10** | Continuous calibration drift surveillance per batch; automated triggers for Corrective and Preventive Actions (CAPA). |
-| **FDA PCCP (Dec 2024)** | Predetermined Change Control Plan with locked retraining procedures, golden datasets, and change protocols. |
+| **FDA 21 CFR Part 11** | Append-only SQLite event ledger (`db/audit.db`); SHA-256 forward hash-chaining (`prev_hash`); role-bound RBAC (`operator`/`reviewer`/`admin`); ECDSA P-384 PKI signatures (`resipsc/compliance/pki_signatures.py`); live verification & CSV export in the `Audit Trail` tab. |
+| **FDA 21 CFR 1271** | Anchored to nominal `≤ 0.001%` release and `> 1.0%` quarantine purity limits with conservative `<LOQ` reporting and Clopper-Pearson 95% UCL. |
+| **GAMP 5 (Category 5)** | Two-tier isolated architecture, memory guards (`MemoryGuard`), bounded streaming (`2,000`-cell chunks), fail-closed auth, and locked dependency manifests (`uv.lock`, `package-lock.json`). |
+| **ICH Q5E** | Automated `ComparabilityEngine` testing Bland-Altman agreement, Cohen's $\kappa$, and sensitivity/specificity shifts before promoting cloud-retrained models (`scripts/promote_cloud_bundle.py`). |
+| **ICH Q9(R1)** | FMEA module (`resipsc/compliance/fmea.py`) scoring risk priority numbers across input quality, evidential uncertainty, OOD shift, and runtime failures. |
+| **ICH Q10** | Continuous batch distribution drift surveillance (`db/calibration.db`) via KL, Jensen-Shannon, Wasserstein-1, and KS metrics triggering CAPA/retraining review. |
+| **FDA PCCP (Dec 2024)** | Predetermined Change Control Plan (`resipsc/compliance/pccp.py`) bounding adaptive disposition multipliers (`γ_power`, `γ_OOD`, `γ_site`) and locked retraining promotion gates. |
 
 ---
 
 ## ⚠️ Regulatory Status & Disclaimer
 
 > **RESEARCH USE ONLY (RUO) — NOT FDA CLEARED OR APPROVED.**  
-> RESiPSC v2.0.0 is a computational decision-support tool designed for process development and exploratory quality monitoring in cellular therapy research. It is **not** an approved primary release test for clinical drug products. Any non-RELEASE disposition (`HOLD` or `QUARANTINE`) must be orthogonally confirmed with a validated wet-lab assay (such as droplet-digital PCR or flow cytometry) before making clinical lot disposition decisions.
+> RESiPSC v3.0 is a computational decision-support platform designed for process development, research benchmarking, and exploratory quality monitoring in cellular therapy research. It is **not** an approved clinical diagnostic or primary release assay for clinical drug products. Any disposition (`RELEASE`, `HOLD`, or `QUARANTINE`) must be orthogonally confirmed with validated wet-lab assays (such as droplet-digital PCR, flow cytometry, or clonogenicity assays) prior to clinical lot release decisions.
 
 ---
 
-## 📄 License & Attribution
+## 📄 License, Documentation & Attribution
 
-- **Code:** Licensed under the [MIT License](LICENSE).
-- **Documentation & Deliverables:** Creative Commons Attribution 4.0 International ([CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)).
+- **Code License:** [MIT License](resipsc/LICENSE)
+- **Methodology & Research Notes:** [STAR_Methods_RESiPSC_v3.0.docx](MATERIALS%20AND%20METHODOLOGY/STAR_Methods_RESiPSC_v3.0.docx) · [cell-submission-requirements-2026-12-11.md](research/final/cell-submission-requirements-2026-12-11.md) · [AUDIT_FINDINGS.md](docs/AUDIT_FINDINGS.md)
 - **Maintainer:** Vishal B ([@227182038-rgb](https://github.com/227182038-rgb))
