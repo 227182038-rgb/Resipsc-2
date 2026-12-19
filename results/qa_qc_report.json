@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-12-10T07:06:55.784985",
+  "timestamp": "2026-12-19T12:13:29.141750",
   "passed": true,
   "issue_counts": {
-    "code": 177,
+    "code": 122,
     "model": 0,
-    "regulatory": 0,
+    "regulatory": 3,
     "documentation": 1
   },
   "issues": {
@@ -311,7 +311,26 @@
       }
     ],
     "model": [],
-    "regulatory": [],
+    "regulatory": [
+      {
+        "file": "paper/fmea_worksheet.md",
+        "line": 0,
+        "severity": "warning",
+        "message": "ICH Q9 FMEA risk analysis missing"
+      },
+      {
+        "file": "paper/pccp_template.md",
+        "line": 0,
+        "severity": "warning",
+        "message": "FDA Predetermined Change Control Plan missing"
+      },
+      {
+        "file": "paper/competitive_landscape.md",
+        "line": 0,
+        "severity": "warning",
+        "message": "Market analysis missing"
+      }
+    ],
     "documentation": [
       {
         "file": "scripts\\run_benchmark.py",
