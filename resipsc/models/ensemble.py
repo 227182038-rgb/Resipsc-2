@@ -46,9 +46,10 @@ LOGGER = get_logger("models.ensemble")
 
 # ---------------------------------------------------------------------------
 # Teratoma site map — 22 anatomical sites with literature-derived priors.
-# Sources: Lee et al. Nat Rev Mol Cell Biol 2013; Ben-David et al. Cell Stem
-# Cell 2013; Brederlau et al. Stem Cells 2004; Hentze et al. Stem Cell Res
-# 2009; Kroon et al. Nat Biotechnol 2008.
+# Sources: Lee et al. PNAS 2013 (10.1073/pnas.1303669110); Ben-David et al.
+# Cell Stem Cell 2013; Brederlau et al. Stem Cells 2006
+# (10.1634/stemcells.2005-0393); Hentze et al. Stem Cell Res 2009;
+# Kroon et al. Nat Biotechnol 2008.
 # ---------------------------------------------------------------------------
 
 SITE_MAP: Dict[str, List[Dict[str, Any]]] = {
@@ -85,8 +86,8 @@ SITE_MAP: Dict[str, List[Dict[str, Any]]] = {
 }
 
 LITERATURE_CITATIONS = (
-    "Lee et al., Nat Rev Mol Cell Biol 2013; Ben-David et al., Cell Stem Cell 2013; "
-    "Brederlau et al., Stem Cells 2004; Hentze et al., Stem Cell Res 2009; "
+    "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; "
+    "Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; "
     "Kroon et al., Nat Biotechnol 2008"
 )
 
@@ -197,6 +198,7 @@ class ResipscEnsemble:
         self.quantification: Optional[Dict[str, Any]] = None
         self.bio_threshold: Optional[float] = None
         self.ood_detector: Optional[FeatureSpaceOODDetector] = None
+        self.model_version = MODEL_VERSION
         self.train_info: Dict[str, Any] = {}
         self._fitted = False
 

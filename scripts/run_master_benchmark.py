@@ -8,7 +8,7 @@ non-random literature baselines:
   2. CellTypist-equivalent L2 Logistic Regression over a curated 24-gene panel
   3. SingleR-equivalent Spearman rank correlation against PSC / Somatic centroids
 Plus:
-  - Paired DeLong test vs every baseline
+  - Hanley-McNeil z-test (fixed r = 0.5) vs every baseline
   - Real-cell spike-in titration sweep (using production score_chunk + AdaptiveDispositionClassifier)
   - Multi-seed reproducibility check (seeds 42, 123, 456)
   - Updates results/benchmark_v3/benchmark_results_v3.json & BENCHMARK_REPORT_V3.md
@@ -187,8 +187,9 @@ class ResipscBenchmark:
             auc2 = float(roc_auc_score(y_true, prob2))
             n1 = float(np.sum(y_true == 1))
             n0 = float(np.sum(y_true == 0))
-            var1 = (auc1 * (1 - auc1) + (n1 - 1) * (auc1 / (2 - auc1) - auc1**2) + n0 * (2 * auc1**2 / (1 + auc1) - auc1**2)) / (n1 * n0)
-            var2 = (auc2 * (1 - auc2) + (n1 - 1) * (auc2 / (2 - auc2) - auc2**2) + n0 * (2 * auc2**2 / (1 + auc2) - auc2**2)) / (n1 * n0)
+            # Hanley-McNeil (1982) analytical variance with fixed r = 0.5 covariance approximation
+            var1 = (auc1 * (1 - auc1) + (n1 - 1) * (auc1 / (2 - auc1) - auc1**2) + (n0 - 1) * (2 * auc1**2 / (1 + auc1) - auc1**2)) / (n1 * n0)
+            var2 = (auc2 * (1 - auc2) + (n1 - 1) * (auc2 / (2 - auc2) - auc2**2) + (n0 - 1) * (2 * auc2**2 / (1 + auc2) - auc2**2)) / (n1 * n0)
             cov = 0.5 * np.sqrt(max(1e-12, var1 * var2))
             denom = np.sqrt(max(1e-12, var1 + var2 - 2 * cov))
             z = float((auc1 - auc2) / denom)
@@ -334,12 +335,30 @@ class ResipscBenchmark:
                     f"Sens@0.50={rec.get('leak_free_fold1', {}).get('recall_at_0.50')}, "
                     f"Sens@0.65={rec.get('leak_free_fold1', {}).get('recall_at_0.65')}.\n"
                 )
-            f.write("\n## Paired DeLong Statistical Tests\n\n")
-            for k, d in (self.results.get("delong_tests") or {}).items():
+            f.write("\n## Hanley-McNeil Statistical Tests (fixed r = 0.5)\n\n")
+            for k, d in (self.results.get("hanley_mcneil_tests") or {}).items():
                 f.write(f"- **vs {k}**: delta_AUC={d.get('delta_auc')}, z={d.get('z_score')}, p={d.get('p_value')}, sig={d.get('significant')}\n")
             f.write("\n## Multi-Seed Reproducibility\n\n")
             ms = self.results.get("multi_seed") or {}
-            f.write(f"- Mean Fold-1 AUC across seeds {ms.get('seeds')}: **{ms.get('mean_auc')} +/- {ms.get('std_auc')}**\n\n")
+            if not ms.get("per_seed") and os.path.exists("results/gap_fix_summary.json"):
+                gap_doc = load_json("results/gap_fix_summary.json")
+                for g in gap_doc.get("gaps", []):
+                    if g.get("gap") == 5 and g.get("per_seed"):
+                        ms = {
+                            "seeds": [r["seed"] for r in g["per_seed"]],
+                            "mean_auc": g.get("mean"),
+                            "std_auc": g.get("std"),
+                            "source": "results/gap_fix_summary.json, gap 5",
+                        }
+                        break
+            if ms.get("mean_auc") is not None and ms.get("std_auc") is not None:
+                src_note = f" (source: {ms['source']})" if ms.get("source") else ""
+                f.write(
+                    f"- Mean Fold-1 AUC across seeds {ms.get('seeds')}: "
+                    f"**{float(ms['mean_auc']):.4f} \u00b1 {float(ms['std_auc']):.4f}**{src_note}\n\n"
+                )
+            else:
+                f.write("- Multi-seed stability check not run in this execution.\n\n")
             f.write("## Real-Cell Spike-In Titration (LOD)\n\n")
             f.write("| Ratio | Mean Recall | Precision | Est. Fraction % | Typical Adaptive Decision |\n")
             f.write("|-------|-------------|-----------|-----------------|---------------------------|\n")
@@ -354,6 +373,9 @@ class ResipscBenchmark:
 def main() -> int:
     ap = argparse.ArgumentParser(description="ReSiPSC V3.0 real-corpus master benchmark")
     ap.add_argument("--model", default="results/final_model.pkl")
+    ap.add_argument("--cache-dir", default=CACHE_DIR, help="Directory of cached .npz units")
+    ap.add_argument("--output-dir", default="results/benchmark_v3", help="Directory to write benchmark outputs")
+    ap.add_argument("--registry-csv", default="results/dataset_registry.csv", help="Canonical registry CSV enforcing exact 129-unit set")
     ap.add_argument("--skip-multiseed", action="store_true")
     ap.add_argument("--skip-spikein", action="store_true")
     args = ap.parse_args()
@@ -362,16 +384,35 @@ def main() -> int:
     print(f"=== V3.0 BENCHMARK START: {memory_status_mb()} ===", flush=True)
     model = load_pickle(args.model)
 
+    out_dir = Path(args.output_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    is_canonical_out = out_dir.resolve() == Path("results/benchmark_v3").resolve()
+
+    if not os.path.exists(args.registry_csv):
+        raise RuntimeError(f"Registry CSV not found: {args.registry_csv}")
+    reg_df = pd.read_csv(args.registry_csv)
+    expected_ids = set(reg_df["dataset_id"].astype(str))
+
     units: List[Dict[str, Any]] = []
-    for fname in sorted(os.listdir(CACHE_DIR)):
+    for fname in sorted(os.listdir(args.cache_dir)):
         if fname.endswith(".npz"):
-            u = load_unit_npz(os.path.join(CACHE_DIR, fname))
+            u = load_unit_npz(os.path.join(args.cache_dir, fname))
             if u["X"].shape[0] > 0:
                 units.append(u)
     if not units:
-        raise RuntimeError(f"No cached units found in {CACHE_DIR}")
+        raise RuntimeError(f"No cached units found in {args.cache_dir}")
 
-    bench = ResipscBenchmark()
+    loaded_ids = {str(u["unit_id"]) for u in units}
+    if loaded_ids != expected_ids:
+        extra = sorted(loaded_ids - expected_ids)
+        missing = sorted(expected_ids - loaded_ids)
+        raise RuntimeError(
+            f"Loaded units ({len(loaded_ids)}) do not match registry ({len(expected_ids)}). "
+            f"extra={extra[:5]} (n={len(extra)}), missing={missing[:5]} (n={len(missing)})"
+        )
+    print(f"Verified exact registry match: {len(units)} units from {args.cache_dir}", flush=True)
+
+    bench = ResipscBenchmark(output_dir=str(out_dir))
 
     # 1. Head-to-head real LSO Fold 1 evaluation vs genuine Kuroda / CellTypist-L2 / SingleR baselines
     fold_ids = _assign_cv_folds(units, n_folds=4)
@@ -387,6 +428,12 @@ def main() -> int:
     n_swapped = len(set(full_genes) - set(genes_f)) if full_genes else None
     X_tr, y_tr, _ = _assemble_matrix(tr_units, genes_f)
     X_te, y_te, _ = _assemble_matrix(te_units, genes_f)
+    te_unit_ids = np.concatenate([
+        np.full(u["X"].shape[0], str(u["unit_id"]), dtype=object) for u in te_units
+    ])
+    te_study_ids = np.concatenate([
+        np.full(u["X"].shape[0], str(u["study_ids"][0]), dtype=object) for u in te_units
+    ])
 
     # Fit a Fold-1 V3 model (unseen test studies) for leak-free head-to-head comparison
     cfg = default_config()
@@ -437,11 +484,25 @@ def main() -> int:
     bench.results["kuroda_3gene"] = bench.compute_metrics(y_te, kur_pred, kur_prob)
     bench.results["celltypist_l2"] = bench.compute_metrics(y_te, ct_pred, ct_prob)
     bench.results["singler_spearman"] = bench.compute_metrics(y_te, sr_pred, sr_prob)
-    bench.results["delong_tests"] = {
+    bench.results["hanley_mcneil_tests"] = {
         "kuroda_3gene": bench.delong_test(y_te, p_v3, kur_prob),
         "celltypist_l2": bench.delong_test(y_te, p_v3, ct_prob),
         "singler_spearman": bench.delong_test(y_te, p_v3, sr_prob),
     }
+
+    # Save per-cell Fold-1 comparator scores with unit and study IDs for downstream audit / stats
+    scores_path = out_dir / "fold1_comparator_scores.npz"
+    np.savez_compressed(
+        str(scores_path),
+        y_true=np.asarray(y_te, dtype=np.int64),
+        p_v3=np.asarray(p_v3, dtype=np.float32),
+        kur_prob=np.asarray(kur_prob, dtype=np.float32),
+        ct_prob=np.asarray(ct_prob, dtype=np.float32),
+        sr_prob=np.asarray(sr_prob, dtype=np.float32),
+        unit_ids=te_unit_ids.astype(str),
+        study_ids=te_study_ids.astype(str),
+    )
+    bench.results["comparator_scores_file"] = scores_path.name
 
     del X_tr, X_tr_s, X_te, X_te_s, mf
     gc.collect()
@@ -450,7 +511,8 @@ def main() -> int:
     if not args.skip_spikein:
         lod_summary, spikein_dash = bench.run_real_spikein_titration(model, units, replicates=5)
         bench.results["spikein_titration"] = lod_summary
-        save_json(spikein_dash, "results/spikein_results.json")
+        sp_out = "results/spikein_results.json" if is_canonical_out else str(out_dir / "spikein_results.json")
+        save_json(spikein_dash, sp_out)
     elif os.path.exists("results/spikein_results.json"):
         sp_cached = load_json("results/spikein_results.json")
         bench.results["spikein_titration"] = {
@@ -509,7 +571,7 @@ def main() -> int:
                     }
                 ],
             },
-            "results/multisite_results.json",
+            "results/multisite_results.json" if is_canonical_out else str(out_dir / "multisite_results.json"),
         )
 
     # 4. Multi-seed stability check & gap summary sync
@@ -528,19 +590,20 @@ def main() -> int:
             elif g.get("gap") == 2:
                 g["resipsc_auc"] = bench.results["resipsc_v3"].get("roc_auc")
                 g["kuroda_auc"] = bench.results["kuroda_3gene"].get("roc_auc")
-                g["delong_p"] = bench.results["delong_tests"]["kuroda_3gene"].get("p_value")
-                g["significant"] = bench.results["delong_tests"]["kuroda_3gene"].get("significant")
+                g["delong_p"] = bench.results["hanley_mcneil_tests"]["kuroda_3gene"].get("p_value")
+                g["significant"] = bench.results["hanley_mcneil_tests"]["kuroda_3gene"].get("significant")
             elif g.get("gap") == 5 and bench.results.get("multi_seed"):
                 ms = bench.results["multi_seed"]
                 g["per_seed"] = [{"seed": r["seed"], "auc": r["roc_auc"]} for r in ms["per_seed"]]
                 g["mean"] = ms["mean_auc"]
                 g["std"] = ms["std_auc"]
                 g["method"] = "Full V3.0 ensemble retrained with seeds 42/123/456 on 6,000-cell stratified Fold-1 training split, evaluated on held-out GSE248497 Fold-1 test studies."
-        save_json(gap_doc, "results/gap_fix_summary.json")
+        gap_out = "results/gap_fix_summary.json" if is_canonical_out else str(out_dir / "gap_fix_summary.json")
+        save_json(gap_doc, gap_out)
 
     bench.results["runtime_seconds"] = round(time.time() - t0, 2)
     bench.save_results()
-    print(json.dumps({"status": "ok", "runtime_seconds": bench.results["runtime_seconds"], "resipsc_v3": bench.results["resipsc_v3"], "delong": bench.results["delong_tests"]}, default=str))
+    print(json.dumps({"status": "ok", "runtime_seconds": bench.results["runtime_seconds"], "resipsc_v3": bench.results["resipsc_v3"], "hanley_mcneil": bench.results["hanley_mcneil_tests"]}, default=str))
     return 0
 
 

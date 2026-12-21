@@ -36,13 +36,20 @@ class ArrowChunkReader:
         chunk_rows: int = 10000,
         reserve_mb: float = 4.0,
         use_compression: bool = True,
+        require_pyarrow: bool = False,
     ) -> None:
         self.chunk_rows = chunk_rows
         self.reserve_mb = reserve_mb
         self.use_compression = use_compression
+        self.require_pyarrow = bool(require_pyarrow)
         self.pa = try_import_pyarrow()
 
         if self.pa is None:
+            if self.require_pyarrow:
+                raise ImportError(
+                    "PyArrow is required when require_pyarrow=True. "
+                    "Install pyarrow (e.g., pip install pyarrow) to enable Arrow streaming."
+                )
             warnings.warn(
                 "PyArrow not available; ArrowChunkReader will fall back to numpy arrays. "
                 "Install pyarrow for zero-copy streaming benefits.",
@@ -83,24 +90,26 @@ class ArrowChunkReader:
 
         self._check_memory()
 
-        # Extract chunk data
+        # Extract chunk data in canonical CSR form
         data = csr[start_row:end_row]
         if col_indices is not None:
             data = data[:, col_indices]
+        data = data.tocsr()
+        data.sum_duplicates()
+        data.sort_indices()
 
-        # Convert to Arrow format
-        indptr = data.indptr.astype(np.int64)
-        indices = data.indices.astype(np.int32)
-        data_vals = data.data.astype(np.float32)
+        indptr = np.asarray(data.indptr, dtype=np.int64)
+        indices = np.asarray(data.indices, dtype=np.int32)
+        data_vals = np.asarray(data.data, dtype=np.float32)
         shape = data.shape
 
-        import pyarrow as pa
+        pa = self.pa
         tbl = pa.table({
-            'indptr': pa.array(indptr, type=pa.list_(pa.int64())),
-            'indices': pa.array(indices, type=pa.int32()),
-            'data': pa.array(data_vals, type=pa.float32()),
-            'shape_0': pa.array([shape[0]], type=pa.int64()),
-            'shape_1': pa.array([shape[1]], type=pa.int64()),
+            'indptr': pa.array([indptr.tolist()], type=pa.list_(pa.int64())),
+            'indices': pa.array([indices.tolist()], type=pa.list_(pa.int32())),
+            'data': pa.array([data_vals.tolist()], type=pa.list_(pa.float32())),
+            'shape_0': pa.array([int(shape[0])], type=pa.int64()),
+            'shape_1': pa.array([int(shape[1])], type=pa.int64()),
         })
         return tbl
 
@@ -118,8 +127,28 @@ class ArrowChunkReader:
 
         chunk = arr[start_row:end_row]
         return self.pa.table({
-            'chunk': self.pa.array(chunk, type=pa.float32()),
+            'chunk': self.pa.array(chunk, type=self.pa.float32()),
         })
+
+
+def arrow_chunk_to_csr(chunk: Any) -> sparse.csr_matrix:
+    """Reconstruct a scipy CSR matrix from a 1-row Arrow CSR table or numpy fallback."""
+    if isinstance(chunk, np.ndarray):
+        return sparse.csr_matrix(chunk, dtype=np.float32)
+    if sparse.issparse(chunk):
+        return chunk.tocsr().astype(np.float32)
+
+    if chunk.num_rows != 1:
+        raise ValueError(f"Expected 1-row Arrow CSR table, got {chunk.num_rows} rows")
+
+    indptr = np.asarray(chunk.column('indptr')[0].as_py(), dtype=np.int64)
+    indices = np.asarray(chunk.column('indices')[0].as_py(), dtype=np.int32)
+    data = np.asarray(chunk.column('data')[0].as_py(), dtype=np.float32)
+    shape_0 = int(chunk.column('shape_0')[0].as_py())
+    shape_1 = int(chunk.column('shape_1')[0].as_py())
+    if len(indptr) != shape_0 + 1:
+        raise ValueError(f"indptr length {len(indptr)} does not match shape_0 + 1 ({shape_0 + 1})")
+    return sparse.csr_matrix((data, indices, indptr), shape=(shape_0, shape_1), dtype=np.float32)
 
 
 def iterable_to_arrow_stream(
@@ -168,10 +197,16 @@ def _get_available_mb() -> float:
                 ("dwMemoryLoad", ctypes.c_ulong),
                 ("ullTotalPhys", ctypes.c_ulonglong),
                 ("ullAvailPhys", ctypes.c_ulonglong),
+                ("ullTotalPageFile", ctypes.c_ulonglong),
+                ("ullAvailPageFile", ctypes.c_ulonglong),
+                ("ullTotalVirtual", ctypes.c_ulonglong),
+                ("ullAvailVirtual", ctypes.c_ulonglong),
+                ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
             ]
         stat = MEMORYSTATUSEX()
         stat.dwLength = ctypes.sizeof(stat)
-        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat))
+        if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat)):
+            raise OSError("GlobalMemoryStatusEx failed to query available memory")
         return stat.ullAvailPhys / (1024.0 * 1024.0)
     else:
         with open('/proc/meminfo', 'r') as f:

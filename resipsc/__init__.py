@@ -1,6 +1,6 @@
 """resipsc — residual pluripotent stem cell detection for cell therapy QC.
 
-resipsc (Residual Pluripotent Stem Cell) v2.0 is a machine-learning system
+resipsc (Residual Pluripotent Stem Cell) v3.0 is a machine-learning system
 that detects residual pluripotent stem cells (PSCs) in single-cell RNA-seq
 data of cell therapy products, estimates the residual PSC fraction, assigns
 germ-layer lineage identity to detected cells, and maps teratoma risk to
@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import os
 
-__version__ = "2.0.0"
+__version__ = "3.0.0"
 
 # --- Environment shim (PART 3.1) --------------------------------------------
 # The Next.js .env sets DATABASE_URL for Prisma, but anndata's pydantic

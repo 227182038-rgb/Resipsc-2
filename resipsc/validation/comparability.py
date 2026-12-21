@@ -46,8 +46,12 @@ class ComparabilityEngine:
         p_old: np.ndarray,
         p_new: np.ndarray,
         old_version: str = "resipsc-ensemble-1.x",
-        new_version: str = "resipsc-ensemble-2.0.0",
+        new_version: Optional[str] = None,
     ) -> Dict[str, Any]:
+        if new_version is None:
+            from resipsc.models.ensemble import MODEL_VERSION
+
+            new_version = MODEL_VERSION
         y = np.asarray(y_true).astype(int)
         p_old = np.asarray(p_old, dtype=float)
         p_new = np.asarray(p_new, dtype=float)

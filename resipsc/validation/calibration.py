@@ -263,8 +263,10 @@ class CalibrationMonitor:
             for r in reversed(rows)
         ]
         latest = history[-1] if history else None
+        from resipsc.models.ensemble import MODEL_VERSION
+
         return {
-            "model": "resipsc-ensemble-2.0.0",
+            "model": MODEL_VERSION,
             "baseline_established": bool(ref),
             "baseline_created_at": ref[0] if ref else None,
             "baseline_n_cells": ref[1] if ref else 0,

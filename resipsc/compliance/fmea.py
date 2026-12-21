@@ -110,7 +110,7 @@ def build_fmea_worksheet() -> Dict[str, Any]:
     rows.sort(key=lambda x: -x["rpn"])
     high = sum(1 for r in rows if r["risk_class"] == "HIGH")
     return {
-        "title": "FMEA — residual PSC detection ML system (resipsc v2.0)",
+        "title": "FMEA — residual PSC detection ML system (resipsc v3.0)",
         "standard": "ICH Q9(R1) Quality Risk Management",
         "scale": "RPN = Severity (1-10) x Occurrence (1-10) x Detection (1-10); HIGH >= 150, MEDIUM >= 60, LOW < 60",
         "team": "ML engineering, QA, bioinformatics, regulatory affairs",

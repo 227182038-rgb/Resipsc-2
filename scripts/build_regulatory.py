@@ -69,7 +69,7 @@ def build(out_path: str) -> str:
     doc = SimpleDocTemplate(
         out_path, pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm,
         topMargin=15 * mm, bottomMargin=15 * mm,
-        title="resipsc Regulatory Package", author="resipsc v2.0.0",
+        title="resipsc Regulatory Package", author="resipsc v3.0.0",
     )
     story = []
     ms = _load("results/multisite_results.json")
@@ -78,14 +78,14 @@ def build(out_path: str) -> str:
 
     # cover
     story.append(Spacer(1, 30 * mm))
-    story.append(Paragraph("resipsc v2.0.0", TITLE))
+    story.append(Paragraph("resipsc v3.0.0", TITLE))
     story.append(Paragraph("Regulatory Package — Residual PSC Detection Software", SUB))
     story.append(Spacer(1, 6 * mm))
     story.append(Paragraph("FDA · EMA · ICH · GAMP 5 · 21 CFR Part 11 · GMLP · PCCP", SUB))
     story.append(Spacer(1, 10 * mm))
     story.append(_tbl([
         ["Document", "resipsc Regulatory Package (RUO)"],
-        ["Software version", "2.0.0 (resipsc-ensemble-2.0.0)"],
+        ["Software version", "3.0.0 (resipsc-v3.0.0)"],
         ["Model card", (card.get("config_hash") or "n/a")],
         ["Intended use", "Computational residual PSC detection in scRNA-seq of PSC-derived cell therapy products"],
         ["Regulatory status", "Research Use Only — NOT FDA-cleared"],
