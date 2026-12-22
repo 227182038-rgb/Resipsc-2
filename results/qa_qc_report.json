@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-21T05:21:59.991896",
+  "timestamp": "2026-12-22T12:26:41.763596",
   "passed": true,
   "issue_counts": {
     "code": 123,
@@ -349,7 +349,7 @@
     "model_card_exists": true,
     "config_hash": "d3e095122d7242ff",
     "best_roc_auc": 0.8871,
-    "audit_event_count": 256,
-    "chained_events": 256
+    "audit_event_count": 258,
+    "chained_events": 258
   }
 }

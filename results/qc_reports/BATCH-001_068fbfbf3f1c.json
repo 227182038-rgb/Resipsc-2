@@ -1,0 +1,2884 @@
+{
+  "batch_id": "BATCH-001",
+  "decision": "HOLD",
+  "decision_reason": "0 PSCs detected across only n=600 cells (< 1500 minimum for release certification; 95% Clopper-Pearson upper bound = 0.4980%) \u2014 HOLD for additional cell sampling or orthogonal confirmation.",
+  "n_cells": 600,
+  "n_cells_above_threshold": 0,
+  "estimated_psc_fraction": 0.0,
+  "estimated_psc_fraction_display": "<LOQ (0.8127%)",
+  "below_loq": true,
+  "loq_pct": 0.81274,
+  "psc_pct_ucl95": 0.80956,
+  "quantification_summary": {
+    "background_label": "mesoderm_clean",
+    "n_cells": 600,
+    "n_flagged": 0,
+    "raw_flagged_fraction": 0.0,
+    "raw_flagged_pct": 0.0,
+    "rogan_gladen_fraction": 0.0,
+    "rogan_gladen_pct": 0.0,
+    "estimated_psc_fraction_display": "<LOQ (0.8127%)",
+    "below_loq": true,
+    "loq_fraction": 0.008127,
+    "loq_pct": 0.81274,
+    "psc_fraction_ucl95": 0.008096,
+    "psc_pct_ucl95": 0.80956,
+    "raw_clopper_pearson_ucl95_pct": 0.49804,
+    "sensitivity_used": 0.6152,
+    "background_fpr_used": 0.0,
+    "binomial_null_fpr_used": 0.000161,
+    "binomial_expected_fp": 0.0,
+    "binomial_p_value": 1.0,
+    "binomial_significant_alpha_0_05": false
+  },
+  "raw_measured_fraction": 0.0,
+  "estimated_psc_count": 0,
+  "psc_probability_mean": 0.1030852347612381,
+  "psc_probability_max": 0.4567663073539734,
+  "lineage_breakdown": {
+    "mesoderm": 511,
+    "ectoderm": 40,
+    "endoderm": 49
+  },
+  "mean_teratoma_risk_score": 0.029620911926031113,
+  "max_teratoma_risk_score": 0.13702990114688873,
+  "thresholds": {
+    "decision_threshold": 0.65,
+    "release_max_pct": 0.001,
+    "hold_min_pct": 1.0,
+    "adaptive_release_eff_pct": 0.000214,
+    "adaptive_quarantine_eff_pct": 0.4288
+  },
+  "per_cell_summary": [
+    {
+      "cell_id": "golden_contaminated_c00212",
+      "psc_probability": 0.44179385900497437,
+      "pluripotency_score": 3.130335569381714,
+      "epistemic_uncertainty": 0.17810702323913574,
+      "aleatoric_uncertainty": 0.009520442225039005,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.02660495787858963,
+      "teratoma_lineage": "endoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00502",
+      "psc_probability": 0.4567663073539734,
+      "pluripotency_score": 2.52801775932312,
+      "epistemic_uncertainty": 0.11764299124479294,
+      "aleatoric_uncertainty": 0.0030772320460528135,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.025623401626944542,
+      "teratoma_lineage": "endoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00233",
+      "psc_probability": 0.40482309460639954,
+      "pluripotency_score": 2.727332830429077,
+      "epistemic_uncertainty": 0.16878090798854828,
+      "aleatoric_uncertainty": 0.006931758485734463,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.029132535681128502,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00346",
+      "psc_probability": 0.38714584708213806,
+      "pluripotency_score": 4.448310852050781,
+      "epistemic_uncertainty": 0.12425729632377625,
+      "aleatoric_uncertainty": 0.003418943379074335,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.03039422817528248,
+      "teratoma_lineage": "endoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00418",
+      "psc_probability": 0.38017892837524414,
+      "pluripotency_score": 1.4929953813552856,
+      "epistemic_uncertainty": 0.14233316481113434,
+      "aleatoric_uncertainty": 0.004486591089516878,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.030901070684194565,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00300",
+      "psc_probability": 0.3681400716304779,
+      "pluripotency_score": 3.8784382343292236,
+      "epistemic_uncertainty": 0.11763963848352432,
+      "aleatoric_uncertainty": 0.003078468143939972,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.031789787113666534,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00088",
+      "psc_probability": 0.36507052183151245,
+      "pluripotency_score": 3.399280548095703,
+      "epistemic_uncertainty": 0.1176430881023407,
+      "aleatoric_uncertainty": 0.003077200846746564,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.032019007951021194,
+      "teratoma_lineage": "endoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00001",
+      "psc_probability": 0.3629162907600403,
+      "pluripotency_score": 4.161004543304443,
+      "epistemic_uncertainty": 0.11764275282621384,
+      "aleatoric_uncertainty": 0.0030773221515119076,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.03218051791191101,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00066",
+      "psc_probability": 0.3600562512874603,
+      "pluripotency_score": 1.724561333656311,
+      "epistemic_uncertainty": 0.11763779073953629,
+      "aleatoric_uncertainty": 0.003079146146774292,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.03239576146006584,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00408",
+      "psc_probability": 0.3463723957538605,
+      "pluripotency_score": 3.1850407123565674,
+      "epistemic_uncertainty": 0.12399125099182129,
+      "aleatoric_uncertainty": 0.0034160593058913946,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.033438540995121,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00076",
+      "psc_probability": 0.3354996144771576,
+      "pluripotency_score": 3.1730659008026123,
+      "epistemic_uncertainty": 0.16180001199245453,
+      "aleatoric_uncertainty": 0.006362921092659235,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.03428247570991516,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00137",
+      "psc_probability": 0.34456056356430054,
+      "pluripotency_score": 0.9802650809288025,
+      "epistemic_uncertainty": 0.11764249205589294,
+      "aleatoric_uncertainty": 0.0030774192418903112,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.03357822448015213,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00141",
+      "psc_probability": 0.3343091607093811,
+      "pluripotency_score": 1.5681568384170532,
+      "epistemic_uncertainty": 0.11764130741357803,
+      "aleatoric_uncertainty": 0.00307785184122622,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.03437570855021477,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00522",
+      "psc_probability": 0.3323693871498108,
+      "pluripotency_score": 1.7884243726730347,
+      "epistemic_uncertainty": 0.12336350977420807,
+      "aleatoric_uncertainty": 0.003370829625055194,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.0345279797911644,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00570",
+      "psc_probability": 0.3240675926208496,
+      "pluripotency_score": 1.8559049367904663,
+      "epistemic_uncertainty": 0.1176416352391243,
+      "aleatoric_uncertainty": 0.0030777337960898876,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.035184621810913086,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00572",
+      "psc_probability": 0.32089871168136597,
+      "pluripotency_score": 2.096341848373413,
+      "epistemic_uncertainty": 0.11764312535524368,
+      "aleatoric_uncertainty": 0.0030771843157708645,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.03543739393353462,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00432",
+      "psc_probability": 0.3047550916671753,
+      "pluripotency_score": 2.1822516918182373,
+      "epistemic_uncertainty": 0.16590456664562225,
+      "aleatoric_uncertainty": 0.007201273925602436,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.036743443459272385,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00068",
+      "psc_probability": 0.31535953283309937,
+      "pluripotency_score": 0.8983125686645508,
+      "epistemic_uncertainty": 0.11763887852430344,
+      "aleatoric_uncertainty": 0.003078748006373644,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.03588206321001053,
+      "teratoma_lineage": "endoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00495",
+      "psc_probability": 0.31475701928138733,
+      "pluripotency_score": 1.73599374294281,
+      "epistemic_uncertainty": 0.11764230579137802,
+      "aleatoric_uncertainty": 0.00307748606428504,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.03593064844608307,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00586",
+      "psc_probability": 0.3112003803253174,
+      "pluripotency_score": 1.6177047491073608,
+      "epistemic_uncertainty": 0.11879570037126541,
+      "aleatoric_uncertainty": 0.003136246232315898,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.036218319088220596,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00583",
+      "psc_probability": 0.3109036386013031,
+      "pluripotency_score": 0.8578238487243652,
+      "epistemic_uncertainty": 0.11764069646596909,
+      "aleatoric_uncertainty": 0.003078080015257001,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.03624238818883896,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00184",
+      "psc_probability": 0.3089747130870819,
+      "pluripotency_score": 2.24747633934021,
+      "epistemic_uncertainty": 0.11764270067214966,
+      "aleatoric_uncertainty": 0.0030773410107940435,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.036399099975824356,
+      "teratoma_lineage": "endoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00213",
+      "psc_probability": 0.3083939254283905,
+      "pluripotency_score": 2.018648624420166,
+      "epistemic_uncertainty": 0.11849942058324814,
+      "aleatoric_uncertainty": 0.003122658235952258,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.03644637018442154,
+      "teratoma_lineage": "endoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00518",
+      "psc_probability": 0.303652822971344,
+      "pluripotency_score": 2.022254705429077,
+      "epistemic_uncertainty": 0.11764315515756607,
+      "aleatoric_uncertainty": 0.0030771738383919,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.0368337407708168,
+      "teratoma_lineage": "endoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00251",
+      "psc_probability": 0.3018915057182312,
+      "pluripotency_score": 3.7312872409820557,
+      "epistemic_uncertainty": 0.11763980239629745,
+      "aleatoric_uncertainty": 0.003078404814004898,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.036978330463171005,
+      "teratoma_lineage": "endoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00012",
+      "psc_probability": 0.30174770951271057,
+      "pluripotency_score": 1.8756476640701294,
+      "epistemic_uncertainty": 0.11764206737279892,
+      "aleatoric_uncertainty": 0.0030775750055909157,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.036990150809288025,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00163",
+      "psc_probability": 0.28856176137924194,
+      "pluripotency_score": 2.76393985748291,
+      "epistemic_uncertainty": 0.1176430732011795,
+      "aleatoric_uncertainty": 0.0030772050376981497,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.038084547966718674,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00312",
+      "psc_probability": 0.282103031873703,
+      "pluripotency_score": 4.044591903686523,
+      "epistemic_uncertainty": 0.12381064146757126,
+      "aleatoric_uncertainty": 0.003392585786059499,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.03862819820642471,
+      "teratoma_lineage": "endoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00462",
+      "psc_probability": 0.2548973858356476,
+      "pluripotency_score": 2.008582830429077,
+      "epistemic_uncertainty": 0.18897373974323273,
+      "aleatoric_uncertainty": 0.019832443445920944,
+      "inhibitory_gate_score": 0.5173335075378418,
+      "gate_reason": "Mature-lineage inhibition (GFAP, DES, FOXA2; mature=3.54, pluri=3.11)",
+      "evt_tail_pvalue": 0.040973514318466187,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00247",
+      "psc_probability": 0.27132731676101685,
+      "pluripotency_score": 1.9908514022827148,
+      "epistemic_uncertainty": 0.11764170229434967,
+      "aleatoric_uncertainty": 0.00307770655490458,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.03954640030860901,
+      "teratoma_lineage": "endoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00426",
+      "psc_probability": 0.24934439361095428,
+      "pluripotency_score": 2.1289596557617188,
+      "epistemic_uncertainty": 0.12724298238754272,
+      "aleatoric_uncertainty": 0.0035817830357700586,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.04146330803632736,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00155",
+      "psc_probability": 0.24980030953884125,
+      "pluripotency_score": 1.364545226097107,
+      "epistemic_uncertainty": 0.11764238774776459,
+      "aleatoric_uncertainty": 0.003077455796301365,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.041422951966524124,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00384",
+      "psc_probability": 0.24969840049743652,
+      "pluripotency_score": 0.4528921842575073,
+      "epistemic_uncertainty": 0.11764387786388397,
+      "aleatoric_uncertainty": 0.003076910739764571,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.0414319708943367,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00168",
+      "psc_probability": 0.24958951771259308,
+      "pluripotency_score": 1.9301996231079102,
+      "epistemic_uncertainty": 0.11764362454414368,
+      "aleatoric_uncertainty": 0.003076999681070447,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.04144160822033882,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00493",
+      "psc_probability": 0.24956846237182617,
+      "pluripotency_score": 1.1616500616073608,
+      "epistemic_uncertainty": 0.11764375865459442,
+      "aleatoric_uncertainty": 0.003076954511925578,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.04144347086548805,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00480",
+      "psc_probability": 0.24890637397766113,
+      "pluripotency_score": 1.4661664962768555,
+      "epistemic_uncertainty": 0.117640420794487,
+      "aleatoric_uncertainty": 0.0030781798996031284,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.041502103209495544,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00147",
+      "psc_probability": 0.24593022465705872,
+      "pluripotency_score": 1.7520703077316284,
+      "epistemic_uncertainty": 0.1294841766357422,
+      "aleatoric_uncertainty": 0.0037095798179507256,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.04176633059978485,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00413",
+      "psc_probability": 0.24873700737953186,
+      "pluripotency_score": 0.7035744190216064,
+      "epistemic_uncertainty": 0.11764150112867355,
+      "aleatoric_uncertainty": 0.003077783854678273,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.04151710867881775,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00557",
+      "psc_probability": 0.2486017942428589,
+      "pluripotency_score": 0.404435396194458,
+      "epistemic_uncertainty": 0.1176401823759079,
+      "aleatoric_uncertainty": 0.0030782651156187057,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.0415290929377079,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00501",
+      "psc_probability": 0.2485819309949875,
+      "pluripotency_score": 1.405591368675232,
+      "epistemic_uncertainty": 0.11764204502105713,
+      "aleatoric_uncertainty": 0.003077584318816662,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.041530855000019073,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00327",
+      "psc_probability": 0.24834777414798737,
+      "pluripotency_score": 0.6547583937644958,
+      "epistemic_uncertainty": 0.11764324456453323,
+      "aleatoric_uncertainty": 0.003077142871916294,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.0415516123175621,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00171",
+      "psc_probability": 0.24813593924045563,
+      "pluripotency_score": 0.9925207495689392,
+      "epistemic_uncertainty": 0.11764303594827652,
+      "aleatoric_uncertainty": 0.0030772187747061253,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.04157039895653725,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00240",
+      "psc_probability": 0.24766139686107635,
+      "pluripotency_score": 1.129017949104309,
+      "epistemic_uncertainty": 0.11764373630285263,
+      "aleatoric_uncertainty": 0.0030769617296755314,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.04161250218749046,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00118",
+      "psc_probability": 0.24736738204956055,
+      "pluripotency_score": 0.9343326687812805,
+      "epistemic_uncertainty": 0.11764327436685562,
+      "aleatoric_uncertainty": 0.003077129600569606,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.04163860157132149,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00412",
+      "psc_probability": 0.24732397496700287,
+      "pluripotency_score": 0.9121548533439636,
+      "epistemic_uncertainty": 0.11764267832040787,
+      "aleatoric_uncertainty": 0.0030773524194955826,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.0416424535214901,
+      "teratoma_lineage": "ectoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00401",
+      "psc_probability": 0.2472752034664154,
+      "pluripotency_score": 0.4706425666809082,
+      "epistemic_uncertainty": 0.11764361709356308,
+      "aleatoric_uncertainty": 0.0030770068988204002,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.04164678603410721,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00474",
+      "psc_probability": 0.24692384898662567,
+      "pluripotency_score": 0.45947256684303284,
+      "epistemic_uncertainty": 0.11764026433229446,
+      "aleatoric_uncertainty": 0.003078238572925329,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.041677992790937424,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00200",
+      "psc_probability": 0.2458471804857254,
+      "pluripotency_score": 0.8595736026763916,
+      "epistemic_uncertainty": 0.1176392212510109,
+      "aleatoric_uncertainty": 0.0030786204151809216,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.0417737178504467,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00284",
+      "psc_probability": 0.24435223639011383,
+      "pluripotency_score": 0.8198390603065491,
+      "epistemic_uncertainty": 0.12162923812866211,
+      "aleatoric_uncertainty": 0.003284319071099162,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.04190686717629433,
+      "teratoma_lineage": "mesoderm"
+    },
+    {
+      "cell_id": "golden_contaminated_c00106",
+      "psc_probability": 0.24533572793006897,
+      "pluripotency_score": 0.7353296279907227,
+      "epistemic_uncertainty": 0.11764191091060638,
+      "aleatoric_uncertainty": 0.0030776336789131165,
+      "inhibitory_gate_score": 0.0,
+      "gate_reason": "",
+      "evt_tail_pvalue": 0.041819240897893906,
+      "teratoma_lineage": "mesoderm"
+    }
+  ],
+  "biomarker_model_agreement": 0.155,
+  "biomarker_model_disagreement": 0.845,
+  "cross_check_warning": "biomarker-positive cells missed by model \u2014 review borderline probabilities",
+  "clinical_notification": {
+    "title": "Residual PSC Detection \u2014 Clinical Risk Notification",
+    "batch_id": "BATCH-001",
+    "decision": "HOLD",
+    "risk_summary": "No residual PSCs detected above the decision threshold. Teratoma risk from this product lot is estimated as negligible.",
+    "confidence": "moderate",
+    "overall_psc_fraction": 0.0,
+    "overall_psc_count": 0,
+    "total_cells_analysed": 600,
+    "teratoma_risk_sites": [
+      {
+        "anatomical_site": "Pancreas",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 49,
+        "lineage_probability": 0.08166666666666667,
+        "site_probability": 0.3,
+        "site_prior": 0.3,
+        "absolute_risk_probability": 0.05632602423429489,
+        "risk_level": "MODERATE",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "CT/MRI pancreas protocol + endoscopic biopsy; PDX1 IHC"
+      },
+      {
+        "anatomical_site": "Brain",
+        "germ_layer": "ectoderm",
+        "predicted_cells_in_lineage": 40,
+        "lineage_probability": 0.06666666666666667,
+        "site_probability": 0.32,
+        "site_prior": 0.32,
+        "absolute_risk_probability": 0.054045420140028,
+        "risk_level": "MODERATE",
+        "marker_genes": [
+          "PAX6",
+          "SOX1",
+          "TUBB3",
+          "MAP2"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "MRI + biopsy with GFAP IHC"
+      },
+      {
+        "anatomical_site": "Skin",
+        "germ_layer": "ectoderm",
+        "predicted_cells_in_lineage": 40,
+        "lineage_probability": 0.06666666666666667,
+        "site_probability": 0.26,
+        "site_prior": 0.26,
+        "absolute_risk_probability": 0.043911900371313095,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "PAX6",
+          "SOX1",
+          "TUBB3",
+          "MAP2"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Dermatology consult + excisional biopsy with SOX2 IHC"
+      },
+      {
+        "anatomical_site": "Liver",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 49,
+        "lineage_probability": 0.08166666666666667,
+        "site_probability": 0.22,
+        "site_prior": 0.22,
+        "absolute_risk_probability": 0.041305750608444214,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Liver ultrasound + AFP surveillance + biopsy with ALB IHC"
+      },
+      {
+        "anatomical_site": "GI tract",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 49,
+        "lineage_probability": 0.08166666666666667,
+        "site_probability": 0.2,
+        "site_prior": 0.2,
+        "absolute_risk_probability": 0.037550684064626694,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Endoscopy/colonoscopy + biopsy with CDX2 IHC"
+      },
+      {
+        "anatomical_site": "Adrenal",
+        "germ_layer": "ectoderm",
+        "predicted_cells_in_lineage": 40,
+        "lineage_probability": 0.06666666666666667,
+        "site_probability": 0.16,
+        "site_prior": 0.16,
+        "absolute_risk_probability": 0.027022710070014,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "PAX6",
+          "SOX1",
+          "TUBB3",
+          "MAP2"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "CT abdomen + adrenal protocol biopsy"
+      },
+      {
+        "anatomical_site": "Thyroid",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 49,
+        "lineage_probability": 0.08166666666666667,
+        "site_probability": 0.14,
+        "site_prior": 0.14,
+        "absolute_risk_probability": 0.026285476982593536,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Neck ultrasound + FNA; TTF1/TG IHC"
+      },
+      {
+        "anatomical_site": "Skeletal muscle",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 511,
+        "lineage_probability": 0.8516666666666667,
+        "site_probability": 0.28,
+        "site_prior": 0.28,
+        "absolute_risk_probability": 0.025148244574666023,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "MRI + biopsy with myogenin IHC"
+      },
+      {
+        "anatomical_site": "Retina",
+        "germ_layer": "ectoderm",
+        "predicted_cells_in_lineage": 40,
+        "lineage_probability": 0.06666666666666667,
+        "site_probability": 0.14,
+        "site_prior": 0.14,
+        "absolute_risk_probability": 0.02364487200975418,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "PAX6",
+          "SOX1",
+          "TUBB3",
+          "MAP2"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Ophthalmologic exam + OCT + CRX IHC"
+      },
+      {
+        "anatomical_site": "Pituitary",
+        "germ_layer": "ectoderm",
+        "predicted_cells_in_lineage": 40,
+        "lineage_probability": 0.06666666666666667,
+        "site_probability": 0.12,
+        "site_prior": 0.12,
+        "absolute_risk_probability": 0.020267032086849213,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "PAX6",
+          "SOX1",
+          "TUBB3",
+          "MAP2"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Sella MRI + pituitary hormone panel"
+      },
+      {
+        "anatomical_site": "Bone",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 511,
+        "lineage_probability": 0.8516666666666667,
+        "site_probability": 0.22,
+        "site_prior": 0.22,
+        "absolute_risk_probability": 0.01975933648645878,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "X-ray/CT + biopsy with osteocalcin IHC"
+      },
+      {
+        "anatomical_site": "Lung",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 49,
+        "lineage_probability": 0.08166666666666667,
+        "site_probability": 0.1,
+        "site_prior": 0.1,
+        "absolute_risk_probability": 0.018775342032313347,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Chest CT + biopsy with NKX2-1 IHC"
+      },
+      {
+        "anatomical_site": "Heart",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 511,
+        "lineage_probability": 0.8516666666666667,
+        "site_probability": 0.18,
+        "site_prior": 0.18,
+        "absolute_risk_probability": 0.016166729852557182,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Echocardiogram + cardiac MRI; troponin surveillance"
+      },
+      {
+        "anatomical_site": "Kidney",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 511,
+        "lineage_probability": 0.8516666666666667,
+        "site_probability": 0.14,
+        "site_prior": 0.14,
+        "absolute_risk_probability": 0.012574122287333012,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Renal ultrasound + CT with PAX2 IHC"
+      },
+      {
+        "anatomical_site": "Blood",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 511,
+        "lineage_probability": 0.8516666666666667,
+        "site_probability": 0.1,
+        "site_prior": 0.1,
+        "absolute_risk_probability": 0.00898151658475399,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "CBC + flow cytometry + bone marrow aspirate"
+      },
+      {
+        "anatomical_site": "Biliary",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 49,
+        "lineage_probability": 0.08166666666666667,
+        "site_probability": 0.04,
+        "site_prior": 0.04,
+        "absolute_risk_probability": 0.0075101363472640514,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "MRCP + ERCP brushings with CK7/CK19 IHC"
+      },
+      {
+        "anatomical_site": "Vessels",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 511,
+        "lineage_probability": 0.8516666666666667,
+        "site_probability": 0.08,
+        "site_prior": 0.08,
+        "absolute_risk_probability": 0.007185212802141905,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Vascular imaging (CTA/MRA) + CD31 IHC"
+      }
+    ],
+    "possible_onset_locations": [
+      "Pancreas",
+      "Brain",
+      "Skin",
+      "Liver",
+      "GI tract",
+      "Adrenal"
+    ],
+    "disclaimer": "Risk probabilities are model-derived estimates from scRNA-seq data only. They do not substitute for in vivo tumorigenicity testing or clinical judgement. Research Use Only \u2014 NOT FDA-cleared."
+  },
+  "model_credentials": {
+    "model_version": "resipsc-v3.0.0",
+    "benchmark": "Drive 129-unit OOF ROC-AUC 0.8871 (95% CI [0.8782, 0.8949])",
+    "sensitivity": "Strictly OOF 100k-cell real-cohort spike-in sweep (SCI-01 + BUG-01 per-lineage FPR/LOQ/Binomial fixed)",
+    "training_data": "Real scRNA-seq corpus (129 active dataset units from 229 biological files across 90 studies; 18627 cells, 3828 PSC)"
+  },
+  "executive_summary": {
+    "headline": "QA review required (UNDERPOWERED_SAMPLE_SIZE) \u2014 T1",
+    "detail": "resipsc v3.0 analysed 600 cells from batch BATCH-001. 0 cells exceeded the calibrated PSC threshold (<LOQ (0.8127%), 95% UCL 0.8096%; binomial p=1.0 vs mesoderm_clean FPR=0.00000). Mean epistemic/feature OOD: 0.119 (100.00% flagged OOD); BiologicalPriorGate inhibited 398 mature-lineage candidates; dominant lineage: mesoderm.",
+    "caveat": "This is a computational inference from scRNA-seq data. It does not replace orthogonal wet-lab release assays (HEC, ddPCR, flow cytometry) and has not been cleared by FDA or EMA.",
+    "one_line_verdict": "HOLD \u2014 Negligible burden (\u2264 0.001% point estimate)"
+  },
+  "risk_tier": {
+    "tier": "T1",
+    "label": "Negligible burden (\u2264 0.001% point estimate)",
+    "color": "emerald",
+    "fda_rationale": "Observed point estimate at or below FDA 21 CFR 1271 0.001% anchor (subject to Clopper-Pearson UCL and OOD gating).",
+    "ema_rationale": "EMEA/CHMP/410869/2006: purity criterion not met without justification; QP consultation required.",
+    "numerical_threshold": "<= 0.001%"
+  },
+  "methodology": {
+    "model_versions": {
+      "resipsc": "3.0.0",
+      "scikit-learn": "1.9.1",
+      "numpy": "2.1.3",
+      "anndata": "0.13.4",
+      "pandas": "2.3.3",
+      "scipy": "1.14.1",
+      "xgboost": "2.1.3",
+      "torch": "2.14.1",
+      "zarr": "3.4.1"
+    },
+    "pipeline": [
+      "1. Chunked CSR/HDF5/Zarr streaming ingestion (2,000-cell batches, up to 100k+ cells)",
+      "2. Cell QC (>= 10 genes) & gene QC (>= 3 cells; 60-gene master panel protected)",
+      "3. Pre-log inversion & CP10k library-size normalisation + log1p",
+      "4. 1500-gene HVG + 60-gene master pluripotency/blocker alignment & z-scaling",
+      "5. CPU PyTorch VAE 32-dim latent encoding (LayerNorm + SiLU)",
+      "6. Hybrid scoring: Classical (XGB+RF+LinearSVC 0.6) + Evidential Dirichlet MLP (0.4)",
+      "7. Bi-Directional Biological Prior Gate (mature-lineage inhibition vs pluripotency regulon)",
+      "8. EVT Generalized Pareto (GPD) Peak-Over-Threshold calibration",
+      "9. Adaptive Clopper-Pearson + Epistemic OOD + Site Prior disposition (RELEASE/HOLD/QUARANTINE)",
+      "10. Teratoma 22-site mapping & 21 CFR Part 11 SHA-256 audit + e-signature"
+    ],
+    "input_dimensions": {
+      "cells": 600,
+      "genes": 1464
+    },
+    "decision_threshold": 0.65,
+    "random_seed": 42
+  },
+  "statistical_confidence": {
+    "bootstrap_ci_95": {
+      "lower": 0.0,
+      "upper": 0.0,
+      "mean": 0.0,
+      "std": 0.0,
+      "n_iterations": 1000
+    },
+    "binomial_test": {
+      "null_hypothesis": "true PSC fraction = release threshold (0.001%)",
+      "alternative": "true PSC fraction exceeds release threshold",
+      "p_value": 0.005982065766802015,
+      "significant_at_alpha_0_05": true,
+      "observed_count": 0,
+      "expected_under_null": 0.006
+    },
+    "binomial_vs_background_fpr": {
+      "background_lineage": "mesoderm_clean",
+      "null_hypothesis": "flagged count ~ Binomial(N=600, FPR=0.000161)",
+      "observed_flagged": 0,
+      "expected_background_fp": 0.0,
+      "p_value": 1.0,
+      "significant_at_alpha_0_05": false,
+      "rogan_gladen_display": "<LOQ (0.8127%)",
+      "loq_pct": 0.81274,
+      "psc_pct_ucl95": 0.80956
+    },
+    "post_hoc_power": {
+      "value": 0.029883812323206225,
+      "interpretation": "limited (< 0.8) \u2014 a larger cell number is needed for robust detection",
+      "assumed_effect_size": 0.07746005422538772,
+      "alpha": 0.05,
+      "sample_size": 600
+    }
+  },
+  "probability_distribution": {
+    "bins": [
+      {
+        "label": "0.00-0.05",
+        "count": 352,
+        "fraction": 0.5866666666666667
+      },
+      {
+        "label": "0.05-0.10",
+        "count": 34,
+        "fraction": 0.056666666666666664
+      },
+      {
+        "label": "0.10-0.15",
+        "count": 9,
+        "fraction": 0.015
+      },
+      {
+        "label": "0.15-0.20",
+        "count": 25,
+        "fraction": 0.041666666666666664
+      },
+      {
+        "label": "0.20-0.25",
+        "count": 150,
+        "fraction": 0.25
+      },
+      {
+        "label": "0.25-0.30",
+        "count": 4,
+        "fraction": 0.006666666666666667
+      },
+      {
+        "label": "0.30-0.35",
+        "count": 17,
+        "fraction": 0.028333333333333332
+      },
+      {
+        "label": "0.35-0.40",
+        "count": 6,
+        "fraction": 0.01
+      },
+      {
+        "label": "0.40-0.45",
+        "count": 2,
+        "fraction": 0.0033333333333333335
+      },
+      {
+        "label": "0.45-0.50",
+        "count": 1,
+        "fraction": 0.0016666666666666668
+      },
+      {
+        "label": "0.50-0.55",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.55-0.60",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.60-0.65",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.65-0.70",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.70-0.75",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.75-0.80",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.80-0.85",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.85-0.90",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.90-0.95",
+        "count": 0,
+        "fraction": 0.0
+      },
+      {
+        "label": "0.95-1.00",
+        "count": 0,
+        "fraction": 0.0
+      }
+    ],
+    "n_cells": 600,
+    "p50": 0.029182691127061844,
+    "p95": 0.25005510449409485,
+    "p99": 0.36510124802589417,
+    "mean": 0.1030852347612381,
+    "max": 0.4567663073539734
+  },
+  "calibration_metrics": {
+    "brier_score_vs_biomarker": 0.697680780917737,
+    "brier_interpretation": "poor (Brier >= 0.15): recalibrate before use",
+    "ece_surrogate_vs_biomarker": 0.7419147726955513,
+    "ece_interpretation": "poor calibration (ECE >= 0.15)",
+    "biomarker_model_agreement": 0.155
+  },
+  "adaptive_threshold": {
+    "decision": "HOLD",
+    "decision_reason": "0 PSCs detected across only n=600 cells (< 1500 minimum for release certification; 95% Clopper-Pearson upper bound = 0.4980%) \u2014 HOLD for additional cell sampling or orthogonal confirmation.",
+    "rule_triggered": "UNDERPOWERED_SAMPLE_SIZE",
+    "nominal_thresholds": {
+      "release_max_pct": 0.001,
+      "quarantine_min_pct": 1.0,
+      "min_release_cells": 1500,
+      "unc_max_pct": 2.0
+    },
+    "adaptive_thresholds": {
+      "release_eff_pct": 0.000214,
+      "quarantine_eff_pct": 0.4288
+    },
+    "multipliers": {
+      "gamma_power": 2.0,
+      "gamma_ood": 2.2,
+      "gamma_site": 1.06,
+      "combined_release_factor": 4.664,
+      "combined_quarantine_factor": 2.332
+    },
+    "statistics": {
+      "n_cells": 600,
+      "n_detected_effective": 0,
+      "pct_point": 0.0,
+      "pct_ucl95": 0.49804,
+      "mean_epistemic": 0.119,
+      "uncertain_pct": 100.0,
+      "kl_divergence": 0.80205,
+      "calibration_status": "DRIFTED",
+      "dominant_lineage": "mesoderm"
+    }
+  },
+  "uncertainty_summary": {
+    "evidential_active": true,
+    "mean_epistemic": 0.11902787536382675,
+    "max_epistemic": 0.19157205522060394,
+    "p95_epistemic": 0.12348922342061996,
+    "mean_aleatoric": 0.0031976697500795126,
+    "uncertain_cells_count": 600,
+    "uncertain_cells_pct": 100.0,
+    "epistemic_threshold": 0.45,
+    "feature_ood_active": true,
+    "feature_ood_score_mean": 3.066049575805664,
+    "feature_ood_score_p95": 3.4796645641326904,
+    "mahalanobis_z_median": 4.8475494384765625,
+    "vae_recon_mse_median": 0.6240234375,
+    "ood_flagged_pct": 100.0
+  },
+  "ood_detection": {
+    "method": "Cluster-Mahalanobis_Z + kNN_Z + kNN_Marker + ReconMSE + InputQC",
+    "feature_ood_score_mean": 3.066049575805664,
+    "feature_ood_score_p95": 3.4796645641326904,
+    "combined_ood_score_mean": 15.833232879638672,
+    "mahalanobis_z_median": 4.8475494384765625,
+    "vae_recon_mse_median": 0.6240234375,
+    "n_flagged_ood": 600,
+    "pct_flagged_ood": 100.0
+  },
+  "input_qc": {
+    "model_gene_overlap_fraction": 0.034,
+    "library_size_median": 103850.0,
+    "cell_model_genes_fraction_median": 0.028,
+    "zero_fraction_median": 0.1568,
+    "n_qc_failed": 600,
+    "pct_qc_failed": 100.0,
+    "n_low_library_size": 0,
+    "n_low_detected_genes": 0,
+    "n_high_zero_fraction": 0,
+    "n_doublet_suspect": 600
+  },
+  "biological_gate_summary": {
+    "active": true,
+    "n_cells_inhibited": 398,
+    "pct_cells_inhibited": 66.33333333333333,
+    "mean_inhibition_score": 0.5917172431945801,
+    "top_blockers": {
+      "DES": 223,
+      "MYH6": 205,
+      "ACTA2": 204,
+      "TNNT2": 196,
+      "NKX2-5": 194,
+      "GATA4": 20,
+      "GFAP": 18,
+      "PDX1": 17,
+      "HNF4A": 17,
+      "FOXA2": 16
+    }
+  },
+  "evt_calibration": {
+    "fitted": true,
+    "n_neg_fit": 14799,
+    "tail_quantile": 0.95,
+    "target_fpr": 0.008,
+    "u_anchor": 0.15871,
+    "gpd_shape_xi": -0.35,
+    "gpd_scale_beta": 0.5,
+    "exceed_prob": 0.05,
+    "evt_cutoff_prob": 0.65,
+    "mean_tail_pvalue": 0.45223626494407654,
+    "min_tail_pvalue": 0.025623401626944542
+  },
+  "recommendations": [
+    {
+      "priority": 1,
+      "category": "Batch disposition",
+      "action": "QA review with orthogonal confirmation (ddPCR LIN28A/ESRG or deeper scRNA-seq)",
+      "rationale": "0 PSCs detected across only n=600 cells (< 1500 minimum for release certification; 95% Clopper-Pearson upper bound = 0.4980%) \u2014 HOLD for additional cell sampling or orthogonal conf",
+      "owner": "QA officer",
+      "effort": "1-2 days"
+    },
+    {
+      "priority": 2,
+      "category": "Out-of-distribution cells",
+      "action": "Inspect high-epistemic-uncertainty cells (unseen biology / stress state)",
+      "rationale": "600 cells (100.00%) exceeded epistemic threshold 0.45.",
+      "owner": "Bioinformatics",
+      "effort": "2-4 hours"
+    },
+    {
+      "priority": 2,
+      "category": "Data quality",
+      "action": "Review biomarker cross-check discrepancies at single-cell level",
+      "rationale": "Model/biomarker agreement was 15.5% (< 90%).",
+      "owner": "Bioinformatics",
+      "effort": "2-4 hours"
+    },
+    {
+      "priority": 2,
+      "category": "Sampling power",
+      "action": "Sequence >= 1500 cells to achieve statistical release power",
+      "rationale": "Only 600 cells analysed \u2014 Clopper-Pearson 95% UCL is 0.498%.",
+      "owner": "Process development",
+      "effort": "next run"
+    },
+    {
+      "priority": 3,
+      "category": "Regulatory",
+      "action": "Complete 21 CFR Part 11 QA/Operator electronic signature and archive report",
+      "rationale": "Electronic records require Part 11 e-signature sign-off and >= 5 year retention.",
+      "owner": "QA",
+      "effort": "routine"
+    }
+  ],
+  "citation_block": {
+    "bibtex": "@software{resipsc2026,\n  title  = {resipsc v3.0.0: evidential & biologically gated residual PSC detection for cell therapy QC},\n  year   = {2026},\n  note   = {VAE + Evidential Dirichlet + EVT + Adaptive Disposition on real scRNA-seq cohorts},\n}",
+    "citation_text": "resipsc v3.0.0 (2026). Biologically gated, evidential residual pluripotent stem cell detection for cell therapy quality control via streaming single-cell RNA-seq.",
+    "doi_placeholder": "10.5281/zenodo.XXXXXXX (to be assigned on release)",
+    "license": "MIT (code); CC-BY-4.0 (data and figures)",
+    "software_heritage_id": "pending archival on first public release"
+  },
+  "regulatory_context": {
+    "disposition_code": "HOLD",
+    "fda": "21 CFR 1271 (HCT/Ps): release testing for residual PSCs is required before administration of PSC-derived cell therapy products. resipsc v3.0 anchors to FDA 0.001% release / 1% quarantine bounds with PCCP-bounded adaptive Clopper-Pearson power & epistemic OOD scaling. 21 CFR Part 11: append-only, SHA-256 hash-chained audit log with electronic QA/Operator disposition signatures.",
+    "ema": "EMEA/CHMP/410869/2006 (Guideline on human cell-based medicinal products): requires identity, potency, purity, microbiological safety, viability and tumorigenicity testing. Purity criterion: residual undifferentiated cells below a sponsor-justified threshold; QP release is defensible at <= 0.001% with orthogonal confirmation.",
+    "ich": "ICH Q5E Comparability of Biotechnological/Biological Products: pre/post retrain concordance analysis (sensitivity/specificity/kappa). ICH Q9(R1) Quality Risk Management: formal FMEA covering input data quality, evidential uncertainty and model failure modes. ICH Q10 Pharmaceutical Quality System: PCCP change control and CAPA.",
+    "observed_psc_fraction_pct": 0.0,
+    "audit_trail": "db/audit.db \u2014 append-only SHA-256 hash-chained event log (21 CFR Part 11)"
+  },
+  "report_metadata": {
+    "report_id": "068fbfbf3f1cf5011002380bb2ec441dd942b8d95aecb2f7a5c28e2822d8dfce",
+    "generated_at_utc": "2026-12-22 05:12:54 UTC",
+    "batch_id": "BATCH-001",
+    "software_version": "3.0.0",
+    "report_version": "3.0",
+    "input_file_format": "h5ad",
+    "input_cells": 600,
+    "input_genes": 1464,
+    "input_hash_short": "d5031c04c1f5a2f8",
+    "signature_line": "Electronic signature: pending QA/Operator sign-off (21 CFR Part 11)",
+    "electronic_signatures": [],
+    "intended_use": "Research Use Only \u2014 NOT FDA-cleared"
+  },
+  "threshold_sensitivity": {
+    "thresholds": {
+      "0.3": {
+        "n_above": 26,
+        "fraction_pct": 4.333333333333333
+      },
+      "0.5": {
+        "n_above": 0,
+        "fraction_pct": 0.0
+      },
+      "0.7": {
+        "n_above": 0,
+        "fraction_pct": 0.0
+      }
+    },
+    "all_thresholds_agree": false,
+    "decision_stability": "SENSITIVE \u2014 counts vary (26/0/0); inspect borderline cells in [0.3, 0.7]"
+  },
+  "per_cell_classification": {
+    "counts": {
+      "high_confidence_psc": 0,
+      "model_only_psc": 0,
+      "biomarker_only_psc": 507,
+      "ambiguous": 0,
+      "high_confidence_negative": 93,
+      "out_of_distribution": 600,
+      "bio_gate_inhibited": 398
+    },
+    "fractions": {
+      "high_confidence_psc": 0.0,
+      "model_only_psc": 0.0,
+      "biomarker_only_psc": 0.845,
+      "ambiguous": 0.0,
+      "high_confidence_negative": 0.155,
+      "out_of_distribution": 1.0,
+      "bio_gate_inhibited": 0.6633333333333333
+    },
+    "total": 600,
+    "interpretation": {
+      "high_confidence_psc": "PSC called by both the ensemble and pluripotency biomarker panel \u2014 confirmed residual PSCs.",
+      "model_only_psc": "PSC called by model without strong core marker support \u2014 verify for batch effects or early priming.",
+      "biomarker_only_psc": "Biomarker-positive without model call \u2014 inspect lineage context or partial reprogramming.",
+      "ambiguous": "Borderline probabilities (0.35-0.65) without biomarker support.",
+      "high_confidence_negative": "Concordant differentiated negative \u2014 mature lineage with quiet pluripotency."
+    }
+  },
+  "disease_site_probabilities": {
+    "sites": [
+      {
+        "anatomical_site": "Pancreas",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 49,
+        "lineage_probability": 0.08166666666666667,
+        "site_probability": 0.3,
+        "site_prior": 0.3,
+        "absolute_risk_probability": 0.05632602423429489,
+        "risk_level": "MODERATE",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "CT/MRI pancreas protocol + endoscopic biopsy; PDX1 IHC"
+      },
+      {
+        "anatomical_site": "Brain",
+        "germ_layer": "ectoderm",
+        "predicted_cells_in_lineage": 40,
+        "lineage_probability": 0.06666666666666667,
+        "site_probability": 0.32,
+        "site_prior": 0.32,
+        "absolute_risk_probability": 0.054045420140028,
+        "risk_level": "MODERATE",
+        "marker_genes": [
+          "PAX6",
+          "SOX1",
+          "TUBB3",
+          "MAP2"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "MRI + biopsy with GFAP IHC"
+      },
+      {
+        "anatomical_site": "Skin",
+        "germ_layer": "ectoderm",
+        "predicted_cells_in_lineage": 40,
+        "lineage_probability": 0.06666666666666667,
+        "site_probability": 0.26,
+        "site_prior": 0.26,
+        "absolute_risk_probability": 0.043911900371313095,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "PAX6",
+          "SOX1",
+          "TUBB3",
+          "MAP2"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Dermatology consult + excisional biopsy with SOX2 IHC"
+      },
+      {
+        "anatomical_site": "Liver",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 49,
+        "lineage_probability": 0.08166666666666667,
+        "site_probability": 0.22,
+        "site_prior": 0.22,
+        "absolute_risk_probability": 0.041305750608444214,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Liver ultrasound + AFP surveillance + biopsy with ALB IHC"
+      },
+      {
+        "anatomical_site": "GI tract",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 49,
+        "lineage_probability": 0.08166666666666667,
+        "site_probability": 0.2,
+        "site_prior": 0.2,
+        "absolute_risk_probability": 0.037550684064626694,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Endoscopy/colonoscopy + biopsy with CDX2 IHC"
+      },
+      {
+        "anatomical_site": "Adrenal",
+        "germ_layer": "ectoderm",
+        "predicted_cells_in_lineage": 40,
+        "lineage_probability": 0.06666666666666667,
+        "site_probability": 0.16,
+        "site_prior": 0.16,
+        "absolute_risk_probability": 0.027022710070014,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "PAX6",
+          "SOX1",
+          "TUBB3",
+          "MAP2"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "CT abdomen + adrenal protocol biopsy"
+      },
+      {
+        "anatomical_site": "Thyroid",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 49,
+        "lineage_probability": 0.08166666666666667,
+        "site_probability": 0.14,
+        "site_prior": 0.14,
+        "absolute_risk_probability": 0.026285476982593536,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Neck ultrasound + FNA; TTF1/TG IHC"
+      },
+      {
+        "anatomical_site": "Skeletal muscle",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 511,
+        "lineage_probability": 0.8516666666666667,
+        "site_probability": 0.28,
+        "site_prior": 0.28,
+        "absolute_risk_probability": 0.025148244574666023,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "MRI + biopsy with myogenin IHC"
+      },
+      {
+        "anatomical_site": "Retina",
+        "germ_layer": "ectoderm",
+        "predicted_cells_in_lineage": 40,
+        "lineage_probability": 0.06666666666666667,
+        "site_probability": 0.14,
+        "site_prior": 0.14,
+        "absolute_risk_probability": 0.02364487200975418,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "PAX6",
+          "SOX1",
+          "TUBB3",
+          "MAP2"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Ophthalmologic exam + OCT + CRX IHC"
+      },
+      {
+        "anatomical_site": "Pituitary",
+        "germ_layer": "ectoderm",
+        "predicted_cells_in_lineage": 40,
+        "lineage_probability": 0.06666666666666667,
+        "site_probability": 0.12,
+        "site_prior": 0.12,
+        "absolute_risk_probability": 0.020267032086849213,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "PAX6",
+          "SOX1",
+          "TUBB3",
+          "MAP2"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Sella MRI + pituitary hormone panel"
+      },
+      {
+        "anatomical_site": "Bone",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 511,
+        "lineage_probability": 0.8516666666666667,
+        "site_probability": 0.22,
+        "site_prior": 0.22,
+        "absolute_risk_probability": 0.01975933648645878,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "X-ray/CT + biopsy with osteocalcin IHC"
+      },
+      {
+        "anatomical_site": "Lung",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 49,
+        "lineage_probability": 0.08166666666666667,
+        "site_probability": 0.1,
+        "site_prior": 0.1,
+        "absolute_risk_probability": 0.018775342032313347,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Chest CT + biopsy with NKX2-1 IHC"
+      },
+      {
+        "anatomical_site": "Heart",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 511,
+        "lineage_probability": 0.8516666666666667,
+        "site_probability": 0.18,
+        "site_prior": 0.18,
+        "absolute_risk_probability": 0.016166729852557182,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Echocardiogram + cardiac MRI; troponin surveillance"
+      },
+      {
+        "anatomical_site": "Kidney",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 511,
+        "lineage_probability": 0.8516666666666667,
+        "site_probability": 0.14,
+        "site_prior": 0.14,
+        "absolute_risk_probability": 0.012574122287333012,
+        "risk_level": "LOW",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Renal ultrasound + CT with PAX2 IHC"
+      },
+      {
+        "anatomical_site": "Blood",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 511,
+        "lineage_probability": 0.8516666666666667,
+        "site_probability": 0.1,
+        "site_prior": 0.1,
+        "absolute_risk_probability": 0.00898151658475399,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "CBC + flow cytometry + bone marrow aspirate"
+      },
+      {
+        "anatomical_site": "Biliary",
+        "germ_layer": "endoderm",
+        "predicted_cells_in_lineage": 49,
+        "lineage_probability": 0.08166666666666667,
+        "site_probability": 0.04,
+        "site_prior": 0.04,
+        "absolute_risk_probability": 0.0075101363472640514,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "SOX17",
+          "FOXA2",
+          "GATA4",
+          "HNF4A"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "MRCP + ERCP brushings with CK7/CK19 IHC"
+      },
+      {
+        "anatomical_site": "Vessels",
+        "germ_layer": "mesoderm",
+        "predicted_cells_in_lineage": 511,
+        "lineage_probability": 0.8516666666666667,
+        "site_probability": 0.08,
+        "site_prior": 0.08,
+        "absolute_risk_probability": 0.007185212802141905,
+        "risk_level": "NEGLIGIBLE",
+        "marker_genes": [
+          "TBXT",
+          "MESP1",
+          "TNNT2",
+          "MYOD1"
+        ],
+        "evidence_citation": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008",
+        "confirmatory_assay": "Vascular imaging (CTA/MRA) + CD31 IHC"
+      }
+    ],
+    "total_sites_evaluated": 22,
+    "high_risk_sites": 0,
+    "moderate_risk_sites": 2,
+    "low_risk_sites": 12,
+    "negligible_risk_sites": 3,
+    "formula": "absolute_risk = mean(model probability of lineage cells) x literature site prior",
+    "priors_source": "Lee et al., PNAS 2013; Ben-David et al., Cell Stem Cell 2013; Brederlau et al., Stem Cells 2006; Hentze et al., Stem Cell Res 2009; Kroon et al., Nat Biotechnol 2008"
+  },
+  "qc_flags": [
+    {
+      "severity": "warning",
+      "category": "sample_size",
+      "message": "Under-powered sample size (600 < 1500 cells; 95% UCL=0.498%)",
+      "action": "Stream >= 2,000+ cells or verify with orthogonal ddPCR"
+    },
+    {
+      "severity": "warning",
+      "category": "epistemic_ood",
+      "message": "600 cells (100.00%) exhibit high Dirichlet epistemic uncertainty (> 0.45)",
+      "action": "Inspect flagged cells in per-cell summary for novel biology / stress artifacts"
+    },
+    {
+      "severity": "info",
+      "category": "biological_gate",
+      "message": "BiologicalPriorGate inhibited 398 cells with dominant mature lineage markers (DES(223), MYH6(205), ACTA2(204), TNNT2(196))",
+      "action": "False-positive mature cells damped automatically before disposition"
+    }
+  ],
+  "disclaimer": {
+    "primary": "Research Use Only \u2014 NOT FDA-cleared. This report is a computational inference from single-cell RNA-seq data and does not constitute an approved clinical release test.",
+    "limitations": [
+      "Trained on the multi-center real human scRNA-seq Drive corpus across 86+ studies (real hESC/hiPSC positive controls and multi-organ human adult tissues); prospective clinical manufacturing lot validation is ongoing.",
+      "Statistical release sensitivity at <= 0.001% depends on total cell count (n); batches below 1,500 cells carry wide Clopper-Pearson confidence intervals and route to adaptive HOLD.",
+      "Lineage assignment and teratoma site priors are literature-derived estimates, not patient-level clinical predictions.",
+      "Bi-directional biological gating and Dirichlet epistemic uncertainty mitigate ambient-RNA false positives and flag unseen cell phenotypes for manual inspection.",
+      "Wet-lab orthogonal validation (HEC, ddPCR, lncRNA flow) remains mandatory before clinical product administration."
+    ],
+    "wet_lab_confirmation": "Confirm any non-RELEASE disposition with an orthogonal assay: ddPCR for LIN28A/ESRG, immunostaining for OCT4/TRA-1-60, or the histological embryoid-body assay, per EMEA/CHMP/410869/2006.",
+    "decision_authority": "The disposition code is a computational recommendation. Final release authority rests with the Qualified Person under EMA rules or the QA officer under FDA rules.",
+    "audit_trail": "All QC events and 21 CFR Part 11 electronic signatures are recorded in db/audit.db.",
+    "citation": "resipsc v3.0.0 (2026). Biologically gated, evidential residual pluripotent stem cell detection for cell therapy quality control via streaming single-cell RNA-seq.",
+    "license": "MIT (code); CC-BY-4.0 (data and figures)",
+    "version": "resipsc 3.0.0 / report v3.0"
+  },
+  "cell_projection": {
+    "points": [
+      {
+        "x": -4.291042804718018,
+        "y": 6.868878364562988,
+        "p": 0.025122739374637604,
+        "cell_id": "golden_contaminated_c00000",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -2.812243938446045,
+        "y": -5.362761974334717,
+        "p": 0.023135634139180183,
+        "cell_id": "golden_contaminated_c00007",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -2.3155336380004883,
+        "y": 4.026398658752441,
+        "p": 0.020503554493188858,
+        "cell_id": "golden_contaminated_c00014",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -3.735677480697632,
+        "y": 2.635873794555664,
+        "p": 0.21740679442882538,
+        "cell_id": "golden_contaminated_c00021",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -1.3909400701522827,
+        "y": 5.656003475189209,
+        "p": 0.023860927671194077,
+        "cell_id": "golden_contaminated_c00028",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -11.677197456359863,
+        "y": -5.483133792877197,
+        "p": 0.02011946775019169,
+        "cell_id": "golden_contaminated_c00035",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 14.17595386505127,
+        "y": 2.4548983573913574,
+        "p": 0.09517312794923782,
+        "cell_id": "golden_contaminated_c00042",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -3.025740623474121,
+        "y": -5.76371955871582,
+        "p": 0.023423701524734497,
+        "cell_id": "golden_contaminated_c00049",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -10.462157249450684,
+        "y": -2.103794574737549,
+        "p": 0.022038374096155167,
+        "cell_id": "golden_contaminated_c00056",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -1.2456847429275513,
+        "y": 5.661388397216797,
+        "p": 0.021228840574622154,
+        "cell_id": "golden_contaminated_c00063",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -2.012521505355835,
+        "y": 5.95039701461792,
+        "p": 0.024051174521446228,
+        "cell_id": "golden_contaminated_c00070",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -4.081778526306152,
+        "y": 6.158629894256592,
+        "p": 0.020349707454442978,
+        "cell_id": "golden_contaminated_c00077",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -10.054773330688477,
+        "y": -3.8140549659729004,
+        "p": 0.02194179594516754,
+        "cell_id": "golden_contaminated_c00084",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 2.217021942138672,
+        "y": 7.615620136260986,
+        "p": 0.02599112130701542,
+        "cell_id": "golden_contaminated_c00091",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 9.639912605285645,
+        "y": -2.6055846214294434,
+        "p": 0.05614849552512169,
+        "cell_id": "golden_contaminated_c00098",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -2.8421709537506104,
+        "y": 7.906186580657959,
+        "p": 0.020938899368047714,
+        "cell_id": "golden_contaminated_c00105",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 7.830504894256592,
+        "y": 1.9947768449783325,
+        "p": 0.2061607986688614,
+        "cell_id": "golden_contaminated_c00112",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 4.491170406341553,
+        "y": 0.18573707342147827,
+        "p": 0.020457591861486435,
+        "cell_id": "golden_contaminated_c00119",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -4.278639316558838,
+        "y": -0.33028289675712585,
+        "p": 0.025293802842497826,
+        "cell_id": "golden_contaminated_c00126",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 5.792317867279053,
+        "y": -9.99384880065918,
+        "p": 0.026134192943572998,
+        "cell_id": "golden_contaminated_c00133",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -9.362762451171875,
+        "y": -0.9770383238792419,
+        "p": 0.020426884293556213,
+        "cell_id": "golden_contaminated_c00140",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 11.589746475219727,
+        "y": 2.013967752456665,
+        "p": 0.24593022465705872,
+        "cell_id": "golden_contaminated_c00147",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 9.642635345458984,
+        "y": 4.551736354827881,
+        "p": 0.03526032343506813,
+        "cell_id": "golden_contaminated_c00154",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -6.617613315582275,
+        "y": -1.9748331308364868,
+        "p": 0.1990685760974884,
+        "cell_id": "golden_contaminated_c00161",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 0.49450695514678955,
+        "y": 1.3011380434036255,
+        "p": 0.24958951771259308,
+        "cell_id": "golden_contaminated_c00168",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 4.315462589263916,
+        "y": -9.050535202026367,
+        "p": 0.029550978913903236,
+        "cell_id": "golden_contaminated_c00175",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -2.8839118480682373,
+        "y": 3.1336448192596436,
+        "p": 0.022772671654820442,
+        "cell_id": "golden_contaminated_c00182",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 1.931042194366455,
+        "y": 4.934666156768799,
+        "p": 0.023543499410152435,
+        "cell_id": "golden_contaminated_c00189",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 0.5545382499694824,
+        "y": 4.432107925415039,
+        "p": 0.02799197845160961,
+        "cell_id": "golden_contaminated_c00196",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -1.4209272861480713,
+        "y": -2.182370901107788,
+        "p": 0.021541455760598183,
+        "cell_id": "golden_contaminated_c00203",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -5.7045440673828125,
+        "y": -4.4270172119140625,
+        "p": 0.20445114374160767,
+        "cell_id": "golden_contaminated_c00210",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -4.351098537445068,
+        "y": 12.396650314331055,
+        "p": 0.2400524765253067,
+        "cell_id": "golden_contaminated_c00217",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 11.279870986938477,
+        "y": -3.402506113052368,
+        "p": 0.19194760918617249,
+        "cell_id": "golden_contaminated_c00224",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 6.092498779296875,
+        "y": 1.7992274761199951,
+        "p": 0.23952853679656982,
+        "cell_id": "golden_contaminated_c00231",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -1.5176321268081665,
+        "y": 0.6640247106552124,
+        "p": 0.027810901403427124,
+        "cell_id": "golden_contaminated_c00238",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -2.4482946395874023,
+        "y": 2.229732036590576,
+        "p": 0.02390277571976185,
+        "cell_id": "golden_contaminated_c00245",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 0.8755724430084229,
+        "y": 0.3341923654079437,
+        "p": 0.021983977407217026,
+        "cell_id": "golden_contaminated_c00252",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": 4.234841346740723,
+        "y": 0.24876856803894043,
+        "p": 0.024789374321699142,
+        "cell_id": "golden_contaminated_c00259",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 1.118491768836975,
+        "y": -5.382948875427246,
+        "p": 0.030775809660553932,
+        "cell_id": "golden_contaminated_c00266",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -3.9458165168762207,
+        "y": -0.8645851612091064,
+        "p": 0.021290764212608337,
+        "cell_id": "golden_contaminated_c00273",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -2.3315165042877197,
+        "y": 4.935191631317139,
+        "p": 0.026536494493484497,
+        "cell_id": "golden_contaminated_c00280",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 5.9753804206848145,
+        "y": -5.872094631195068,
+        "p": 0.08203944563865662,
+        "cell_id": "golden_contaminated_c00287",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -5.510908603668213,
+        "y": 4.476400852203369,
+        "p": 0.028957482427358627,
+        "cell_id": "golden_contaminated_c00294",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -7.010557651519775,
+        "y": 3.711573362350464,
+        "p": 0.024480517953634262,
+        "cell_id": "golden_contaminated_c00301",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 6.348341941833496,
+        "y": -4.237372398376465,
+        "p": 0.028249109163880348,
+        "cell_id": "golden_contaminated_c00308",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -5.606588840484619,
+        "y": -1.2380467653274536,
+        "p": 0.020487099885940552,
+        "cell_id": "golden_contaminated_c00315",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -1.6699912548065186,
+        "y": -9.0023832321167,
+        "p": 0.020739249885082245,
+        "cell_id": "golden_contaminated_c00322",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -8.784521102905273,
+        "y": -5.375567436218262,
+        "p": 0.23381270468235016,
+        "cell_id": "golden_contaminated_c00329",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -0.1440584659576416,
+        "y": -0.00013714723172597587,
+        "p": 0.02493363432586193,
+        "cell_id": "golden_contaminated_c00336",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 5.535396099090576,
+        "y": 2.7028260231018066,
+        "p": 0.025543490424752235,
+        "cell_id": "golden_contaminated_c00343",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -1.209935188293457,
+        "y": 3.3397603034973145,
+        "p": 0.024035099893808365,
+        "cell_id": "golden_contaminated_c00350",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 4.415308952331543,
+        "y": 10.93148422241211,
+        "p": 0.06837551295757294,
+        "cell_id": "golden_contaminated_c00357",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -1.9115616083145142,
+        "y": 3.736114025115967,
+        "p": 0.023504842072725296,
+        "cell_id": "golden_contaminated_c00364",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -3.90173602104187,
+        "y": -3.01834774017334,
+        "p": 0.026201730594038963,
+        "cell_id": "golden_contaminated_c00371",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -0.8281708359718323,
+        "y": 0.5574426054954529,
+        "p": 0.0253010094165802,
+        "cell_id": "golden_contaminated_c00378",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 11.017289161682129,
+        "y": -9.387927055358887,
+        "p": 0.17489908635616302,
+        "cell_id": "golden_contaminated_c00385",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -7.3603949546813965,
+        "y": 0.3775898218154907,
+        "p": 0.02708752453327179,
+        "cell_id": "golden_contaminated_c00392",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 2.4352855682373047,
+        "y": 0.42149654030799866,
+        "p": 0.02412879467010498,
+        "cell_id": "golden_contaminated_c00399",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -6.797871112823486,
+        "y": 7.94755744934082,
+        "p": 0.19229349493980408,
+        "cell_id": "golden_contaminated_c00406",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 5.945345878601074,
+        "y": 4.660833358764648,
+        "p": 0.24873700737953186,
+        "cell_id": "golden_contaminated_c00413",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 1.1223955154418945,
+        "y": 10.178153991699219,
+        "p": 0.19930486381053925,
+        "cell_id": "golden_contaminated_c00420",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -5.099283695220947,
+        "y": -2.6176364421844482,
+        "p": 0.022908976301550865,
+        "cell_id": "golden_contaminated_c00427",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -0.2049889862537384,
+        "y": -7.774317741394043,
+        "p": 0.026461657136678696,
+        "cell_id": "golden_contaminated_c00434",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 5.995780944824219,
+        "y": 4.988317966461182,
+        "p": 0.021431814879179,
+        "cell_id": "golden_contaminated_c00441",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 8.133691787719727,
+        "y": -2.7797582149505615,
+        "p": 0.23961864411830902,
+        "cell_id": "golden_contaminated_c00448",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -5.625624656677246,
+        "y": 2.216864824295044,
+        "p": 0.020491180941462517,
+        "cell_id": "golden_contaminated_c00455",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 16.062610626220703,
+        "y": 3.1145718097686768,
+        "p": 0.2548973858356476,
+        "cell_id": "golden_contaminated_c00462",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 7.803081512451172,
+        "y": -4.64429235458374,
+        "p": 0.21328172087669373,
+        "cell_id": "golden_contaminated_c00469",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -1.201977014541626,
+        "y": -6.629227638244629,
+        "p": 0.024696718901395798,
+        "cell_id": "golden_contaminated_c00476",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 7.629565715789795,
+        "y": -0.7304372191429138,
+        "p": 0.05134279280900955,
+        "cell_id": "golden_contaminated_c00483",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -5.322938442230225,
+        "y": 0.7857431769371033,
+        "p": 0.23029376566410065,
+        "cell_id": "golden_contaminated_c00490",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -1.1287026405334473,
+        "y": -10.833159446716309,
+        "p": 0.023626234382390976,
+        "cell_id": "golden_contaminated_c00497",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -3.534560203552246,
+        "y": -4.105513095855713,
+        "p": 0.022517597302794456,
+        "cell_id": "golden_contaminated_c00504",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -8.46247386932373,
+        "y": -5.321967124938965,
+        "p": 0.20023150742053986,
+        "cell_id": "golden_contaminated_c00511",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 10.22176456451416,
+        "y": -5.451081275939941,
+        "p": 0.303652822971344,
+        "cell_id": "golden_contaminated_c00518",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 5.563186168670654,
+        "y": 0.03402438014745712,
+        "p": 0.03345861658453941,
+        "cell_id": "golden_contaminated_c00525",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -3.8486011028289795,
+        "y": 0.7661240696907043,
+        "p": 0.02004990726709366,
+        "cell_id": "golden_contaminated_c00532",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": 0.8937445878982544,
+        "y": -1.7518593072891235,
+        "p": 0.07332620024681091,
+        "cell_id": "golden_contaminated_c00539",
+        "class": "biomarker_only_psc"
+      },
+      {
+        "x": -6.6678996086120605,
+        "y": -7.6129655838012695,
+        "p": 0.02358962409198284,
+        "cell_id": "golden_contaminated_c00546",
+        "class": "high_confidence_negative"
+      },
+      {
+        "x": -4.730607509613037,
+        "y": -2.93365478515625,
+        "p": 0.19057665765285492,
+        "cell_id": "golden_contaminated_c00553",
+        "class": "biomarker_only_psc"
+      }
+    ],
+    "method": "pca",
+    "n_cells_total": 600,
+    "n_cells_projected": 80,
+    "x_range": [
+      -11.677197456359863,
+      16.062610626220703
+    ],
+    "y_range": [
+      -10.833159446716309,
+      12.396650314331055
+    ]
+  },
+  "gene_heatmap": {
+    "genes": [
+      "POU5F1",
+      "NANOG",
+      "SOX2",
+      "LIN28A",
+      "KLF4",
+      "MYC",
+      "ZFP42",
+      "ESRG"
+    ],
+    "top_cells": [
+      {
+        "cell_id": "golden_contaminated_c00502",
+        "p": 0.4567663073539734,
+        "values": [
+          3.28159761428833,
+          0.0,
+          4.302455425262451,
+          3.5130743980407715,
+          0.0,
+          0.0,
+          3.909402847290039,
+          0.29132160544395447
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00212",
+        "p": 0.44179385900497437,
+        "values": [
+          2.9283945560455322,
+          3.745504140853882,
+          2.7171082496643066,
+          0.0,
+          0.0,
+          4.782308101654053,
+          4.767739772796631,
+          3.665942907333374
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00233",
+        "p": 0.40482309460639954,
+        "values": [
+          4.591563701629639,
+          0.0,
+          3.5904343128204346,
+          0.0,
+          3.5472354888916016,
+          0.0,
+          4.305778980255127,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00346",
+        "p": 0.38714584708213806,
+        "values": [
+          7.5600080490112305,
+          4.395044326782227,
+          1.3898799419403076,
+          0.0,
+          3.593442440032959,
+          0.0,
+          4.094269752502441,
+          7.377252101898193
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00418",
+        "p": 0.38017892837524414,
+        "values": [
+          4.4789862632751465,
+          0.0,
+          0.0,
+          2.608018398284912,
+          2.974996566772461,
+          2.0775041580200195,
+          2.669431447982788,
+          5.560131072998047
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00300",
+        "p": 0.3681400716304779,
+        "values": [
+          4.534403324127197,
+          3.2328743934631348,
+          3.868037223815918,
+          2.9624969959259033,
+          2.6918981075286865,
+          3.469573736190796,
+          3.0120511054992676,
+          4.684332847595215
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00088",
+        "p": 0.36507052183151245,
+        "values": [
+          4.8511247634887695,
+          2.8138983249664307,
+          2.5328192710876465,
+          3.566581964492798,
+          2.9393439292907715,
+          2.840278148651123,
+          3.827430248260498,
+          2.453003406524658
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00001",
+        "p": 0.3629162907600403,
+        "values": [
+          5.316065311431885,
+          4.010112762451172,
+          3.1568362712860107,
+          0.0,
+          4.13635778427124,
+          3.3773868083953857,
+          0.0,
+          4.1492462158203125
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00066",
+        "p": 0.3600562512874603,
+        "values": [
+          2.264075994491577,
+          0.0,
+          2.9096083641052246,
+          2.5056042671203613,
+          0.0,
+          0.0,
+          2.479518175125122,
+          2.274944543838501
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00408",
+        "p": 0.3463723957538605,
+        "values": [
+          2.306594133377075,
+          4.159182071685791,
+          3.089346170425415,
+          3.0086233615875244,
+          0.0,
+          4.672760963439941,
+          4.848605632781982,
+          5.239019870758057
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00137",
+        "p": 0.34456056356430054,
+        "values": [
+          2.9407951831817627,
+          0.0,
+          0.0,
+          3.4049410820007324,
+          0.0,
+          0.0,
+          0.0,
+          4.271311283111572
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00076",
+        "p": 0.3354996144771576,
+        "values": [
+          3.539578437805176,
+          2.738332986831665,
+          3.2412867546081543,
+          0.0,
+          2.5395123958587646,
+          3.455202341079712,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00141",
+        "p": 0.3343091607093811,
+        "values": [
+          2.3103160858154297,
+          0.0,
+          2.3941545486450195,
+          3.3528945446014404,
+          1.2930721044540405,
+          0.0,
+          2.040966033935547,
+          1.5096805095672607
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00522",
+        "p": 0.3323693871498108,
+        "values": [
+          2.9178049564361572,
+          2.4474680423736572,
+          0.0,
+          0.0,
+          0.0,
+          1.611141562461853,
+          3.3351283073425293,
+          4.2376179695129395
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00570",
+        "p": 0.3240675926208496,
+        "values": [
+          2.3013999462127686,
+          0.0,
+          3.26631498336792,
+          2.8039987087249756,
+          0.0,
+          3.3252298831939697,
+          2.6478967666625977,
+          4.73574686050415
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00572",
+        "p": 0.32089871168136597,
+        "values": [
+          2.8467977046966553,
+          3.442228078842163,
+          0.0,
+          3.987013578414917,
+          0.0,
+          0.0,
+          1.786602258682251,
+          2.36151385307312
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00068",
+        "p": 0.31535953283309937,
+        "values": [
+          0.0,
+          2.6949377059936523,
+          0.0,
+          2.7486441135406494,
+          2.6894047260284424,
+          2.160825252532959,
+          2.112619400024414,
+          3.0795094966888428
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00495",
+        "p": 0.31475701928138733,
+        "values": [
+          2.1318135261535645,
+          3.076167583465576,
+          0.0,
+          0.0,
+          0.0,
+          3.325507640838623,
+          1.9347879886627197,
+          3.586423635482788
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00586",
+        "p": 0.3112003803253174,
+        "values": [
+          2.075989007949829,
+          0.0,
+          2.777125358581543,
+          1.6295205354690552,
+          3.4710607528686523,
+          1.7433816194534302,
+          2.3644659519195557,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00583",
+        "p": 0.3109036386013031,
+        "values": [
+          0.0,
+          0.0,
+          2.5734715461730957,
+          2.9740285873413086,
+          3.4725918769836426,
+          1.894905924797058,
+          2.987687110900879,
+          2.2489609718322754
+        ]
+      }
+    ],
+    "bottom_cells": [
+      {
+        "cell_id": "golden_contaminated_c00108",
+        "p": 0.020606139674782753,
+        "values": [
+          0.8662022352218628,
+          2.1796510219573975,
+          1.3511115312576294,
+          0.0,
+          0.0,
+          0.0,
+          0.6698300242424011,
+          2.303495168685913
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00410",
+        "p": 0.020573845133185387,
+        "values": [
+          0.0,
+          2.658745765686035,
+          0.18080760538578033,
+          0.0,
+          2.1666736602783203,
+          1.9380996227264404,
+          0.0,
+          1.6219167709350586
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00074",
+        "p": 0.02052397094666958,
+        "values": [
+          1.6075866222381592,
+          2.4913673400878906,
+          2.855081081390381,
+          2.324347972869873,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00014",
+        "p": 0.020503554493188858,
+        "values": [
+          2.014338731765747,
+          0.25871315598487854,
+          0.0,
+          1.3892087936401367,
+          0.0,
+          1.8144276142120361,
+          0.0,
+          1.3892087936401367
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00447",
+        "p": 0.020494068041443825,
+        "values": [
+          1.804761528968811,
+          1.6854493618011475,
+          0.6307263970375061,
+          2.6992294788360596,
+          1.34345281124115,
+          0.0,
+          3.0028131008148193,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00455",
+        "p": 0.020491180941462517,
+        "values": [
+          1.6850839853286743,
+          2.1144301891326904,
+          1.478929877281189,
+          0.5220799446105957,
+          0.06893497705459595,
+          0.06202298775315285,
+          0.06689781695604324,
+          0.08713968843221664
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00315",
+        "p": 0.020487099885940552,
+        "values": [
+          0.0,
+          2.142537832260132,
+          0.0,
+          0.7650245428085327,
+          1.9393390417099,
+          2.12397837638855,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00119",
+        "p": 0.020457591861486435,
+        "values": [
+          1.9809930324554443,
+          2.6312050819396973,
+          0.0,
+          0.0,
+          1.2910747528076172,
+          0.0,
+          1.463320255279541,
+          2.3010125160217285
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00140",
+        "p": 0.020426884293556213,
+        "values": [
+          0.9786780476570129,
+          2.4392030239105225,
+          0.0,
+          0.0,
+          2.7011263370513916,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00077",
+        "p": 0.020349707454442978,
+        "values": [
+          1.3054710626602173,
+          0.0,
+          0.6259965300559998,
+          1.0910905599594116,
+          0.0,
+          0.38838991522789,
+          1.3054710626602173,
+          0.38838991522789
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00425",
+        "p": 0.020220141857862473,
+        "values": [
+          0.3751261830329895,
+          1.5065964460372925,
+          1.3166897296905518,
+          1.7710251808166504,
+          1.576186180114746,
+          2.6440467834472656,
+          1.036985158920288,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00029",
+        "p": 0.02017585001885891,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          2.2451512813568115,
+          1.8646352291107178,
+          0.0,
+          1.5861166715621948,
+          2.7307026386260986
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00330",
+        "p": 0.020159749314188957,
+        "values": [
+          0.0,
+          2.19045090675354,
+          1.6445249319076538,
+          2.1425793170928955,
+          1.828282117843628,
+          0.6074312925338745,
+          0.0,
+          2.6938979625701904
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00383",
+        "p": 0.02015032060444355,
+        "values": [
+          0.0,
+          1.2285211086273193,
+          1.2802077531814575,
+          1.2802077531814575,
+          0.4725275933742523,
+          0.058650292456150055,
+          0.0,
+          2.9571011066436768
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00035",
+        "p": 0.02011946775019169,
+        "values": [
+          0.0,
+          2.0091755390167236,
+          0.0,
+          2.236053705215454,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00519",
+        "p": 0.02006106823682785,
+        "values": [
+          0.0,
+          2.4867441654205322,
+          0.37421518564224243,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00316",
+        "p": 0.02006092295050621,
+        "values": [
+          0.0,
+          0.0,
+          2.0416619777679443,
+          1.4392740726470947,
+          2.891850709915161,
+          2.245621681213379,
+          2.1720144748687744,
+          2.9976134300231934
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00532",
+        "p": 0.02004990726709366,
+        "values": [
+          1.3752018213272095,
+          1.5512752532958984,
+          1.8856570720672607,
+          0.0045430539175868034,
+          2.4309589862823486,
+          0.057508498430252075,
+          2.1107091903686523,
+          0.10037251561880112
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00050",
+        "p": 0.02001715824007988,
+        "values": [
+          2.248638868331909,
+          0.15497514605522156,
+          0.12022800743579865,
+          2.3467981815338135,
+          0.11816292256116867,
+          1.4593806266784668,
+          2.1847586631774902,
+          1.0804669857025146
+        ]
+      },
+      {
+        "cell_id": "golden_contaminated_c00359",
+        "p": 0.02001129277050495,
+        "values": [
+          0.052358854562044144,
+          0.06296347826719284,
+          0.08350788056850433,
+          0.0,
+          0.03194513916969299,
+          0.06157422065734863,
+          1.5176664590835571,
+          0.10478648543357849
+        ]
+      }
+    ],
+    "color_scale": "blue(0) -> white(median) -> red(max) on log-normalised expression",
+    "description": "Expression of the 8-gene pluripotency panel in the 20 highest- and 20 lowest-scoring cells."
+  },
+  "batch_history": {
+    "batches": [],
+    "n_previous_batches": 0,
+    "trend": "insufficient history",
+    "current_batch_id": "BATCH-001"
+  },
+  "input_file": "E:\\resipsc v2 final 1\\results\\golden_batch.h5ad",
+  "input_total_cells": 600,
+  "analyzed_cells": 600,
+  "subsampled": false,
+  "max_cells_cap": 100000,
+  "chunk_size": 2000,
+  "chunks_processed": 1,
+  "streaming_mode": "chunked_v3",
+  "calibration_drift": {
+    "kl_divergence": 0.80205,
+    "status": "DRIFTED"
+  },
+  "model_fitted": true,
+  "runtime_seconds": 4.36,
+  "status": "ok",
+  "job_id": "job_1797916346_cf269382"
+}
