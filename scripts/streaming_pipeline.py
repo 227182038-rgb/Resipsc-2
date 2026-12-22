@@ -22,6 +22,7 @@ from scipy import sparse
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from resipsc.models.ensemble import ResipscEnsemble
+from resipsc.utils.joblib_utils import load_joblib as safe_load_joblib
 from resipsc.streaming.arrow_stream import (
     ArrowChunkReader,
     MemoryGuard,
@@ -65,13 +66,11 @@ class StreamingQCEngine:
         self.audit = HashChainAudit(db_path="db/streaming_audit.jsonl")
 
     def load_model(self) -> None:
-        """Load the QC model from disk."""
-        import joblib
-
+        """Load the QC model from disk via restricted unpickler and sidecar SHA-256 check."""
         if not self.model_path.exists():
             raise FileNotFoundError(f"Model not found: {self.model_path}")
 
-        self.model = joblib.load(self.model_path)
+        self.model = safe_load_joblib(str(self.model_path))
         logger.info(f"Loaded model from {self.model_path}")
 
         # Try to load temperature calibrator if available

@@ -39,11 +39,9 @@ import pandas as pd  # noqa: E402
 from scipy import sparse, stats  # noqa: E402
 from sklearn.linear_model import LogisticRegression  # noqa: E402
 from sklearn.metrics import (  # noqa: E402
-    auc,
     average_precision_score,
     confusion_matrix,
     f1_score,
-    precision_recall_curve,
     precision_score,
     recall_score,
     roc_auc_score,
@@ -176,8 +174,7 @@ class ResipscBenchmark:
         }
         if y_prob is not None and len(np.unique(y_true)) == 2:
             metrics["roc_auc"] = round(float(roc_auc_score(y_true, y_prob)), 4)
-            prec_c, rec_c, _ = precision_recall_curve(y_true, y_prob)
-            metrics["pr_auc"] = round(float(auc(rec_c, prec_c)), 4)
+            metrics["pr_auc"] = round(float(average_precision_score(y_true, y_prob)), 4)
         return metrics
 
     @staticmethod

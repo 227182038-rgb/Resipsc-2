@@ -8,6 +8,7 @@ import json
 import os
 import pickle
 import tempfile
+import warnings
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -149,24 +150,62 @@ def save_joblib(obj: Any, path: str, metadata_path: Optional[str] = None) -> Dic
     return metadata
 
 
-def load_joblib(path: str, expected_hash: Optional[str] = None) -> Any:
+def _resolve_sidecar_hash(path: str) -> Optional[str]:
+    """Read expected SHA-256 digest from a sidecar .sha256.json file, if present.
+
+    Checks ``<stem>.sha256.json`` first (e.g. ``final_model.sha256.json``), then
+    ``<path>.sha256.json``. Fails closed (raises ValueError) if a sidecar file
+    exists but cannot be parsed or lacks a valid 64-character hex digest.
+    """
+    p = Path(path)
+    candidates = [p.with_suffix(".sha256.json"), Path(f"{path}.sha256.json")]
+    for cand in candidates:
+        if not cand.exists():
+            continue
+        try:
+            data = json.loads(cand.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            raise ValueError(f"Malformed SHA-256 sidecar '{cand}': {exc}") from exc
+        digest = str(data.get("sha256", "")).strip().lower()
+        if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            raise ValueError(f"Invalid SHA-256 digest in sidecar '{cand}'")
+        return digest
+    return None
+
+
+def load_joblib(
+    path: str,
+    expected_hash: Optional[str] = None,
+    require_hash: bool = False,
+) -> Any:
     """Load object saved with save_joblib() using RestrictedNumpyUnpickler and type checks.
 
     Performs:
-    1. Hash verification if expected_hash is provided
+    1. Hash verification against ``expected_hash`` or a sidecar ``.sha256.json``
+       (raises ``ValueError`` if ``require_hash=True`` and neither is available;
+       emits a ``RuntimeWarning`` when loading without a digest)
     2. Pre-instantiation class allowlisting via RestrictedNumpyUnpickler
     3. Top-level type validation against SAFE_MODEL_TYPES
     """
     if not path or "\x00" in str(path):
         raise ValueError("Invalid model path")
 
-    if expected_hash:
-        actual_hash = compute_model_hash(path)
-        if actual_hash != expected_hash:
+    target_hash = expected_hash.strip().lower() if expected_hash else _resolve_sidecar_hash(path)
+    if target_hash:
+        actual_hash = compute_model_hash(path).lower()
+        if actual_hash != target_hash:
             raise ValueError(
                 f"Model integrity check failed: hash mismatch. "
-                f"Expected: {expected_hash[:16]}... Got: {actual_hash[:16]}..."
+                f"Expected: {target_hash[:16]}... Got: {actual_hash[:16]}..."
             )
+    elif require_hash:
+        raise ValueError(f"Model integrity check required but no SHA-256 sidecar found for '{path}'")
+    else:
+        warnings.warn(
+            f"Loading model '{path}' without SHA-256 verification (no expected_hash or sidecar .sha256.json found).",
+            RuntimeWarning,
+            stacklevel=2,
+        )
 
     with open(path, "rb") as fh:
         with _validate_fileobject_and_memmap(fh, str(path), None) as (fobj, validated_mmap):

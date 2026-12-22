@@ -8,7 +8,7 @@ import os
 import pickle
 import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 from resipsc.utils.joblib_utils import load_joblib as _safe_load_joblib
 
@@ -46,9 +46,13 @@ def save_joblib(obj: Any, path: str) -> None:
     _atomic_write(path, buf.getvalue())
 
 
-def load_joblib(path: str) -> Any:
-    """Load object saved with save_joblib() using the restricted ML class unpickler."""
-    return _safe_load_joblib(path)
+def load_joblib(
+    path: str,
+    expected_hash: Optional[str] = None,
+    require_hash: bool = False,
+) -> Any:
+    """Load object saved with save_joblib() using restricted unpickler and SHA-256 checks."""
+    return _safe_load_joblib(path, expected_hash=expected_hash, require_hash=require_hash)
 
 
 def save_pickle(obj: Any, path: str) -> None:
@@ -56,9 +60,13 @@ def save_pickle(obj: Any, path: str) -> None:
     _atomic_write(path, pickle.dumps(obj, protocol=pickle.HIGHEST_PROTOCOL))
 
 
-def load_pickle(path: str) -> Any:
-    """Load serialized model via restricted unpickler and model-type verification."""
-    return load_joblib(path)
+def load_pickle(
+    path: str,
+    expected_hash: Optional[str] = None,
+    require_hash: bool = False,
+) -> Any:
+    """Load serialized model via restricted unpickler, SHA-256 check, and model-type verification."""
+    return load_joblib(path, expected_hash=expected_hash, require_hash=require_hash)
 
 
 def _json_default(o: Any) -> Any:
