@@ -1,8 +1,8 @@
 {
-  "timestamp": "2026-12-19T12:13:29.141750",
+  "timestamp": "2026-12-21T05:21:59.991896",
   "passed": true,
   "issue_counts": {
-    "code": 122,
+    "code": 123,
     "model": 0,
     "regulatory": 3,
     "documentation": 1
@@ -341,13 +341,13 @@
     ]
   },
   "stats": {
-    "model_size_mb": 3.9,
+    "model_size_mb": 4.99,
     "multisite_results.json_exists": true,
     "spikein_results.json_exists": true,
     "lineage_results.json_exists": true,
     "gap_fix_summary.json_exists": true,
     "model_card_exists": true,
-    "config_hash": "b22ded4e025cd53b",
+    "config_hash": "d3e095122d7242ff",
     "best_roc_auc": 0.8871,
     "audit_event_count": 256,
     "chained_events": 256

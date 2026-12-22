@@ -12,19 +12,19 @@
 
 ## Fold-1 (GSE248497) Reconciliation Note
 
-- Leak-free Fold-1 held-out cells (n=6302, 1912 PSC), seed=42: AUC=0.8484, Recall@0.50=0.5225, Recall@0.65=0.364. Prior leaked full-corpus model.gene_names run (AUC 0.8663, Recall@0.50 0.6506) reused full-corpus HVGs including GSE248497 (354 / 1,500 genes differed).
-- Prior leaked full-corpus gene run: AUC=0.8663, Sens@0.50=0.6506 (354 / 1,500 genes differed).
+- Leak-free Fold-1 held-out cells (n=6302, 1912 PSC), seed=42: AUC=0.8484, Recall@0.50=0.5225, Recall@0.65=0.364. Prior leaked full-corpus model.gene_names run (AUC 0.8663, Recall@0.50 0.6506) reused full-corpus HVGs including GSE248497 (380 / 1,500 genes differed).
+- Prior leaked full-corpus gene run: AUC=0.8663, Sens@0.50=0.6506 (380 / 1,500 genes differed).
 - Reconciled leak-free Fold 1: AUC=0.8484, Sens@0.50=0.5225, Sens@0.65=0.364.
 
-## Paired DeLong Statistical Tests
+## Hanley-McNeil Statistical Tests (fixed r = 0.5)
 
-- **vs kuroda_3gene**: delta_AUC=0.0365, z=5.908, p=3.472e-09, sig=True
-- **vs celltypist_l2**: delta_AUC=-0.0365, z=-6.532, p=6.511e-11, sig=True
-- **vs singler_spearman**: delta_AUC=0.0343, z=5.559, p=2.715e-08, sig=True
+- **vs kuroda_3gene**: delta_AUC=0.0365, z=5.908, p=3.459e-09, sig=True
+- **vs celltypist_l2**: delta_AUC=-0.0365, z=-6.532, p=6.482e-11, sig=True
+- **vs singler_spearman**: delta_AUC=0.0343, z=5.559, p=2.706e-08, sig=True
 
 ## Multi-Seed Reproducibility
 
-- Mean Fold-1 AUC across seeds None: **None +/- None**
+- Mean Fold-1 AUC across seeds [42, 123, 456]: **0.8289 ± 0.0154** (source: results/gap_fix_summary.json, gap 5)
 
 ## Real-Cell Spike-In Titration (LOD)
 

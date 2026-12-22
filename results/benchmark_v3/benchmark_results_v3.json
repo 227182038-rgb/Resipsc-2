@@ -43,7 +43,7 @@
     "n_test_cells": 6302,
     "n_test_psc": 1912,
     "n_train_genes": 1500,
-    "swapped_genes_from_full_corpus": 354,
+    "swapped_genes_from_full_corpus": 380,
     "prior_leaked_benchmark": {
       "roc_auc": 0.8663,
       "recall": 0.6506,
@@ -57,7 +57,7 @@
       "recall_at_0.65": 0.364,
       "specificity_at_0.65": 0.9745
     },
-    "explanation": "Leak-free Fold-1 held-out cells (n=6302, 1912 PSC), seed=42: AUC=0.8484, Recall@0.50=0.5225, Recall@0.65=0.364. Prior leaked full-corpus model.gene_names run (AUC 0.8663, Recall@0.50 0.6506) reused full-corpus HVGs including GSE248497 (354 / 1,500 genes differed)."
+    "explanation": "Leak-free Fold-1 held-out cells (n=6302, 1912 PSC), seed=42: AUC=0.8484, Recall@0.50=0.5225, Recall@0.65=0.364. Prior leaked full-corpus model.gene_names run (AUC 0.8663, Recall@0.50 0.6506) reused full-corpus HVGs including GSE248497 (380 / 1,500 genes differed)."
   },
   "kuroda_3gene": {
     "accuracy": 0.8137,
@@ -116,13 +116,13 @@
     "roc_auc": 0.8141,
     "pr_auc": 0.7627
   },
-  "delong_tests": {
+  "hanley_mcneil_tests": {
     "kuroda_3gene": {
       "auc1": 0.8484,
       "auc2": 0.8119,
       "delta_auc": 0.0365,
       "z_score": 5.908,
-      "p_value": 3.472e-09,
+      "p_value": 3.459e-09,
       "significant": true
     },
     "celltypist_l2": {
@@ -130,7 +130,7 @@
       "auc2": 0.8849,
       "delta_auc": -0.0365,
       "z_score": -6.532,
-      "p_value": 6.511e-11,
+      "p_value": 6.482e-11,
       "significant": true
     },
     "singler_spearman": {
@@ -138,10 +138,11 @@
       "auc2": 0.8141,
       "delta_auc": 0.0343,
       "z_score": 5.559,
-      "p_value": 2.715e-08,
+      "p_value": 2.706e-08,
       "significant": true
     }
   },
+  "comparator_scores_file": "fold1_comparator_scores.npz",
   "spikein_titration": {
     "ratio_1e-05": {
       "mean_recall": 0.8,
@@ -193,5 +194,5 @@
       "typical_decision": "QUARANTINE"
     }
   },
-  "runtime_seconds": 97.34
+  "runtime_seconds": 81.59
 }

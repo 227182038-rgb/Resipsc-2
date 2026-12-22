@@ -1,7 +1,7 @@
 {
   "model_version": "resipsc-v3.0.0",
   "model_type": "Weighted ML Ensemble + VAE + Evidential Dirichlet + BioPriorGate + EVT + Adaptive Disposition",
-  "generated_at_utc": "2026-11-28 11:07:56 UTC",
+  "generated_at_utc": "2026-12-21 05:07:48 UTC",
   "intended_use": "Computational detection of residual pluripotent stem cells in single-cell RNA-seq of PSC-derived cell therapy products. Research Use Only \u2014 NOT FDA-cleared and not a clinical release test.",
   "out_of_scope_uses": [
     "Clinical diagnosis or patient management",
@@ -9,7 +9,7 @@
     "Bulk RNA-seq or DNA-based purity assays"
   ],
   "training_data_summary": {
-    "corpus": "Real Google Drive corpus (129 active dataset units from 229 biological files across 90 studies; 18979 cells, 4180 PSC)",
+    "corpus": "Real scRNA-seq corpus (129 active dataset units from 229 biological files across 90 studies; 18627 cells, 3828 PSC)",
     "datasets": [
       {
         "dataset_id": "PN_EMTAB6268_Day0Rep1",
@@ -21,7 +21,7 @@
         "n_cells": 350,
         "n_psc": 350,
         "psc_pct": 100.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_EMTAB6268_Day0Rep2",
@@ -33,7 +33,7 @@
         "n_cells": 350,
         "n_psc": 350,
         "psc_pct": 100.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_EMTAB6268_Day15Rep1",
@@ -45,7 +45,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_EMTAB6268_Day15Rep2",
@@ -57,7 +57,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_EMTAB6268_Day2Rep1",
@@ -69,7 +69,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_EMTAB6268_Day2Rep2",
@@ -81,7 +81,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_EMTAB6268_Day30Rep1",
@@ -93,7 +93,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_EMTAB6268_Day30Rep2",
@@ -105,7 +105,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_EMTAB6268_Day5Rep2",
@@ -117,7 +117,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_GSE248497_GSM7915977_hESC_d0_replica3_plate1",
@@ -129,7 +129,7 @@
         "n_cells": 384,
         "n_psc": 384,
         "psc_pct": 100.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_GSE248497_GSM7915978_hESC_d11_replica3_plate1",
@@ -141,7 +141,7 @@
         "n_cells": 150,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_GSE248497_GSM7915979_hESC_d24_replica3_plate1",
@@ -153,7 +153,7 @@
         "n_cells": 150,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_GSE248497_GSM7915980_hiPSC1_d0_replica1_plate1",
@@ -165,7 +165,7 @@
         "n_cells": 384,
         "n_psc": 384,
         "psc_pct": 100.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_GSE248497_GSM7915981_hiPSC1_d0_replica2_plate2",
@@ -177,7 +177,7 @@
         "n_cells": 376,
         "n_psc": 376,
         "psc_pct": 100.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_GSE248497_GSM7915982_hiPSC1_d11_replica1_plate1",
@@ -189,7 +189,7 @@
         "n_cells": 150,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_GSE248497_GSM7915983_hiPSC1_d11_replica2_plate2",
@@ -201,7 +201,7 @@
         "n_cells": 150,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_GSE248497_GSM7915984_hiPSC1_d24_replica1_plate1",
@@ -213,7 +213,7 @@
         "n_cells": 150,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_GSE248497_GSM7915985_hiPSC1_d24_replica2_plate2",
@@ -225,7 +225,7 @@
         "n_cells": 150,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_GSE248497_GSM7915986_hiPSC2_d0_replica2_plate2",
@@ -237,7 +237,7 @@
         "n_cells": 384,
         "n_psc": 384,
         "psc_pct": 100.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_GSE248497_GSM7915987_hiPSC2_d0_replica3_plate1",
@@ -249,7 +249,7 @@
         "n_cells": 384,
         "n_psc": 384,
         "psc_pct": 100.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_GSE248497_GSM7915988_hiPSC2_d11_replica2_plate2",
@@ -261,7 +261,7 @@
         "n_cells": 150,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_GSE248497_GSM7915989_hiPSC2_d11_replica3_plate1",
@@ -273,7 +273,7 @@
         "n_cells": 150,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_GSE248497_GSM7915990_hiPSC2_d24_replica2_plate2",
@@ -285,7 +285,7 @@
         "n_cells": 150,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_GSE248497_GSM7915991_hiPSC2_d24_replica3_plate1",
@@ -297,7 +297,7 @@
         "n_cells": 150,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_Adult_Heart",
@@ -309,7 +309,7 @@
         "n_cells": 200,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_GSE135922_GSM4037981",
@@ -321,7 +321,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_GSE135922_GSM4037982",
@@ -333,7 +333,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_GSE135922_GSM4037983",
@@ -345,7 +345,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_GSE135922_GSM4037984",
@@ -357,7 +357,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_GSE135922_GSM4037985",
@@ -369,7 +369,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_GSE135922_GSM4037986",
@@ -381,7 +381,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_GSE135922_GSM4037987",
@@ -393,7 +393,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_GSE135922_GSM4037988",
@@ -405,7 +405,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_GSE135922_GSM4037989",
@@ -417,7 +417,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_GSE135922_GSM4037990",
@@ -429,7 +429,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_GSE135922_GSM4037991",
@@ -441,7 +441,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_GSE135922_GSM4037992",
@@ -453,7 +453,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_GSE135922_GSM4037993",
@@ -465,7 +465,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_GSE135922_GSM4037994",
@@ -477,7 +477,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_GSE282451_PHH",
@@ -489,7 +489,7 @@
         "n_cells": 1,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_GSE84133_GSM2230757_human1",
@@ -501,7 +501,7 @@
         "n_cells": 150,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_GSE84133_GSM2230758_human2",
@@ -513,7 +513,7 @@
         "n_cells": 150,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_GSE84133_GSM2230759_human3",
@@ -525,7 +525,7 @@
         "n_cells": 150,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_GSE84133_GSM2230760_human4",
@@ -537,7 +537,7 @@
         "n_cells": 150,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Bladder",
@@ -549,7 +549,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Blood",
@@ -561,7 +561,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Bone_Marrow",
@@ -573,7 +573,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Ear",
@@ -585,7 +585,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Eye",
@@ -597,7 +597,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Fat",
@@ -609,7 +609,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Heart",
@@ -621,7 +621,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Kidney",
@@ -633,7 +633,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Large_Intestine",
@@ -645,7 +645,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Liver",
@@ -657,7 +657,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Lung",
@@ -669,7 +669,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Lymph_Node",
@@ -681,7 +681,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Mammary",
@@ -693,7 +693,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Muscle",
@@ -705,7 +705,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Ovary",
@@ -717,7 +717,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Pancreas",
@@ -729,7 +729,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Prostate",
@@ -741,7 +741,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Salivary_Gland",
@@ -753,7 +753,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Skin",
@@ -765,7 +765,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Small_Intestine",
@@ -777,7 +777,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Spleen",
@@ -789,7 +789,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Stomach",
@@ -801,7 +801,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Testis",
@@ -813,7 +813,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Thymus",
@@ -825,7 +825,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Tongue",
@@ -837,7 +837,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Trachea",
@@ -849,7 +849,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Uterus",
@@ -861,7 +861,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_NEG_TS_Vasculature",
@@ -873,7 +873,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_POS_GSE226228_hESC",
@@ -882,10 +882,10 @@
         "country": "Multi-center public",
         "protocol": "10x Chromium",
         "lineage": "pluripotent",
-        "n_cells": 500,
-        "n_psc": 500,
+        "n_cells": 250,
+        "n_psc": 250,
         "psc_pct": 100.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_POS_GSE75748_celltype",
@@ -897,7 +897,7 @@
         "n_cells": 774,
         "n_psc": 374,
         "psc_pct": 48.32,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_POS_GSE75748_timecourse",
@@ -906,10 +906,10 @@
         "country": "Multi-center public",
         "protocol": "Fluidigm C1",
         "lineage": "endoderm",
-        "n_cells": 544,
-        "n_psc": 194,
-        "psc_pct": 35.662,
-        "source": "real (Google Drive corpus)"
+        "n_cells": 442,
+        "n_psc": 92,
+        "psc_pct": 20.814,
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "PN_POS_H9_D0",
@@ -921,7 +921,7 @@
         "n_cells": 500,
         "n_psc": 500,
         "psc_pct": 100.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_001_bdd109f1",
@@ -933,7 +933,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_002_53ce2631",
@@ -945,7 +945,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_003_f15e263b",
@@ -957,7 +957,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_004_1009f384",
@@ -969,7 +969,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_005_df287f8d",
@@ -981,7 +981,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_006_305c1196",
@@ -993,7 +993,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_007_aecc2743",
@@ -1005,7 +1005,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_008_2f6a20f1",
@@ -1017,7 +1017,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_009_bdacc907",
@@ -1029,7 +1029,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_010_9b686bb6",
@@ -1041,7 +1041,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_011_2fc9c59f",
@@ -1053,7 +1053,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_012_4c6f9f26",
@@ -1065,7 +1065,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_014_e347396c",
@@ -1077,7 +1077,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_016_66d15835",
@@ -1089,7 +1089,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_042_1405dd3e",
@@ -1101,7 +1101,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_043_d9f3a82c",
@@ -1113,7 +1113,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_044_64267fb5",
@@ -1125,7 +1125,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_045_07e6773a",
@@ -1137,7 +1137,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_046_a41202e6",
@@ -1149,7 +1149,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_047_d71c6645",
@@ -1161,7 +1161,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_048_af8b241a",
@@ -1173,7 +1173,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_049_805832dc",
@@ -1185,7 +1185,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_050_8775a6c6",
@@ -1197,7 +1197,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_051_bfd542a3",
@@ -1209,7 +1209,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_052_9df60c57",
@@ -1221,7 +1221,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_053_ef0d813e",
@@ -1233,7 +1233,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_054_7e9bde96",
@@ -1245,7 +1245,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_055_03da97e9",
@@ -1257,7 +1257,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_056_14363b6e",
@@ -1269,7 +1269,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_057_077b0429",
@@ -1281,7 +1281,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_058_acf818eb",
@@ -1293,7 +1293,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_059_489318a0",
@@ -1305,7 +1305,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_060_ed5d841d",
@@ -1317,7 +1317,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_061_aa369999",
@@ -1329,7 +1329,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_062_47214e12",
@@ -1341,7 +1341,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_063_42b6a476",
@@ -1353,7 +1353,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_064_963a08cb",
@@ -1365,7 +1365,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_065_856c1b98",
@@ -1377,7 +1377,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_066_06ef6b36",
@@ -1389,7 +1389,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_067_c8f83821",
@@ -1401,7 +1401,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_068_105c7dad",
@@ -1413,7 +1413,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_069_7b95971d",
@@ -1425,7 +1425,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_070_a43aa46b",
@@ -1437,7 +1437,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_071_37b21763",
@@ -1449,7 +1449,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_072_eec804b9",
@@ -1461,7 +1461,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_073_f512b8b6",
@@ -1473,7 +1473,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_074_781cc817",
@@ -1485,7 +1485,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_077_02474d5c",
@@ -1497,7 +1497,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_078_cda48edf",
@@ -1509,7 +1509,7 @@
         "n_cells": 110,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_CSV_GSE109816_GSE109816_normal_heart",
@@ -1521,7 +1521,7 @@
         "n_cells": 118,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_CSV_GSE148077_GSE148077_count_mat_do",
@@ -1533,7 +1533,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_CSV_GSE199013_GSE199013_HumanCB_coun",
@@ -1545,7 +1545,7 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       },
       {
         "dataset_id": "RESIPSC_CSV_GSE199013_GSE199013_HumanCornea_",
@@ -1557,28 +1557,28 @@
         "n_cells": 120,
         "n_psc": 0,
         "psc_pct": 0.0,
-        "source": "real (Google Drive corpus)"
+        "source": "real (scRNA-seq corpus)"
       }
     ],
-    "n_cells": 18979,
-    "n_psc": 4180,
-    "data_hash": "ef2c0889aa9509a7",
-    "provenance": "Real scRNA-seq corpus from Google Drive: P&N Inventory Positive (H9 D0, GSE248497 d0, GSE75748 H1/H9, GSE226228 ESC-0h, E-MTAB-6268 Day0 WTC11 iPSC) + P&N Inventory Negative (Tabula Sapiens v2 28 organs, Adult Heart HCA, GSE248497 d11/d24, E-MTAB-6268 diff, GSE84133 pancreas, GSE135922 retina, GSE282451 hepatocytes) + Datasets Resipsc (100 CellxGene human atlases incl. Wellington 2024 Day-8 EBs + 10 GEO UMI matrices)."
+    "n_cells": 18627,
+    "n_psc": 3828,
+    "data_hash": "bca9d338f359888d",
+    "provenance": "Real scRNA-seq corpus: real Homo sapiens scRNA-seq datasets only (real_only=True)."
   },
   "performance": {
-    "roc_auc": 0.8978,
-    "pr_auc": 0.8669,
-    "sensitivity": 0.695,
-    "specificity": 0.9801,
+    "roc_auc": 0.8871,
+    "pr_auc": 0.8424,
+    "sensitivity": 0.6152,
+    "specificity": 0.9825,
     "roc_auc_ci95": [
-      0.8901,
-      0.9051
+      0.8782,
+      0.8949
     ]
   },
   "training_config": {
     "n_hvg": 1500,
     "master_gene_panel": [],
-    "max_cells_per_dataset": 800,
+    "max_cells_per_dataset": 262,
     "random_state": 42,
     "xgb_n_estimators": 80,
     "xgb_max_depth": 4,
@@ -1629,7 +1629,7 @@
     "db_dir": "db",
     "seed": 42
   },
-  "config_hash": "b22ded4e025cd53b",
+  "config_hash": "d3e095122d7242ff",
   "random_seed": 42,
   "limitations": [
     "Trained on the multi-center real human scRNA-seq reference corpus across 86+ studies; prospective clinical manufacturing lot validation is ongoing.",
@@ -1649,5 +1649,5 @@
     "retraining_trigger": "Calibration drift (KL > 0.10 or KS > 0.15) on two consecutive batches, or annual review.",
     "rollback_plan": "Restore previous model card + weights snapshot; re-run ICH Q5E comparability; document in CAPA."
   },
-  "notes": "Trained end-to-end on real Google Drive 229-file corpus with leave-study-out CV."
+  "notes": "Trained end-to-end on Real scRNA-seq corpus with leave-study-out CV. Scale: 229 files, 18627 cells, 129 units, 90 studies."
 }

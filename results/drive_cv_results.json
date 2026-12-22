@@ -1,14 +1,752 @@
 {
-  "scheme": "4-fold leave-study-group-out CV on real Google Drive corpus (V3.0)",
+  "scheme": "4-fold leave-study-group-out CV on Real scRNA-seq corpus (V3.0)",
   "model_version": "resipsc-v3.0.0",
+  "real_only": true,
+  "study_disjoint_verified": true,
+  "study_to_fold": {
+    "Adult_Heart_HCA": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 200,
+      "n_pos": 0,
+      "n_neg": 200
+    },
+    "E_MTAB_6268": {
+      "fold": 2,
+      "n_units": 9,
+      "n_cells": 1540,
+      "n_pos": 700,
+      "n_neg": 840
+    },
+    "GSE135922": {
+      "fold": 1,
+      "n_units": 14,
+      "n_cells": 1680,
+      "n_pos": 0,
+      "n_neg": 1680
+    },
+    "GSE226228_hESC": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 250,
+      "n_pos": 250,
+      "n_neg": 0
+    },
+    "GSE248497": {
+      "fold": 1,
+      "n_units": 15,
+      "n_cells": 3412,
+      "n_pos": 1912,
+      "n_neg": 1500
+    },
+    "GSE282451": {
+      "fold": 2,
+      "n_units": 1,
+      "n_cells": 1,
+      "n_pos": 0,
+      "n_neg": 1
+    },
+    "GSE75748_celltype": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 774,
+      "n_pos": 374,
+      "n_neg": 400
+    },
+    "GSE75748_timecourse": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 442,
+      "n_pos": 92,
+      "n_neg": 350
+    },
+    "GSE84133": {
+      "fold": 2,
+      "n_units": 4,
+      "n_cells": 600,
+      "n_pos": 0,
+      "n_neg": 600
+    },
+    "H9_D0_10x": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 500,
+      "n_pos": 500,
+      "n_neg": 0
+    },
+    "Resipsc_02474d5c-7faa-4567-80f8-56abc0a1df62": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_03da97e9-4200-4ba2-bbc1-02b4359ace51": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_06ef6b36-6c9b-4e10-8a94-d0baf274276e": {
+      "fold": 1,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_077b0429-0f47-48e0-879a-39eaae531d42": {
+      "fold": 2,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_07e6773a-6c01-47aa-ac14-fbc1965edf33": {
+      "fold": 2,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_1009f384-b12d-448e-ba9f-1b7d2ecfbb4e": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_105c7dad-0468-4628-a5be-2bb42c6a8ae4": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_1405dd3e-d852-4bdd-80ad-a935eca0e78c": {
+      "fold": 1,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_14363b6e-3428-45b0-8704-10fd5d6316df": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_2f6a20f1-173d-4b8d-860b-c47ffea120fa": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_305c1196-76b3-42d1-818f-2694d01dbd97": {
+      "fold": 2,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_37b21763-7f0f-41ae-9001-60bad6e2841d": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_42b6a476-c51d-4f8b-b68b-44941b3a11bf": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_47214e12-ee1e-4a89-ba9e-48136cfdeef8": {
+      "fold": 1,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_489318a0-24c3-4f5c-b105-f084ed0ea026": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_53ce2631-3646-4172-bbd9-38b0a44d8214": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_64267fb5-7b70-4705-a13b-cc38966c22a8": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_781cc817-3fd0-487c-a55a-b47b2786a05d": {
+      "fold": 1,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_7b95971d-05e6-4060-9e52-f7148050bbba": {
+      "fold": 2,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_7e9bde96-b4d1-43d3-a5fe-dde6c4a6dc47": {
+      "fold": 1,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_805832dc-92fc-4445-9016-067b1baa282d": {
+      "fold": 2,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_856c1b98-5727-49da-bf0f-151bdb8cb056": {
+      "fold": 2,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_8775a6c6-b960-43ae-9f76-45c4acda3621": {
+      "fold": 1,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_963a08cb-d995-4862-9614-f9d38a7d7540": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_9b686bb6-1427-4e13-b451-7ee961115cf9": {
+      "fold": 2,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_9df60c57-fdf3-4e93-828e-fe9303f20438": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_GSE109816": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 118,
+      "n_pos": 0,
+      "n_neg": 118
+    },
+    "Resipsc_GSE148077": {
+      "fold": 2,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "Resipsc_GSE199013": {
+      "fold": 3,
+      "n_units": 2,
+      "n_cells": 240,
+      "n_pos": 0,
+      "n_neg": 240
+    },
+    "Resipsc_a41202e6-173c-477c-8b4d-e0688ee1c4cb": {
+      "fold": 1,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_a43aa46b-bd16-47fe-bc3e-19a052624e79": {
+      "fold": 1,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_aa369999-a034-4ad9-b459-8a93c86ea77b": {
+      "fold": 2,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_acf818eb-f6d2-42b9-bb1d-475aa9cff2bb": {
+      "fold": 1,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_aecc2743-4ff2-4b55-ac8c-a1ff76fc4bb4": {
+      "fold": 1,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_af8b241a-c72c-4470-b1a4-80e7336c6ab6": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_bdacc907-7c26-419f-8808-969eab3ca2e8": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_bdd109f1-ca27-45dc-bb9f-473008449428": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_bfd542a3-919c-4216-a314-322f2520d46c": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_c8f83821-a242-4ed7-86e9-7da077f5d348": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_cda48edf-331d-4ada-96ea-104ccb3147dd": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_d71c6645-7ecb-4396-9c80-04d2749ab2e0": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_d9f3a82c-24bb-4277-b715-8ec92a33dd32": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_df287f8d-f50d-4620-ab96-489d559e6adc": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_doi:10.1016/j.cell.2017.09.004": {
+      "fold": 2,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_doi:10.1016/j.jhep.2023.12.023": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_doi:10.1073/pnas.2103240118": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_doi:10.1126/science.aat5031": {
+      "fold": 1,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_ed5d841d-6346-47d4-ab2f-7119ad7e3a35": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_eec804b9-2ae5-44f0-a1b5-d721e21257de": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_ef0d813e-b9b4-4d30-8e54-b3939942c447": {
+      "fold": 2,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_f15e263b-6544-46cb-a46e-e33ab7ce8347": {
+      "fold": 2,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "Resipsc_f512b8b6-369d-4a85-a695-116e0806857f": {
+      "fold": 2,
+      "n_units": 1,
+      "n_cells": 110,
+      "n_pos": 0,
+      "n_neg": 110
+    },
+    "TabulaSapiens_Bladder": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Blood": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Bone_Marrow": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Ear": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Eye": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Fat": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Heart": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Kidney": {
+      "fold": 2,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Large_Intestine": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Liver": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Lung": {
+      "fold": 2,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Lymph_Node": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Mammary": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Muscle": {
+      "fold": 2,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Ovary": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Pancreas": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Prostate": {
+      "fold": 2,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Salivary_Gland": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Skin": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Small_Intestine": {
+      "fold": 2,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Spleen": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Stomach": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Testis": {
+      "fold": 2,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Thymus": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Tongue": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Trachea": {
+      "fold": 2,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Uterus": {
+      "fold": 3,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    },
+    "TabulaSapiens_Vasculature": {
+      "fold": 4,
+      "n_units": 1,
+      "n_cells": 120,
+      "n_pos": 0,
+      "n_neg": 120
+    }
+  },
+  "fold_to_studies": {
+    "fold_1": [
+      "GSE135922",
+      "GSE248497",
+      "Resipsc_06ef6b36-6c9b-4e10-8a94-d0baf274276e",
+      "Resipsc_1405dd3e-d852-4bdd-80ad-a935eca0e78c",
+      "Resipsc_47214e12-ee1e-4a89-ba9e-48136cfdeef8",
+      "Resipsc_781cc817-3fd0-487c-a55a-b47b2786a05d",
+      "Resipsc_7e9bde96-b4d1-43d3-a5fe-dde6c4a6dc47",
+      "Resipsc_8775a6c6-b960-43ae-9f76-45c4acda3621",
+      "Resipsc_a41202e6-173c-477c-8b4d-e0688ee1c4cb",
+      "Resipsc_a43aa46b-bd16-47fe-bc3e-19a052624e79",
+      "Resipsc_acf818eb-f6d2-42b9-bb1d-475aa9cff2bb",
+      "Resipsc_aecc2743-4ff2-4b55-ac8c-a1ff76fc4bb4",
+      "Resipsc_doi:10.1126/science.aat5031"
+    ],
+    "fold_2": [
+      "E_MTAB_6268",
+      "GSE282451",
+      "GSE84133",
+      "Resipsc_077b0429-0f47-48e0-879a-39eaae531d42",
+      "Resipsc_07e6773a-6c01-47aa-ac14-fbc1965edf33",
+      "Resipsc_305c1196-76b3-42d1-818f-2694d01dbd97",
+      "Resipsc_7b95971d-05e6-4060-9e52-f7148050bbba",
+      "Resipsc_805832dc-92fc-4445-9016-067b1baa282d",
+      "Resipsc_856c1b98-5727-49da-bf0f-151bdb8cb056",
+      "Resipsc_9b686bb6-1427-4e13-b451-7ee961115cf9",
+      "Resipsc_GSE148077",
+      "Resipsc_aa369999-a034-4ad9-b459-8a93c86ea77b",
+      "Resipsc_doi:10.1016/j.cell.2017.09.004",
+      "Resipsc_ef0d813e-b9b4-4d30-8e54-b3939942c447",
+      "Resipsc_f15e263b-6544-46cb-a46e-e33ab7ce8347",
+      "Resipsc_f512b8b6-369d-4a85-a695-116e0806857f",
+      "TabulaSapiens_Kidney",
+      "TabulaSapiens_Lung",
+      "TabulaSapiens_Muscle",
+      "TabulaSapiens_Prostate",
+      "TabulaSapiens_Small_Intestine",
+      "TabulaSapiens_Testis",
+      "TabulaSapiens_Trachea"
+    ],
+    "fold_3": [
+      "GSE75748_timecourse",
+      "H9_D0_10x",
+      "Resipsc_105c7dad-0468-4628-a5be-2bb42c6a8ae4",
+      "Resipsc_14363b6e-3428-45b0-8704-10fd5d6316df",
+      "Resipsc_53ce2631-3646-4172-bbd9-38b0a44d8214",
+      "Resipsc_64267fb5-7b70-4705-a13b-cc38966c22a8",
+      "Resipsc_963a08cb-d995-4862-9614-f9d38a7d7540",
+      "Resipsc_9df60c57-fdf3-4e93-828e-fe9303f20438",
+      "Resipsc_GSE109816",
+      "Resipsc_GSE199013",
+      "Resipsc_af8b241a-c72c-4470-b1a4-80e7336c6ab6",
+      "Resipsc_bdacc907-7c26-419f-8808-969eab3ca2e8",
+      "Resipsc_cda48edf-331d-4ada-96ea-104ccb3147dd",
+      "Resipsc_df287f8d-f50d-4620-ab96-489d559e6adc",
+      "Resipsc_doi:10.1016/j.jhep.2023.12.023",
+      "Resipsc_ed5d841d-6346-47d4-ab2f-7119ad7e3a35",
+      "Resipsc_eec804b9-2ae5-44f0-a1b5-d721e21257de",
+      "TabulaSapiens_Blood",
+      "TabulaSapiens_Ear",
+      "TabulaSapiens_Fat",
+      "TabulaSapiens_Large_Intestine",
+      "TabulaSapiens_Lymph_Node",
+      "TabulaSapiens_Ovary",
+      "TabulaSapiens_Salivary_Gland",
+      "TabulaSapiens_Spleen",
+      "TabulaSapiens_Thymus",
+      "TabulaSapiens_Uterus"
+    ],
+    "fold_4": [
+      "Adult_Heart_HCA",
+      "GSE226228_hESC",
+      "GSE75748_celltype",
+      "Resipsc_02474d5c-7faa-4567-80f8-56abc0a1df62",
+      "Resipsc_03da97e9-4200-4ba2-bbc1-02b4359ace51",
+      "Resipsc_1009f384-b12d-448e-ba9f-1b7d2ecfbb4e",
+      "Resipsc_2f6a20f1-173d-4b8d-860b-c47ffea120fa",
+      "Resipsc_37b21763-7f0f-41ae-9001-60bad6e2841d",
+      "Resipsc_42b6a476-c51d-4f8b-b68b-44941b3a11bf",
+      "Resipsc_489318a0-24c3-4f5c-b105-f084ed0ea026",
+      "Resipsc_bdd109f1-ca27-45dc-bb9f-473008449428",
+      "Resipsc_bfd542a3-919c-4216-a314-322f2520d46c",
+      "Resipsc_c8f83821-a242-4ed7-86e9-7da077f5d348",
+      "Resipsc_d71c6645-7ecb-4396-9c80-04d2749ab2e0",
+      "Resipsc_d9f3a82c-24bb-4277-b715-8ec92a33dd32",
+      "Resipsc_doi:10.1073/pnas.2103240118",
+      "TabulaSapiens_Bladder",
+      "TabulaSapiens_Bone_Marrow",
+      "TabulaSapiens_Eye",
+      "TabulaSapiens_Heart",
+      "TabulaSapiens_Liver",
+      "TabulaSapiens_Mammary",
+      "TabulaSapiens_Pancreas",
+      "TabulaSapiens_Skin",
+      "TabulaSapiens_Stomach",
+      "TabulaSapiens_Tongue",
+      "TabulaSapiens_Vasculature"
+    ]
+  },
   "n_biological_files_scanned": 229,
   "n_active_units": 129,
   "n_unique_studies": 90,
-  "total_cells": 18979,
-  "total_psc_cells": 4180,
+  "total_cells": 18627,
+  "total_psc_cells": 3828,
   "n_features": 1500,
+  "model_sha256": "493a01e1468fe77831befacbcaeebd9853f4d034d0a3f500de15fde28e3f6ec9",
   "oof_metrics": {
     "label": "pooled (dominated by largest study)",
+    "n_cells": 18627,
+    "n_pos": 3828,
+    "n_neg": 14799,
     "roc_auc": 0.8871,
     "roc_auc_ci95": [
       0.8782,
@@ -19,9 +757,6 @@
     "specificity": 0.9825,
     "fpr": 0.0175,
     "decision_threshold_used": 0.65,
-    "n_cells": 18627,
-    "n_pos": 3828,
-    "n_neg": 14799,
     "at_0.50": {
       "threshold": 0.5,
       "n_cells": 18627,
@@ -37,39 +772,135 @@
       "specificity": 0.9779,
       "fpr": 0.0221,
       "precision": 0.8921
-    },
-    "at_0.65": {
-      "threshold": 0.65,
-      "n_cells": 18627,
-      "n_pos": 3828,
-      "n_neg": 14799,
-      "tp": 2355,
-      "fp": 259,
-      "tn": 14540,
-      "fn": 1473,
-      "roc_auc": 0.8871,
-      "pr_auc": 0.8424,
-      "sensitivity": 0.6152,
-      "specificity": 0.9825,
-      "fpr": 0.0175,
-      "precision": 0.9009
-    },
-    "roc_auc_ci95_bootstrap": [
+    }
+  },
+  "pooled (dominated by largest study)": {
+    "label": "pooled (dominated by largest study)",
+    "n_cells": 18627,
+    "n_pos": 3828,
+    "n_neg": 14799,
+    "roc_auc": 0.8871,
+    "roc_auc_ci95": [
       0.8782,
       0.8949
     ],
-    "sensitivity_at_evt": 0.6152,
-    "specificity_at_evt": 0.9825,
-    "fpr_at_evt": 0.0175,
-    "sensitivity_at_0.5": 0.7061,
-    "specificity_at_0.5": 0.9779
+    "pr_auc": 0.8424,
+    "sensitivity": 0.6152,
+    "specificity": 0.9825,
+    "fpr": 0.0175,
+    "decision_threshold_used": 0.65,
+    "at_0.50": {
+      "threshold": 0.5,
+      "n_cells": 18627,
+      "n_pos": 3828,
+      "n_neg": 14799,
+      "tp": 2703,
+      "fp": 327,
+      "tn": 14472,
+      "fn": 1125,
+      "roc_auc": 0.8871,
+      "pr_auc": 0.8424,
+      "sensitivity": 0.7061,
+      "specificity": 0.9779,
+      "fpr": 0.0221,
+      "precision": 0.8921
+    }
+  },
+  "macro_averages": {
+    "across_4_folds": {
+      "roc_auc_mean": 0.9601,
+      "roc_auc_std": 0.0645,
+      "pr_auc_mean": 0.9322,
+      "sens_0.50_mean": 0.7956,
+      "spec_0.50_mean": 0.9795,
+      "sens_evt_mean": 0.7378,
+      "spec_evt_mean": 0.9838
+    },
+    "across_studies_at_0.50": {
+      "n_groups": 90,
+      "roc_auc_mean": 0.9356,
+      "roc_auc_std": 0.108,
+      "roc_auc_n": 4,
+      "pr_auc_mean": 0.9476,
+      "pr_auc_std": 0.0865,
+      "pr_auc_n": 4,
+      "sensitivity_mean": 0.7818,
+      "sensitivity_std": 0.3185,
+      "sensitivity_n": 6,
+      "specificity_mean": 0.9963,
+      "specificity_std": 0.024,
+      "specificity_n": 88,
+      "fpr_mean": 0.0037,
+      "fpr_std": 0.024,
+      "fpr_n": 88,
+      "precision_mean": 0.7048,
+      "precision_std": 0.4123,
+      "precision_n": 8
+    },
+    "across_studies_at_0.65": {
+      "n_groups": 90,
+      "roc_auc_mean": 0.9356,
+      "roc_auc_std": 0.108,
+      "roc_auc_n": 4,
+      "pr_auc_mean": 0.9476,
+      "pr_auc_std": 0.0865,
+      "pr_auc_n": 4,
+      "sensitivity_mean": 0.7278,
+      "sensitivity_std": 0.3868,
+      "sensitivity_n": 6,
+      "specificity_mean": 0.9971,
+      "specificity_std": 0.02,
+      "specificity_n": 88,
+      "fpr_mean": 0.0029,
+      "fpr_std": 0.02,
+      "fpr_n": 88,
+      "precision_mean": 0.8126,
+      "precision_std": 0.3388,
+      "precision_n": 7
+    },
+    "across_germ_layers_at_0.50": {
+      "n_groups": 5,
+      "roc_auc_mean": 0.9305,
+      "roc_auc_std": 0.0695,
+      "roc_auc_n": 2,
+      "pr_auc_mean": 0.9927,
+      "pr_auc_std": 0.0074,
+      "pr_auc_n": 2,
+      "sensitivity_mean": 0.8495,
+      "sensitivity_std": 0.1506,
+      "sensitivity_n": 2,
+      "specificity_mean": 0.9834,
+      "specificity_std": 0.0196,
+      "specificity_n": 5,
+      "fpr_mean": 0.0166,
+      "fpr_std": 0.0196,
+      "fpr_n": 5
+    },
+    "across_germ_layers_at_0.65": {
+      "n_groups": 5,
+      "roc_auc_mean": 0.9305,
+      "roc_auc_std": 0.0695,
+      "roc_auc_n": 2,
+      "pr_auc_mean": 0.9927,
+      "pr_auc_std": 0.0074,
+      "pr_auc_n": 2,
+      "sensitivity_mean": 0.8029,
+      "sensitivity_std": 0.1971,
+      "sensitivity_n": 2,
+      "specificity_mean": 0.9872,
+      "specificity_std": 0.0169,
+      "specificity_n": 5,
+      "fpr_mean": 0.0128,
+      "fpr_std": 0.0169,
+      "fpr_n": 5
+    }
   },
   "evt_calibration": {
     "fitted": true,
     "n_neg_fit": 14799,
     "tail_quantile": 0.95,
     "target_fpr": 0.008,
-    "u_anchor": 0.14542,
+    "u_anchor": 0.15871,
     "gpd_shape_xi": -0.35,
     "gpd_scale_beta": 0.5,
     "exceed_prob": 0.05,
@@ -81,16 +912,6 @@
       "held_out_pos_studies": [
         "GSE248497"
       ],
-      "n_test_units": 40,
-      "n_test_cells": 6302,
-      "n_test_psc": 1912,
-      "roc_auc": 0.8484,
-      "pr_auc": 0.7607,
-      "sensitivity": 0.5225,
-      "specificity": 0.9661,
-      "precision": 0.8702,
-      "biogate_suppressed": 0,
-      "mean_epistemic": 0.1207,
       "held_out_studies": [
         "GSE135922",
         "GSE248497",
@@ -109,8 +930,16 @@
       "n_train_cells": 12325,
       "n_train_pos": 1916,
       "n_train_neg": 10409,
+      "n_test_units": 40,
+      "n_test_cells": 6302,
       "n_test_pos": 1912,
       "n_test_neg": 4390,
+      "n_test_psc": 1912,
+      "roc_auc": 0.8484,
+      "pr_auc": 0.7607,
+      "sensitivity": 0.5225,
+      "specificity": 0.9661,
+      "precision": 0.8702,
       "metrics_at_0.50": {
         "threshold": 0.5,
         "n_cells": 6302,
@@ -127,7 +956,7 @@
         "fpr": 0.0339,
         "precision": 0.8702
       },
-      "metrics_at_0.65": {
+      "metrics_at_evt": {
         "threshold": 0.65,
         "n_cells": 6302,
         "n_pos": 1912,
@@ -743,23 +1572,15 @@
             "precision": null
           }
         }
-      ]
+      ],
+      "biogate_suppressed": 0,
+      "mean_epistemic": 0.1207
     },
     {
       "fold": 2,
       "held_out_pos_studies": [
         "E_MTAB_6268"
       ],
-      "n_test_units": 34,
-      "n_test_cells": 4421,
-      "n_test_psc": 700,
-      "roc_auc": 0.9986,
-      "pr_auc": 0.9927,
-      "sensitivity": 0.9986,
-      "specificity": 0.9538,
-      "precision": 0.8025,
-      "biogate_suppressed": 97,
-      "mean_epistemic": 0.1241,
       "held_out_studies": [
         "E_MTAB_6268",
         "GSE282451",
@@ -788,8 +1609,16 @@
       "n_train_cells": 14206,
       "n_train_pos": 3128,
       "n_train_neg": 11078,
+      "n_test_units": 34,
+      "n_test_cells": 4421,
       "n_test_pos": 700,
       "n_test_neg": 3721,
+      "n_test_psc": 700,
+      "roc_auc": 0.9986,
+      "pr_auc": 0.9927,
+      "sensitivity": 0.9986,
+      "specificity": 0.9538,
+      "precision": 0.8025,
       "metrics_at_0.50": {
         "threshold": 0.5,
         "n_cells": 4421,
@@ -806,7 +1635,7 @@
         "fpr": 0.0462,
         "precision": 0.8025
       },
-      "metrics_at_0.65": {
+      "metrics_at_evt": {
         "threshold": 0.65,
         "n_cells": 4421,
         "n_pos": 700,
@@ -1882,7 +2711,9 @@
             "precision": null
           }
         }
-      ]
+      ],
+      "biogate_suppressed": 97,
+      "mean_epistemic": 0.1241
     },
     {
       "fold": 3,
@@ -1890,16 +2721,6 @@
         "GSE75748_timecourse",
         "H9_D0_10x"
       ],
-      "n_test_units": 28,
-      "n_test_cells": 3930,
-      "n_test_psc": 592,
-      "roc_auc": 0.9992,
-      "pr_auc": 0.9968,
-      "sensitivity": 0.9882,
-      "specificity": 0.9988,
-      "precision": 0.9932,
-      "biogate_suppressed": 12,
-      "mean_epistemic": 0.1191,
       "held_out_studies": [
         "GSE75748_timecourse",
         "H9_D0_10x",
@@ -1932,8 +2753,16 @@
       "n_train_cells": 14697,
       "n_train_pos": 3236,
       "n_train_neg": 11461,
+      "n_test_units": 28,
+      "n_test_cells": 3930,
       "n_test_pos": 592,
       "n_test_neg": 3338,
+      "n_test_psc": 592,
+      "roc_auc": 0.9992,
+      "pr_auc": 0.9968,
+      "sensitivity": 0.9882,
+      "specificity": 0.9988,
+      "precision": 0.9932,
       "metrics_at_0.50": {
         "threshold": 0.5,
         "n_cells": 3930,
@@ -1950,7 +2779,7 @@
         "fpr": 0.0012,
         "precision": 0.9932
       },
-      "metrics_at_0.65": {
+      "metrics_at_evt": {
         "threshold": 0.65,
         "n_cells": 3930,
         "n_pos": 592,
@@ -3209,7 +4038,9 @@
             "precision": null
           }
         }
-      ]
+      ],
+      "biogate_suppressed": 12,
+      "mean_epistemic": 0.1191
     },
     {
       "fold": 4,
@@ -3217,16 +4048,6 @@
         "GSE226228_hESC",
         "GSE75748_celltype"
       ],
-      "n_test_units": 27,
-      "n_test_cells": 3974,
-      "n_test_psc": 624,
-      "roc_auc": 0.9942,
-      "pr_auc": 0.9787,
-      "sensitivity": 0.6731,
-      "specificity": 0.9994,
-      "precision": 0.9953,
-      "biogate_suppressed": 22,
-      "mean_epistemic": 0.1206,
       "held_out_studies": [
         "Adult_Heart_HCA",
         "GSE226228_hESC",
@@ -3259,8 +4080,16 @@
       "n_train_cells": 14653,
       "n_train_pos": 3204,
       "n_train_neg": 11449,
+      "n_test_units": 27,
+      "n_test_cells": 3974,
       "n_test_pos": 624,
       "n_test_neg": 3350,
+      "n_test_psc": 624,
+      "roc_auc": 0.9942,
+      "pr_auc": 0.9787,
+      "sensitivity": 0.6731,
+      "specificity": 0.9994,
+      "precision": 0.9953,
       "metrics_at_0.50": {
         "threshold": 0.5,
         "n_cells": 3974,
@@ -3277,7 +4106,7 @@
         "fpr": 0.0006,
         "precision": 0.9953
       },
-      "metrics_at_0.65": {
+      "metrics_at_evt": {
         "threshold": 0.65,
         "n_cells": 3974,
         "n_pos": 624,
@@ -4536,894 +5365,11 @@
             "precision": null
           }
         }
-      ]
+      ],
+      "biogate_suppressed": 22,
+      "mean_epistemic": 0.1206
     }
   ],
-  "bio_threshold_p95": 0.484,
-  "quantification_calibration": {
-    "sens": 0.695,
-    "fpr": 0.0199
-  },
-  "runtime_seconds": 7588.7,
-  "study_disjoint_verified": true,
-  "study_to_fold": {
-    "Adult_Heart_HCA": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 200,
-      "n_pos": 0,
-      "n_neg": 200
-    },
-    "E_MTAB_6268": {
-      "fold": 2,
-      "n_units": 9,
-      "n_cells": 1540,
-      "n_pos": 700,
-      "n_neg": 840
-    },
-    "GSE135922": {
-      "fold": 1,
-      "n_units": 14,
-      "n_cells": 1680,
-      "n_pos": 0,
-      "n_neg": 1680
-    },
-    "GSE226228_hESC": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 250,
-      "n_pos": 250,
-      "n_neg": 0
-    },
-    "GSE248497": {
-      "fold": 1,
-      "n_units": 15,
-      "n_cells": 3412,
-      "n_pos": 1912,
-      "n_neg": 1500
-    },
-    "GSE282451": {
-      "fold": 2,
-      "n_units": 1,
-      "n_cells": 1,
-      "n_pos": 0,
-      "n_neg": 1
-    },
-    "GSE75748_celltype": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 774,
-      "n_pos": 374,
-      "n_neg": 400
-    },
-    "GSE75748_timecourse": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 442,
-      "n_pos": 92,
-      "n_neg": 350
-    },
-    "GSE84133": {
-      "fold": 2,
-      "n_units": 4,
-      "n_cells": 600,
-      "n_pos": 0,
-      "n_neg": 600
-    },
-    "H9_D0_10x": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 500,
-      "n_pos": 500,
-      "n_neg": 0
-    },
-    "Resipsc_02474d5c-7faa-4567-80f8-56abc0a1df62": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_03da97e9-4200-4ba2-bbc1-02b4359ace51": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_06ef6b36-6c9b-4e10-8a94-d0baf274276e": {
-      "fold": 1,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_077b0429-0f47-48e0-879a-39eaae531d42": {
-      "fold": 2,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_07e6773a-6c01-47aa-ac14-fbc1965edf33": {
-      "fold": 2,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_1009f384-b12d-448e-ba9f-1b7d2ecfbb4e": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_105c7dad-0468-4628-a5be-2bb42c6a8ae4": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_1405dd3e-d852-4bdd-80ad-a935eca0e78c": {
-      "fold": 1,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_14363b6e-3428-45b0-8704-10fd5d6316df": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_2f6a20f1-173d-4b8d-860b-c47ffea120fa": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_305c1196-76b3-42d1-818f-2694d01dbd97": {
-      "fold": 2,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_37b21763-7f0f-41ae-9001-60bad6e2841d": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_42b6a476-c51d-4f8b-b68b-44941b3a11bf": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_47214e12-ee1e-4a89-ba9e-48136cfdeef8": {
-      "fold": 1,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_489318a0-24c3-4f5c-b105-f084ed0ea026": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_53ce2631-3646-4172-bbd9-38b0a44d8214": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_64267fb5-7b70-4705-a13b-cc38966c22a8": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_781cc817-3fd0-487c-a55a-b47b2786a05d": {
-      "fold": 1,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_7b95971d-05e6-4060-9e52-f7148050bbba": {
-      "fold": 2,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_7e9bde96-b4d1-43d3-a5fe-dde6c4a6dc47": {
-      "fold": 1,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_805832dc-92fc-4445-9016-067b1baa282d": {
-      "fold": 2,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_856c1b98-5727-49da-bf0f-151bdb8cb056": {
-      "fold": 2,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_8775a6c6-b960-43ae-9f76-45c4acda3621": {
-      "fold": 1,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_963a08cb-d995-4862-9614-f9d38a7d7540": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_9b686bb6-1427-4e13-b451-7ee961115cf9": {
-      "fold": 2,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_9df60c57-fdf3-4e93-828e-fe9303f20438": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_GSE109816": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 118,
-      "n_pos": 0,
-      "n_neg": 118
-    },
-    "Resipsc_GSE148077": {
-      "fold": 2,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "Resipsc_GSE199013": {
-      "fold": 3,
-      "n_units": 2,
-      "n_cells": 240,
-      "n_pos": 0,
-      "n_neg": 240
-    },
-    "Resipsc_a41202e6-173c-477c-8b4d-e0688ee1c4cb": {
-      "fold": 1,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_a43aa46b-bd16-47fe-bc3e-19a052624e79": {
-      "fold": 1,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_aa369999-a034-4ad9-b459-8a93c86ea77b": {
-      "fold": 2,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_acf818eb-f6d2-42b9-bb1d-475aa9cff2bb": {
-      "fold": 1,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_aecc2743-4ff2-4b55-ac8c-a1ff76fc4bb4": {
-      "fold": 1,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_af8b241a-c72c-4470-b1a4-80e7336c6ab6": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_bdacc907-7c26-419f-8808-969eab3ca2e8": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_bdd109f1-ca27-45dc-bb9f-473008449428": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_bfd542a3-919c-4216-a314-322f2520d46c": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_c8f83821-a242-4ed7-86e9-7da077f5d348": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_cda48edf-331d-4ada-96ea-104ccb3147dd": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_d71c6645-7ecb-4396-9c80-04d2749ab2e0": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_d9f3a82c-24bb-4277-b715-8ec92a33dd32": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_df287f8d-f50d-4620-ab96-489d559e6adc": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_doi:10.1016/j.cell.2017.09.004": {
-      "fold": 2,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_doi:10.1016/j.jhep.2023.12.023": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_doi:10.1073/pnas.2103240118": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_doi:10.1126/science.aat5031": {
-      "fold": 1,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_ed5d841d-6346-47d4-ab2f-7119ad7e3a35": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_eec804b9-2ae5-44f0-a1b5-d721e21257de": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_ef0d813e-b9b4-4d30-8e54-b3939942c447": {
-      "fold": 2,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_f15e263b-6544-46cb-a46e-e33ab7ce8347": {
-      "fold": 2,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "Resipsc_f512b8b6-369d-4a85-a695-116e0806857f": {
-      "fold": 2,
-      "n_units": 1,
-      "n_cells": 110,
-      "n_pos": 0,
-      "n_neg": 110
-    },
-    "TabulaSapiens_Bladder": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Blood": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Bone_Marrow": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Ear": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Eye": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Fat": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Heart": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Kidney": {
-      "fold": 2,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Large_Intestine": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Liver": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Lung": {
-      "fold": 2,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Lymph_Node": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Mammary": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Muscle": {
-      "fold": 2,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Ovary": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Pancreas": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Prostate": {
-      "fold": 2,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Salivary_Gland": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Skin": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Small_Intestine": {
-      "fold": 2,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Spleen": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Stomach": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Testis": {
-      "fold": 2,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Thymus": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Tongue": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Trachea": {
-      "fold": 2,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Uterus": {
-      "fold": 3,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    },
-    "TabulaSapiens_Vasculature": {
-      "fold": 4,
-      "n_units": 1,
-      "n_cells": 120,
-      "n_pos": 0,
-      "n_neg": 120
-    }
-  },
-  "fold_to_studies": {
-    "fold_1": [
-      "GSE135922",
-      "GSE248497",
-      "Resipsc_06ef6b36-6c9b-4e10-8a94-d0baf274276e",
-      "Resipsc_1405dd3e-d852-4bdd-80ad-a935eca0e78c",
-      "Resipsc_47214e12-ee1e-4a89-ba9e-48136cfdeef8",
-      "Resipsc_781cc817-3fd0-487c-a55a-b47b2786a05d",
-      "Resipsc_7e9bde96-b4d1-43d3-a5fe-dde6c4a6dc47",
-      "Resipsc_8775a6c6-b960-43ae-9f76-45c4acda3621",
-      "Resipsc_a41202e6-173c-477c-8b4d-e0688ee1c4cb",
-      "Resipsc_a43aa46b-bd16-47fe-bc3e-19a052624e79",
-      "Resipsc_acf818eb-f6d2-42b9-bb1d-475aa9cff2bb",
-      "Resipsc_aecc2743-4ff2-4b55-ac8c-a1ff76fc4bb4",
-      "Resipsc_doi:10.1126/science.aat5031"
-    ],
-    "fold_2": [
-      "E_MTAB_6268",
-      "GSE282451",
-      "GSE84133",
-      "Resipsc_077b0429-0f47-48e0-879a-39eaae531d42",
-      "Resipsc_07e6773a-6c01-47aa-ac14-fbc1965edf33",
-      "Resipsc_305c1196-76b3-42d1-818f-2694d01dbd97",
-      "Resipsc_7b95971d-05e6-4060-9e52-f7148050bbba",
-      "Resipsc_805832dc-92fc-4445-9016-067b1baa282d",
-      "Resipsc_856c1b98-5727-49da-bf0f-151bdb8cb056",
-      "Resipsc_9b686bb6-1427-4e13-b451-7ee961115cf9",
-      "Resipsc_GSE148077",
-      "Resipsc_aa369999-a034-4ad9-b459-8a93c86ea77b",
-      "Resipsc_doi:10.1016/j.cell.2017.09.004",
-      "Resipsc_ef0d813e-b9b4-4d30-8e54-b3939942c447",
-      "Resipsc_f15e263b-6544-46cb-a46e-e33ab7ce8347",
-      "Resipsc_f512b8b6-369d-4a85-a695-116e0806857f",
-      "TabulaSapiens_Kidney",
-      "TabulaSapiens_Lung",
-      "TabulaSapiens_Muscle",
-      "TabulaSapiens_Prostate",
-      "TabulaSapiens_Small_Intestine",
-      "TabulaSapiens_Testis",
-      "TabulaSapiens_Trachea"
-    ],
-    "fold_3": [
-      "GSE75748_timecourse",
-      "H9_D0_10x",
-      "Resipsc_105c7dad-0468-4628-a5be-2bb42c6a8ae4",
-      "Resipsc_14363b6e-3428-45b0-8704-10fd5d6316df",
-      "Resipsc_53ce2631-3646-4172-bbd9-38b0a44d8214",
-      "Resipsc_64267fb5-7b70-4705-a13b-cc38966c22a8",
-      "Resipsc_963a08cb-d995-4862-9614-f9d38a7d7540",
-      "Resipsc_9df60c57-fdf3-4e93-828e-fe9303f20438",
-      "Resipsc_GSE109816",
-      "Resipsc_GSE199013",
-      "Resipsc_af8b241a-c72c-4470-b1a4-80e7336c6ab6",
-      "Resipsc_bdacc907-7c26-419f-8808-969eab3ca2e8",
-      "Resipsc_cda48edf-331d-4ada-96ea-104ccb3147dd",
-      "Resipsc_df287f8d-f50d-4620-ab96-489d559e6adc",
-      "Resipsc_doi:10.1016/j.jhep.2023.12.023",
-      "Resipsc_ed5d841d-6346-47d4-ab2f-7119ad7e3a35",
-      "Resipsc_eec804b9-2ae5-44f0-a1b5-d721e21257de",
-      "TabulaSapiens_Blood",
-      "TabulaSapiens_Ear",
-      "TabulaSapiens_Fat",
-      "TabulaSapiens_Large_Intestine",
-      "TabulaSapiens_Lymph_Node",
-      "TabulaSapiens_Ovary",
-      "TabulaSapiens_Salivary_Gland",
-      "TabulaSapiens_Spleen",
-      "TabulaSapiens_Thymus",
-      "TabulaSapiens_Uterus"
-    ],
-    "fold_4": [
-      "Adult_Heart_HCA",
-      "GSE226228_hESC",
-      "GSE75748_celltype",
-      "Resipsc_02474d5c-7faa-4567-80f8-56abc0a1df62",
-      "Resipsc_03da97e9-4200-4ba2-bbc1-02b4359ace51",
-      "Resipsc_1009f384-b12d-448e-ba9f-1b7d2ecfbb4e",
-      "Resipsc_2f6a20f1-173d-4b8d-860b-c47ffea120fa",
-      "Resipsc_37b21763-7f0f-41ae-9001-60bad6e2841d",
-      "Resipsc_42b6a476-c51d-4f8b-b68b-44941b3a11bf",
-      "Resipsc_489318a0-24c3-4f5c-b105-f084ed0ea026",
-      "Resipsc_bdd109f1-ca27-45dc-bb9f-473008449428",
-      "Resipsc_bfd542a3-919c-4216-a314-322f2520d46c",
-      "Resipsc_c8f83821-a242-4ed7-86e9-7da077f5d348",
-      "Resipsc_d71c6645-7ecb-4396-9c80-04d2749ab2e0",
-      "Resipsc_d9f3a82c-24bb-4277-b715-8ec92a33dd32",
-      "Resipsc_doi:10.1073/pnas.2103240118",
-      "TabulaSapiens_Bladder",
-      "TabulaSapiens_Bone_Marrow",
-      "TabulaSapiens_Eye",
-      "TabulaSapiens_Heart",
-      "TabulaSapiens_Liver",
-      "TabulaSapiens_Mammary",
-      "TabulaSapiens_Pancreas",
-      "TabulaSapiens_Skin",
-      "TabulaSapiens_Stomach",
-      "TabulaSapiens_Tongue",
-      "TabulaSapiens_Vasculature"
-    ]
-  },
-  "pooled (dominated by largest study)": {
-    "label": "pooled (dominated by largest study)",
-    "roc_auc": 0.8871,
-    "roc_auc_ci95": [
-      0.8782,
-      0.8949
-    ],
-    "pr_auc": 0.8424,
-    "sensitivity": 0.6152,
-    "specificity": 0.9825,
-    "fpr": 0.0175,
-    "decision_threshold_used": 0.65,
-    "n_cells": 18627,
-    "n_pos": 3828,
-    "n_neg": 14799,
-    "at_0.50": {
-      "threshold": 0.5,
-      "n_cells": 18627,
-      "n_pos": 3828,
-      "n_neg": 14799,
-      "tp": 2703,
-      "fp": 327,
-      "tn": 14472,
-      "fn": 1125,
-      "roc_auc": 0.8871,
-      "pr_auc": 0.8424,
-      "sensitivity": 0.7061,
-      "specificity": 0.9779,
-      "fpr": 0.0221,
-      "precision": 0.8921
-    },
-    "at_0.65": {
-      "threshold": 0.65,
-      "n_cells": 18627,
-      "n_pos": 3828,
-      "n_neg": 14799,
-      "tp": 2355,
-      "fp": 259,
-      "tn": 14540,
-      "fn": 1473,
-      "roc_auc": 0.8871,
-      "pr_auc": 0.8424,
-      "sensitivity": 0.6152,
-      "specificity": 0.9825,
-      "fpr": 0.0175,
-      "precision": 0.9009
-    },
-    "roc_auc_ci95_bootstrap": [
-      0.8782,
-      0.8949
-    ],
-    "sensitivity_at_evt": 0.6152,
-    "specificity_at_evt": 0.9825,
-    "fpr_at_evt": 0.0175,
-    "sensitivity_at_0.5": 0.7061,
-    "specificity_at_0.5": 0.9779
-  },
-  "macro_averages": {
-    "across_4_folds": {
-      "roc_auc_mean": 0.9601,
-      "roc_auc_std": 0.0645,
-      "pr_auc_mean": 0.9322,
-      "sens_0.50_mean": 0.7956,
-      "spec_0.50_mean": 0.9795,
-      "sens_0.65_mean": 0.7378,
-      "spec_0.65_mean": 0.9838
-    },
-    "across_studies_at_0.50": {
-      "n_groups": 90,
-      "roc_auc_mean": 0.9356,
-      "roc_auc_std": 0.108,
-      "roc_auc_n": 4,
-      "pr_auc_mean": 0.9476,
-      "pr_auc_std": 0.0865,
-      "pr_auc_n": 4,
-      "sensitivity_mean": 0.7818,
-      "sensitivity_std": 0.3185,
-      "sensitivity_n": 6,
-      "specificity_mean": 0.9963,
-      "specificity_std": 0.024,
-      "specificity_n": 88,
-      "fpr_mean": 0.0037,
-      "fpr_std": 0.024,
-      "fpr_n": 88,
-      "precision_mean": 0.7048,
-      "precision_std": 0.4123,
-      "precision_n": 8
-    },
-    "across_studies_at_0.65": {
-      "n_groups": 90,
-      "roc_auc_mean": 0.9356,
-      "roc_auc_std": 0.108,
-      "roc_auc_n": 4,
-      "pr_auc_mean": 0.9476,
-      "pr_auc_std": 0.0865,
-      "pr_auc_n": 4,
-      "sensitivity_mean": 0.7278,
-      "sensitivity_std": 0.3868,
-      "sensitivity_n": 6,
-      "specificity_mean": 0.9971,
-      "specificity_std": 0.02,
-      "specificity_n": 88,
-      "fpr_mean": 0.0029,
-      "fpr_std": 0.02,
-      "fpr_n": 88,
-      "precision_mean": 0.8126,
-      "precision_std": 0.3388,
-      "precision_n": 7
-    },
-    "across_germ_layers_at_0.50": {
-      "n_groups": 5,
-      "roc_auc_mean": 0.9305,
-      "roc_auc_std": 0.0695,
-      "roc_auc_n": 2,
-      "pr_auc_mean": 0.9927,
-      "pr_auc_std": 0.0074,
-      "pr_auc_n": 2,
-      "sensitivity_mean": 0.8495,
-      "sensitivity_std": 0.1506,
-      "sensitivity_n": 2,
-      "specificity_mean": 0.9834,
-      "specificity_std": 0.0196,
-      "specificity_n": 5,
-      "fpr_mean": 0.0166,
-      "fpr_std": 0.0196,
-      "fpr_n": 5
-    },
-    "across_germ_layers_at_0.65": {
-      "n_groups": 5,
-      "roc_auc_mean": 0.9305,
-      "roc_auc_std": 0.0695,
-      "roc_auc_n": 2,
-      "pr_auc_mean": 0.9927,
-      "pr_auc_std": 0.0074,
-      "pr_auc_n": 2,
-      "sensitivity_mean": 0.8029,
-      "sensitivity_std": 0.1971,
-      "sensitivity_n": 2,
-      "specificity_mean": 0.9872,
-      "specificity_std": 0.0169,
-      "specificity_n": 5,
-      "fpr_mean": 0.0128,
-      "fpr_std": 0.0169,
-      "fpr_n": 5
-    }
-  },
   "per_study_metrics": [
     {
       "study_id": "Adult_Heart_HCA",
@@ -11016,12 +10962,63 @@
       }
     ]
   },
-  "corpus": {
-    "n_units": 129,
-    "n_cells": 18627,
-    "n_psc": 3828,
-    "n_neg": 14799,
-    "psc_pct": 20.55,
-    "n_studies": 90
-  }
+  "bio_threshold_p95": 0.484,
+  "quantification_calibration": {
+    "sens": 0.6152,
+    "fpr": 0.017987,
+    "n_pos_oof": 3828,
+    "n_neg_oof": 14399,
+    "evt_cutoff": 0.65,
+    "per_lineage_fpr": {
+      "all_non_psc_somatic": {
+        "fpr": 0.017987,
+        "fp": 259,
+        "n_neg": 14399,
+        "rule_of_three_bound": 0.000208
+      },
+      "ectoderm": {
+        "fpr": 0.021663,
+        "fp": 112,
+        "n_neg": 5170,
+        "rule_of_three_bound": 0.00058
+      },
+      "ectoderm_clean": {
+        "fpr": 0.0,
+        "fp": 0,
+        "n_neg": 3670,
+        "rule_of_three_bound": 0.000817
+      },
+      "endoderm": {
+        "fpr": 0.0,
+        "fp": 0,
+        "n_neg": 1831,
+        "rule_of_three_bound": 0.001638
+      },
+      "mature_somatic_all": {
+        "fpr": 8e-05,
+        "fp": 1,
+        "n_neg": 12539,
+        "rule_of_three_bound": 0.000239
+      },
+      "mesoderm": {
+        "fpr": 0.042099,
+        "fp": 146,
+        "n_neg": 3468,
+        "rule_of_three_bound": 0.000865
+      },
+      "mesoderm_clean": {
+        "fpr": 0.0,
+        "fp": 0,
+        "n_neg": 3108,
+        "rule_of_three_bound": 0.000965
+      },
+      "other_somatic": {
+        "fpr": 0.000254,
+        "fp": 1,
+        "n_neg": 3930,
+        "rule_of_three_bound": 0.000763
+      }
+    }
+  },
+  "runtime_seconds": 424.7
 }

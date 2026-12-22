@@ -682,8 +682,8 @@ def _make_cutoff_evt(evt_src) -> Any:
     ev._fitted = True
     ev.cutoff_prob = float(getattr(evt_src, "cutoff_prob", 0.65)) if evt_src is not None else 0.65
     ev.u_anchor = float(getattr(evt_src, "u_anchor", 0.14542)) if evt_src is not None else 0.14542
-    ev.xi = float(getattr(evt_src, "xi", -0.35)) if evt_src is not None else -0.35
-    ev.beta = float(getattr(evt_src, "beta", 0.5)) if evt_src is not None else 0.5
+    ev.shape = float(getattr(evt_src, "shape", -0.35)) if evt_src is not None else -0.35
+    ev.scale = float(getattr(evt_src, "scale", 0.5)) if evt_src is not None else 0.5
     ev.exceed_prob = float(getattr(evt_src, "exceed_prob", 0.05)) if evt_src is not None else 0.05
     return ev
 
@@ -1182,7 +1182,7 @@ def generate_v3_publication_figures(
     ax.set_xticklabels(comp_names, rotation=15, ha="right")
     ax.set_ylim(0.5, 1.02)
     ax.set_ylabel("Score")
-    ax.set_title("C. Head-to-Head Fold 1 (DeLong p<1e-9 vs baselines)")
+    ax.set_title("C. Head-to-Head Fold 1")
     ax.legend(loc="lower left", frameon=True)
     ax.grid(axis="y", ls=":", alpha=0.5)
 

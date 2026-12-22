@@ -1,0 +1,11 @@
+{
+  "file": "final_model.pkl",
+  "model_version": "resipsc-v3.0.0",
+  "sha256": "493a01e1468fe77831befacbcaeebd9853f4d034d0a3f500de15fde28e3f6ec9",
+  "size_bytes": 5236584,
+  "n_units": 129,
+  "n_studies": 90,
+  "n_cells": 18627,
+  "n_psc": 3828,
+  "real_only": true
+}
